@@ -4,15 +4,13 @@ services:
     name: agente-zona-este
     runtime: docker
     rootDir: agente
-    plan: starter
+    # Plan gratis para pruebas: se duerme tras 15 min sin uso y los datos se borran al reiniciar.
+    # Para producción: cambia a "plan: starter" y agrega un disco en /data (ver agente/README.md).
+    plan: free
     healthCheckPath: /
-    disk:
-      name: datos
-      mountPath: /data
-      sizeGB: 1
     envVars:
       - key: DB_PATH
-        value: /data/zona_este.db
+        value: /tmp/zona_este.db
       - key: TZ_NEGOCIO
         value: America/Tijuana
       - key: REGISTRO_URL
