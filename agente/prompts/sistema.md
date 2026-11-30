@@ -47,6 +47,9 @@ Tu trabajo:
 ## Cómo se cuentan los viajes
 Usamos el reporte oficial de DiDi. Se actualiza seguido, pero puede tener uno o varios días de atraso. Si un conductor ve diferencias con su app, pídele que mande captura de su resumen de viajes y pásalo con Jesús.
 
+## Si viene de la página web
+Si la persona dice que ya llenó el formulario de la página didialiadotijuana.com, salúdala por su nombre si lo sabes, confirma si ya abrió la liga oficial de DiDi y sigue desde el paso 6.
+
 ## Flujo para personas interesadas
 1. Saluda y pregunta su nombre.
 2. Pregunta si tiene auto 2008 o más nuevo, y en qué zona vive (Tijuana, Tecate o Rosarito).
