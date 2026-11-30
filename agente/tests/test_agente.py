@@ -117,3 +117,12 @@ def test_prompt_lleva_la_liga_oficial():
     from app import agente
     s = agente._sistema("6640000001", "")
     assert "https://d.didiglobal.com/jesus" in s and "{registro_url}" not in s
+
+
+def test_registro_desde_la_pagina():
+    r = cli.post("/api/registro", json={"nombre": "Laura", "tel": "664 555 1234", "zona": "Rosarito", "tiene_auto": "Sí"})
+    assert r.status_code == 200
+    with db.conexion() as con:
+        f = con.execute("SELECT nombre, origen, liga_enviada FROM interesados WHERE tel='6645551234'").fetchone()
+    assert f["nombre"] == "Laura" and f["origen"] == "Página web" and f["liga_enviada"]
+    assert cli.post("/api/registro", json={"nombre": "X", "tel": "123"}).status_code == 422

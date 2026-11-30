@@ -1,0 +1,37 @@
+# Despliegue del agente en Render: New → Blueprint → elige este repositorio
+services:
+  - type: web
+    name: agente-zona-este
+    runtime: docker
+    rootDir: agente
+    plan: starter
+    healthCheckPath: /
+    disk:
+      name: datos
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: DB_PATH
+        value: /data/zona_este.db
+      - key: TZ_NEGOCIO
+        value: America/Tijuana
+      - key: REGISTRO_URL
+        value: https://d.didiglobal.com/jesus
+      - key: ORIGENES_WEB
+        value: https://didialiadotijuana.com,https://www.didialiadotijuana.com
+      - key: WA_PROVIDER
+        sync: false
+      - key: WA_TOKEN
+        sync: false
+      - key: WA_PHONE_NUMBER_ID
+        sync: false
+      - key: WA_VERIFY_TOKEN
+        generateValue: true
+      - key: WA_APP_SECRET
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ADMIN_KEY
+        generateValue: true
+      - key: ASESOR_TEL
+        sync: false

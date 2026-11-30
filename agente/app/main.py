@@ -8,7 +8,9 @@ import tempfile
 import time
 
 from fastapi import BackgroundTasks, FastAPI, File, Header, HTTPException, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
+from pydantic import BaseModel, Field
 
 from . import agente, db, reporte, whatsapp
 from .config import CFG
@@ -16,6 +18,9 @@ from .config import CFG
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 log = logging.getLogger("main")
 app = FastAPI(title="Agente Aliado Zona Este")
+app.add_middleware(CORSMiddleware, allow_origins=os.getenv("ORIGENES_WEB", "https://didialiadotijuana.com,https://www.didialiadotijuana.com").split(","),
+                   allow_methods=["POST"], allow_headers=["Content-Type"])
+_ULTIMOS: dict[str, float] = {}  # freno simple contra envíos repetidos desde la página
 db.iniciar()
 ADMIN_KEY = os.getenv("ADMIN_KEY", "")
 
@@ -58,6 +63,31 @@ async def recibir(request: Request, tareas: BackgroundTasks, x_hub_signature_256
             db.pausar(ev["tel"], CFG.horas_pausa, "Jesús respondió desde la app")
         elif ev["tipo"] == "mensaje" and ev.get("id") and not db.ya_procesado(ev["id"]):
             tareas.add_task(_atender, ev)  # responder rápido 200 a Meta y contestar en segundo plano
+    return {"ok": True}
+
+
+class RegistroWeb(BaseModel):
+    nombre: str = Field(min_length=1, max_length=80)
+    tel: str = Field(min_length=10, max_length=14)
+    zona: str = Field(default="Tijuana", max_length=60)
+    tiene_auto: str = Field(default="No sabe", max_length=10)
+
+
+@app.post("/api/registro")
+def registro_web(datos: RegistroWeb, request: Request):
+    """Formulario de didialiadotijuana.com: guarda al interesado y marca que ya vio la liga oficial de DiDi."""
+    tel = "".join(c for c in datos.tel if c.isdigit())[-10:]
+    if len(tel) != 10:
+        raise HTTPException(422, "Celular inválido")
+    ip = request.client.host if request.client else "?"
+    if time.time() - _ULTIMOS.get(ip + tel, 0) < 30:
+        return {"ok": True}
+    _ULTIMOS[ip + tel] = time.time()
+    from . import herramientas
+    herramientas.registrar_interesado(tel, datos.nombre.strip(), datos.zona, datos.tiene_auto, "Llegó por la página web")
+    with db.conexion() as con:
+        con.execute("UPDATE interesados SET origen='Página web' WHERE tel=? AND origen='Agente WhatsApp'", (tel,))
+    herramientas.liga_enviada(tel)
     return {"ok": True}
 
 
