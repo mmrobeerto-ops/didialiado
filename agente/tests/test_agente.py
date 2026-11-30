@@ -1,0 +1,119 @@
+"""Pruebas del flujo completo sin gastar API: MOCK_LLM=1 y sin token de WhatsApp (envíos simulados).
+Correr:  MOCK_LLM=1 DB_PATH=/tmp/prueba.db pytest -q
+Para probar con un reporte real:  REPORTE=ruta/al/archivo.xlsx  (no se sube a ningún lado)
+"""
+import os
+import sqlite3
+
+os.environ.setdefault("MOCK_LLM", "1")
+os.environ.setdefault("DB_PATH", "/tmp/prueba_zona_este.db")
+os.environ["WA_TOKEN"] = ""
+os.environ["ADMIN_KEY"] = "clave-prueba"
+if os.path.exists(os.environ["DB_PATH"]):
+    os.remove(os.environ["DB_PATH"])
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app import db, herramientas, whatsapp  # noqa: E402
+from app.main import app  # noqa: E402
+
+cli = TestClient(app)
+
+
+def webhook(tel, texto, wa_id):
+    return {"object": "whatsapp_business_account", "entry": [{"changes": [{"field": "messages", "value": {
+        "messaging_product": "whatsapp", "contacts": [{"wa_id": "521" + tel, "profile": {"name": "Prueba"}}],
+        "messages": [{"from": "521" + tel, "id": wa_id, "type": "text", "text": {"body": texto}}]}}]}]}
+
+
+def ultimo():
+    return whatsapp.ENVIADOS[-1]["text"]["body"]
+
+
+def test_verificacion_webhook():
+    r = cli.get("/webhook", params={"hub.mode": "subscribe", "hub.verify_token": "cambia-esto", "hub.challenge": "123"})
+    assert r.status_code == 200 and r.text == "123"
+    assert cli.get("/webhook", params={"hub.mode": "subscribe", "hub.verify_token": "mal", "hub.challenge": "1"}).status_code == 403
+
+
+def test_saludo_y_registro_de_interesado():
+    cli.post("/webhook", json=webhook("6640000001", "Hola", "m1"))
+    assert "Zoe" in ultimo()
+    cli.post("/webhook", json=webhook("6640000001", "soy Juan, tengo auto 2015", "m2"))
+    assert "Juan" in ultimo()
+    with db.conexion() as con:
+        assert con.execute("SELECT nombre FROM interesados WHERE tel='6640000001'").fetchone()["nombre"] == "Juan"
+
+
+def test_no_contesta_dos_veces_el_mismo_mensaje():
+    n = len(whatsapp.ENVIADOS)
+    cli.post("/webhook", json=webhook("6640000001", "Hola", "m1"))
+    assert len(whatsapp.ENVIADOS) == n
+
+
+def test_pasar_con_asesor_pausa_el_chat():
+    cli.post("/webhook", json=webhook("6640000002", "quiero hablar con una persona", "m3"))
+    assert "Jesús" in ultimo()
+    n = len(whatsapp.ENVIADOS)
+    cli.post("/webhook", json=webhook("6640000002", "¿sigues ahí?", "m4"))
+    assert len(whatsapp.ENVIADOS) == n  # en pausa: no contesta el bot
+    assert cli.post("/admin/reanudar/6640000002", headers={"x-admin-key": "clave-prueba"}).status_code == 200
+    assert not db.en_pausa("6640000002")
+
+
+def test_eco_de_jesus_pausa_el_bot():
+    eco = {"entry": [{"changes": [{"field": "smb_message_echoes", "value": {"message_echoes": [{"to": "5216640000003", "text": {"body": "Hola, soy Jesús"}}]}}]}]}
+    cli.post("/webhook", json=eco)
+    assert db.en_pausa("6640000003")
+
+
+def test_consulta_de_viajes_con_datos_de_prueba():
+    with db.conexion() as con:
+        con.execute("INSERT OR REPLACE INTO conductores(tel,nombre,origen,estatus,alta,actualizado) VALUES ('6640000004','Brandon Rios','Nuevo','Conductor activo',date('now','-20 days'),date('now'))")
+        con.execute("INSERT OR REPLACE INTO viajes_semana VALUES ('6640000004', date('now','start of month','+6 days'), 140, 30)")
+    d = herramientas.consultar_mis_viajes("6640000004")
+    assert d["etapa"] == "Meses 1 a 3" and d["viajes_mes"] == 140 and d["siguiente_meta"]["faltan"] == 160
+    cli.post("/webhook", json=webhook("6640000004", "¿cuántos viajes llevo?", "m5"))
+    assert "140" in ultimo() and "160" in ultimo()
+
+
+def test_otro_numero_no_ve_datos_ajenos():
+    d = herramientas.consultar_mis_viajes("6649999999")
+    assert d["encontrado"] is False
+
+
+def test_admin_protegido():
+    assert cli.get("/admin/interesados").status_code == 401
+    assert cli.get("/admin/interesados", headers={"x-admin-key": "clave-prueba"}).status_code == 200
+
+
+def test_importar_reporte_real_si_existe():
+    ruta = os.environ.get("REPORTE")
+    if not ruta or not os.path.exists(ruta):
+        return
+    from app import reporte
+    res = reporte.importar(ruta)
+    assert res["conductores"] > 0
+    with sqlite3.connect(os.environ["DB_PATH"]) as con:
+        columnas = [c[1] for c in con.execute("PRAGMA table_info(conductores)")]
+    assert "curp" not in columnas  # la CURP nunca se guarda
+
+
+def test_seguimiento_de_liga_y_cruce_con_reporte():
+    import time as _t
+    herramientas.liga_enviada("6640000005")
+    with db.conexion() as con:
+        con.execute("UPDATE interesados SET liga_enviada=?, nombre='Rosa' WHERE tel='6640000005'", (_t.time() - 2 * 86400,))
+    h = {"x-admin-key": "clave-prueba"}
+    pend = cli.get("/admin/seguimiento", headers=h).json()
+    assert any(p["tel"] == "6640000005" for p in pend)
+    # al aparecer en el reporte de DiDi, sale del seguimiento
+    with db.conexion() as con:
+        con.execute("UPDATE interesados SET estatus_didi='En proceso de registro' WHERE tel='6640000005'")
+    assert not any(p["tel"] == "6640000005" for p in cli.get("/admin/seguimiento", headers=h).json())
+
+
+def test_prompt_lleva_la_liga_oficial():
+    from app import agente
+    s = agente._sistema("6640000001", "")
+    assert "https://d.didiglobal.com/jesus" in s and "{registro_url}" not in s

@@ -1,0 +1,82 @@
+"""El agente: arma el contexto, llama a Claude con herramientas y devuelve la respuesta."""
+import json
+import logging
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from . import db, herramientas
+from .config import CFG
+
+log = logging.getLogger("agente")
+PROMPT = (Path(__file__).resolve().parent.parent / "prompts" / "sistema.md").read_text(encoding="utf-8")
+MAX_VUELTAS = 5  # máximo de llamadas a herramientas por mensaje
+
+
+def _sistema(tel: str, nombre_wa: str) -> str:
+    hoy = datetime.now(ZoneInfo(CFG.tz)).strftime("%A %d de %B de %Y")
+    extra = f"\n\nEl número de quien escribe termina en {tel[-4:]}."
+    if nombre_wa:
+        extra += f" Su nombre en WhatsApp es «{nombre_wa}» (confírmalo antes de usarlo)."
+    return PROMPT.replace("{fecha_hoy}", hoy).replace("{registro_url}", CFG.registro_url) + extra
+
+
+def _cliente():
+    import anthropic
+    return anthropic.Anthropic(api_key=CFG.anthropic_api_key)
+
+
+def responder(tel: str, texto: str, nombre_wa: str = "") -> str:
+    """Devuelve el texto a enviar. Guarda el historial (solo texto) en la base."""
+    db.guardar_mensaje(tel, "user", texto)
+    mensajes = db.historial(tel, CFG.historial_max)
+    if mensajes and mensajes[0]["role"] != "user":  # la API exige empezar con el usuario
+        mensajes = mensajes[1:]
+
+    if CFG.mock_llm:
+        respuesta = _simulado(tel, texto)
+        db.guardar_mensaje(tel, "assistant", respuesta)
+        return respuesta
+
+    cliente, sistema = _cliente(), _sistema(tel, nombre_wa)
+    respuesta = ""
+    for _ in range(MAX_VUELTAS):
+        r = cliente.messages.create(model=CFG.model, max_tokens=600, system=sistema,
+                                    tools=herramientas.SCHEMAS, messages=mensajes)
+        textos = [b.text for b in r.content if b.type == "text"]
+        usos = [b for b in r.content if b.type == "tool_use"]
+        if not usos:
+            respuesta = "\n".join(textos).strip()
+            break
+        mensajes.append({"role": "assistant", "content": [b.model_dump() for b in r.content]})
+        resultados = []
+        for u in usos:
+            salida = herramientas.ejecutar(u.name, tel, u.input)
+            log.info("herramienta %s(%s) -> %s", u.name, u.input, salida)
+            resultados.append({"type": "tool_result", "tool_use_id": u.id, "content": json.dumps(salida, ensure_ascii=False)})
+        mensajes.append({"role": "user", "content": resultados})
+    if not respuesta:
+        respuesta = "Déjame pasarle tu mensaje a Jesús para que te ayude directamente 🙌"
+        herramientas.pasar_con_asesor(tel, "El agente no pudo resolver la conversación")
+    db.guardar_mensaje(tel, "assistant", respuesta)
+    return respuesta
+
+
+def _simulado(tel: str, texto: str) -> str:
+    """Respuestas fijas para probar el flujo completo sin llamar a la API."""
+    t = texto.lower()
+    if "viajes" in t and ("llevo" in t or "cuántos" in t or "cuantos" in t):
+        d = herramientas.consultar_mis_viajes(tel)
+        if not d["encontrado"]:
+            return d["mensaje"]
+        s = d.get("siguiente_meta")
+        falta = f" Te faltan {s['faltan']} para tu {s['nombre']}." if isinstance(s, dict) else ""
+        return f"Hola {d['nombre']}, este mes llevas {d['viajes_mes']} viajes (datos al {d['datos_al']}).{falta}"
+    if "persona" in t or "jesús" in t or "jesus" in t or "asesor" in t:
+        herramientas.pasar_con_asesor(tel, "Pidió hablar con una persona")
+        return "Ya le avisé a Jesús, en un momento te escribe 🙌"
+    if "soy" in t and ("auto" in t or "carro" in t):
+        nombre = texto.split("soy", 1)[1].split(",")[0].strip().title() or "Sin nombre"
+        herramientas.registrar_interesado(tel, nombre, "Tijuana", "Sí" if " no " not in f" {t} " else "No", "Registro desde prueba")
+        return f"¡Gracias, {nombre}! Ya te registré. ¿Prefieres cita en la oficina o videollamada con Jesús?"
+    return "¡Hola! Soy Zoe, de Aliado Zona Este 👋 ¿Quieres registrarte para manejar con DiDi o ya manejas con nosotros?"

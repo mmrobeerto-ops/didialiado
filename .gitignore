@@ -1,0 +1,9 @@
+# Datos personales y secretos: nunca se suben
+*.xlsx
+*.xls
+*.csv
+.env
+*.db
+__pycache__/
+.pytest_cache/
+node_modules/

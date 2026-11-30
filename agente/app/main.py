@@ -1,0 +1,134 @@
+"""Servidor del agente: recibe el webhook de WhatsApp y contesta.
+
+Arranque local:  uvicorn app.main:app --reload --port 8000
+"""
+import logging
+import os
+import tempfile
+import time
+
+from fastapi import BackgroundTasks, FastAPI, File, Header, HTTPException, Request, UploadFile
+from fastapi.responses import PlainTextResponse
+
+from . import agente, db, reporte, whatsapp
+from .config import CFG
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
+log = logging.getLogger("main")
+app = FastAPI(title="Agente Aliado Zona Este")
+db.iniciar()
+ADMIN_KEY = os.getenv("ADMIN_KEY", "")
+
+
+@app.get("/")
+def salud():
+    return {"ok": True, "servicio": "agente-zona-este"}
+
+
+@app.get("/webhook")
+def verificar(request: Request):
+    """Meta llama a esta URL una vez para confirmar el webhook."""
+    q = request.query_params
+    if q.get("hub.mode") == "subscribe" and q.get("hub.verify_token") == CFG.wa_verify_token:
+        return PlainTextResponse(q.get("hub.challenge", ""))
+    raise HTTPException(403, "Token de verificación inválido")
+
+
+def _atender(ev: dict):
+    try:
+        if db.en_pausa(ev["tel"]):
+            log.info("Chat %s en pausa (lo atiende Jesús)", ev["tel"])
+            db.guardar_mensaje(ev["tel"], "user", ev["texto"])
+            return
+        texto = agente.responder(ev["tel"], ev["texto"], ev.get("nombre", ""))
+        if texto:
+            whatsapp.enviar_texto(ev["tel"], texto)
+    except Exception:  # nunca tirar el webhook
+        log.exception("Error atendiendo mensaje de %s", ev.get("tel"))
+
+
+@app.post("/webhook")
+async def recibir(request: Request, tareas: BackgroundTasks, x_hub_signature_256: str | None = Header(default=None)):
+    cuerpo = await request.body()
+    if not whatsapp.firma_valida(cuerpo, x_hub_signature_256):
+        raise HTTPException(401, "Firma inválida")
+    for ev in whatsapp.eventos(await request.json()):
+        if ev["tipo"] == "eco_asesor":
+            # Jesús contestó desde su WhatsApp Business: el agente deja de responder en ese chat
+            db.pausar(ev["tel"], CFG.horas_pausa, "Jesús respondió desde la app")
+        elif ev["tipo"] == "mensaje" and ev.get("id") and not db.ya_procesado(ev["id"]):
+            tareas.add_task(_atender, ev)  # responder rápido 200 a Meta y contestar en segundo plano
+    return {"ok": True}
+
+
+def _admin(key: str | None):
+    if not ADMIN_KEY or key != ADMIN_KEY:
+        raise HTTPException(401, "Clave de administrador inválida")
+
+
+@app.post("/admin/reporte")
+async def subir_reporte(archivo: UploadFile = File(...), x_admin_key: str | None = Header(default=None)):
+    """Sube el Excel de Celia: curl -H 'x-admin-key: ...' -F archivo=@reporte.xlsx https://.../admin/reporte"""
+    _admin(x_admin_key)
+    with tempfile.NamedTemporaryFile(suffix=".xlsx", delete=False) as f:
+        f.write(await archivo.read())
+        ruta = f.name
+    try:
+        return reporte.importar(ruta)
+    finally:
+        os.unlink(ruta)  # el archivo con datos personales no se queda en el servidor
+
+
+@app.get("/admin/interesados")
+def ver_interesados(x_admin_key: str | None = Header(default=None)):
+    _admin(x_admin_key)
+    with db.conexion() as con:
+        return [dict(r) for r in con.execute("SELECT * FROM interesados ORDER BY actualizado DESC").fetchall()]
+
+
+@app.get("/admin/pendientes")
+def pendientes(x_admin_key: str | None = Header(default=None)):
+    """Escalamientos sin atender y solicitudes de inducción."""
+    _admin(x_admin_key)
+    with db.conexion() as con:
+        return {"escalamientos": [dict(r) for r in con.execute("SELECT * FROM escalamientos WHERE atendido=0 ORDER BY creado DESC")],
+                "induccion": [dict(r) for r in con.execute("SELECT * FROM induccion ORDER BY creado DESC LIMIT 50")]}
+
+
+@app.get("/admin/seguimiento")
+def seguimiento(x_admin_key: str | None = Header(default=None)):
+    """Recibieron la liga oficial hace más de 24 h y todavía no aparecen en el reporte de DiDi."""
+    _admin(x_admin_key)
+    with db.conexion() as con:
+        return [dict(r) for r in con.execute(
+            """SELECT tel, nombre, zona, etapa, liga_enviada, registro_llenado, recordatorios FROM interesados
+               WHERE liga_enviada IS NOT NULL AND estatus_didi IS NULL AND liga_enviada < ? ORDER BY liga_enviada""",
+            (time.time() - 86400,))]
+
+
+@app.post("/admin/seguimiento/enviar")
+def enviar_seguimiento(x_admin_key: str | None = Header(default=None)):
+    """Manda un recordatorio (máximo 2 por persona, uno cada 2 días) con la plantilla aprobada."""
+    _admin(x_admin_key)
+    if not CFG.plantilla_seguimiento:
+        raise HTTPException(400, "Falta WA_PLANTILLA_SEGUIMIENTO (plantilla aprobada por Meta)")
+    enviados = 0
+    with db.conexion() as con:
+        filas = con.execute(
+            """SELECT tel, nombre FROM interesados WHERE liga_enviada IS NOT NULL AND estatus_didi IS NULL
+               AND liga_enviada < ? AND recordatorios < 2 AND (ultimo_recordatorio IS NULL OR ultimo_recordatorio < ?)""",
+            (time.time() - 86400, time.time() - 2 * 86400)).fetchall()
+        for f in filas:
+            nombre = (f["nombre"] or "").split(" ")[0] or "hola"
+            if whatsapp.enviar_plantilla(f["tel"], CFG.plantilla_seguimiento, [nombre, CFG.registro_url]):
+                con.execute("UPDATE interesados SET recordatorios=recordatorios+1, ultimo_recordatorio=? WHERE tel=?", (time.time(), f["tel"]))
+                enviados += 1
+    return {"enviados": enviados}
+
+
+@app.post("/admin/reanudar/{tel}")
+def reanudar(tel: str, x_admin_key: str | None = Header(default=None)):
+    """Vuelve a activar las respuestas automáticas en un chat."""
+    _admin(x_admin_key)
+    db.reanudar(tel[-10:])
+    return {"ok": True}

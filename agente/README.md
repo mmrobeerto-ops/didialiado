@@ -1,0 +1,98 @@
+# Agente de WhatsApp · Aliado Zona Este
+
+**Zoe** es la asistente de IA que contesta el WhatsApp de Jesús (**664 451 2083**):
+
+- Resuelve dudas de registro, requisitos, la promoción de 28 días y las dinámicas.
+- Registra a los interesados y les manda la **liga oficial de DiDi** (https://d.didiglobal.com/jesus).
+- Le dice a cada conductor **cuántos viajes lleva** y cuánto le falta para su premio, usando el reporte de Celia.
+- Pasa la conversación a Jesús cuando hace falta y **se pausa sola** cuando Jesús contesta desde su celular.
+
+Nunca pide CURP ni documentos por chat: la CURP la escribe cada conductor en el formulario oficial de DiDi.
+
+## Cómo funciona
+
+```
+Conductor ──WhatsApp──> Meta (Cloud API) ──webhook──> este servidor ──> Claude (con herramientas)
+                                                         │
+                                 SQLite: interesados, viajes, pausas, seguimiento
+                                                         ▲
+                       Reporte de Celia (Excel) ──> POST /admin/reporte
+```
+
+## Archivos
+
+| Archivo | Qué hace |
+|---|---|
+| `prompts/sistema.md` | Guion y reglas de Zoe. **Aquí se cambian promociones, metas y premios.** |
+| `app/main.py` | Servidor: webhook de WhatsApp y rutas de administración |
+| `app/agente.py` | Llama a Claude y ejecuta las herramientas |
+| `app/herramientas.py` | registrar_interesado, liga_enviada, registro_llenado, consultar_mis_viajes, agendar_induccion, pasar_con_asesor |
+| `app/reporte.py` | Importa el Excel de DiDi (sin CURP) y cruza quién ya aparece registrado |
+| `app/whatsapp.py` | Envío de mensajes y plantillas; Meta o 360dialog |
+| `tests/` | Pruebas sin gastar API |
+
+## 1. Probar en tu computadora (sin WhatsApp ni API)
+
+```bash
+pip install -r requirements.txt pytest
+MOCK_LLM=1 DB_PATH=/tmp/prueba.db pytest -q
+```
+
+## 2. Conectar el número de Jesús (Coexistence)
+
+Jesús **sigue usando su WhatsApp Business en su celular**, y el agente se conecta al mismo número.
+
+1. En el celular de Jesús, el número **664 451 2083** debe estar en **WhatsApp Business**, versión 2.24.17 o más nueva. No debe estar en WhatsApp normal.
+2. Crea una cuenta en **Meta Business** (business.facebook.com) a nombre del negocio.
+3. Elige proveedor:
+   - **Opción A, más sencilla:** un proveedor con Coexistence, como 360dialog. En su registro, elige *"Conectar mi WhatsApp Business existente"*, escanea el QR con el celular de Jesús y confirma. Después pon `WA_PROVIDER=360dialog` y su API key en `WA_TOKEN`.
+   - **Opción B:** Cloud API directo de Meta (developers.facebook.com → app tipo Business → WhatsApp). Pon `WA_PROVIDER=meta`, `WA_TOKEN` (token permanente de usuario del sistema), `WA_PHONE_NUMBER_ID` y `WA_APP_SECRET`. La conexión por Coexistence en esta ruta requiere el registro integrado (*Embedded Signup*) de Meta.
+4. Configura el **webhook** apuntando a `https://TU-SERVIDOR/webhook`, con el mismo `WA_VERIFY_TOKEN` de tu `.env`. Suscríbete a **messages** y, si aparece, a **smb_message_echoes**, que sirve para que Zoe se pause cuando Jesús contesta.
+5. Al conectarse, WhatsApp Web y las computadoras ligadas se desconectan; solo queda el celular principal.
+
+## 3. Publicar el servidor
+
+Sirve cualquier servicio con Docker. En Render:
+
+1. Sube esta carpeta a GitHub, en un repositorio privado.
+2. En Render: New → Web Service → elige el repo. Detecta el `Dockerfile` solo.
+3. Agrega un **Disk** montado en `/data` para que no se pierda la base de datos.
+4. Copia las variables de `.env.example` en *Environment* con los valores reales.
+5. La URL que te dé Render es la que va en el webhook de Meta: `https://tu-app.onrender.com/webhook`.
+
+## 4. Uso diario (Jesús o tú)
+
+```bash
+# Subir el reporte de Celia
+curl -H "x-admin-key: TU_CLAVE" -F archivo=@"Dashboard Jesus W47 TIJ.xlsx" https://TU-SERVIDOR/admin/reporte
+# Ver interesados nuevos
+curl -H "x-admin-key: TU_CLAVE" https://TU-SERVIDOR/admin/interesados
+# Ver quién recibió la liga y aún no aparece registrado en DiDi
+curl -H "x-admin-key: TU_CLAVE" https://TU-SERVIDOR/admin/seguimiento
+# Mandarles recordatorio (máximo 2 por persona, cada 2 días)
+curl -X POST -H "x-admin-key: TU_CLAVE" https://TU-SERVIDOR/admin/seguimiento/enviar
+# Reactivar a Zoe en un chat que tomó Jesús
+curl -X POST -H "x-admin-key: TU_CLAVE" https://TU-SERVIDOR/admin/reanudar/6640000000
+```
+
+El Excel se borra del servidor en cuanto se importa, y la CURP nunca se guarda.
+
+## 5. Plantilla de recordatorio (Meta)
+
+WhatsApp solo permite escribir primero a alguien que no te ha escrito en 24 horas usando una **plantilla aprobada**. Crea en WhatsApp Manager una plantilla de tipo *Utility*, idioma español (México), por ejemplo:
+
+> Hola {{1}}, soy Zoe de Aliado Zona Este. ¿Pudiste llenar tu registro oficial de DiDi? Aquí está la liga: {{2}}. Si tienes dudas, responde este mensaje y te ayudamos.
+
+Cuando la aprueben, pon su nombre en `WA_PLANTILLA_SEGUIMIENTO`.
+
+## Costos aproximados
+
+- **Claude:** pocos centavos de dólar por conversación. Se paga en console.anthropic.com.
+- **WhatsApp:** contestar a quien escribe primero cuesta poco o nada dentro de la ventana de 24 h; las plantillas de recordatorio se pagan por mensaje, según la tarifa de Meta para México.
+- **Servidor:** Render desde unos 7 USD al mes, más el disco.
+
+## Pendientes
+
+- Probar con un **reporte de otra semana** para validar la suma mensual.
+- Conectar el panel web de Chuy a estas rutas, en lugar de usar `curl`.
+- Notas de voz: hoy Zoe pide que escriban; se puede agregar transcripción.

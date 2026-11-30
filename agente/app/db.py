@@ -1,0 +1,85 @@
+"""Base de datos SQLite: conversaciones, interesados, conductores (del reporte de DiDi) y pausas."""
+import sqlite3
+import time
+from contextlib import contextmanager
+
+from .config import CFG
+
+ESQUEMA = """
+CREATE TABLE IF NOT EXISTS mensajes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  tel TEXT NOT NULL, rol TEXT NOT NULL, contenido TEXT NOT NULL, ts REAL NOT NULL);
+CREATE INDEX IF NOT EXISTS ix_mensajes_tel ON mensajes(tel, id);
+CREATE TABLE IF NOT EXISTS procesados (wa_id TEXT PRIMARY KEY, ts REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS interesados (
+  tel TEXT PRIMARY KEY, nombre TEXT, zona TEXT, tiene_auto TEXT, notas TEXT,
+  etapa TEXT DEFAULT 'Interesado', origen TEXT DEFAULT 'Agente WhatsApp', creado REAL, actualizado REAL,
+  liga_enviada REAL, registro_llenado REAL, estatus_didi TEXT, recordatorios INTEGER DEFAULT 0, ultimo_recordatorio REAL);
+CREATE TABLE IF NOT EXISTS induccion (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, tel TEXT, nombre TEXT, preferencia TEXT, creado REAL);
+CREATE TABLE IF NOT EXISTS pausas (tel TEXT PRIMARY KEY, hasta REAL, motivo TEXT);
+CREATE TABLE IF NOT EXISTS escalamientos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, tel TEXT, motivo TEXT, creado REAL, atendido INTEGER DEFAULT 0);
+-- Conductores tal como vienen del reporte de DiDi (sin CURP)
+CREATE TABLE IF NOT EXISTS conductores (
+  tel TEXT PRIMARY KEY, id_didi TEXT, nombre TEXT, origen TEXT, estatus TEXT,
+  alta TEXT, ultimo_viaje TEXT, actualizado TEXT);
+-- Viajes por semana de reporte: el mes se arma sumando semanas
+CREATE TABLE IF NOT EXISTS viajes_semana (
+  tel TEXT, corte TEXT, viajes INTEGER, horas REAL, PRIMARY KEY (tel, corte));
+"""
+
+
+@contextmanager
+def conexion():
+    con = sqlite3.connect(CFG.db_path)
+    con.row_factory = sqlite3.Row
+    try:
+        yield con
+        con.commit()
+    finally:
+        con.close()
+
+
+def iniciar():
+    with conexion() as con:
+        con.executescript(ESQUEMA)
+
+
+# ---------- historial ----------
+def guardar_mensaje(tel: str, rol: str, contenido: str):
+    with conexion() as con:
+        con.execute("INSERT INTO mensajes(tel, rol, contenido, ts) VALUES (?,?,?,?)", (tel, rol, contenido, time.time()))
+
+
+def historial(tel: str, limite: int) -> list[dict]:
+    with conexion() as con:
+        filas = con.execute("SELECT rol, contenido FROM mensajes WHERE tel=? ORDER BY id DESC LIMIT ?", (tel, limite)).fetchall()
+    return [{"role": f["rol"], "content": f["contenido"]} for f in reversed(filas)]
+
+
+def ya_procesado(wa_id: str) -> bool:
+    """Evita contestar dos veces si Meta reenvía el mismo mensaje."""
+    with conexion() as con:
+        try:
+            con.execute("INSERT INTO procesados(wa_id, ts) VALUES (?,?)", (wa_id, time.time()))
+            return False
+        except sqlite3.IntegrityError:
+            return True
+
+
+# ---------- pausas (cuando Jesús toma la conversación) ----------
+def pausar(tel: str, horas: int, motivo: str):
+    with conexion() as con:
+        con.execute("INSERT OR REPLACE INTO pausas(tel, hasta, motivo) VALUES (?,?,?)", (tel, time.time() + horas * 3600, motivo))
+
+
+def en_pausa(tel: str) -> bool:
+    with conexion() as con:
+        f = con.execute("SELECT hasta FROM pausas WHERE tel=?", (tel,)).fetchone()
+    return bool(f and f["hasta"] > time.time())
+
+
+def reanudar(tel: str):
+    with conexion() as con:
+        con.execute("DELETE FROM pausas WHERE tel=?", (tel,))
