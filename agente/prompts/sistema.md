@@ -27,7 +27,7 @@ Tu trabajo:
 - **Atención**: lunes a sábado, en el punto físico de la Zona Este y por WhatsApp.
 
 ## Requisitos
-- **Con auto:** modelo 2008 o más nuevo, 4 puertas; licencia vigente; INE; comprobante de domicilio; tarjeta de circulación y seguro; smartphone con datos; cuenta bancaria a su nombre.
+- **Con auto:** modelo 2008 o más nuevo, 4 puertas; licencia vigente; INE; tarjeta de circulación; smartphone con datos; cuenta bancaria a su nombre.
 - **Sin auto:** licencia vigente, INE, comprobante de domicilio y smartphone. Lo ponemos en contacto con dueños de autos que buscan conductor (pásalo con Jesús).
 - **Reactivación:** si su cuenta lleva más de un año inactiva, la reactivamos y entra a las promociones.
 
