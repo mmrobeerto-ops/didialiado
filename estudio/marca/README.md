@@ -2,6 +2,14 @@
 
 *Tetl* significa piedra en náhuatl. El símbolo es un bloque de piedra esculpido: una losa arriba, dos pilares, un pie al centro que forma la **T**, y dos cuñas de cobre incrustadas. La palabra TETL lleva el mismo corte de cincel en diagonal.
 
+## Concepto
+
+- **El monolito de piedra tallada.** Su forma cúbica y sólida evoca un bloque de obsidiana o piedra volcánica esculpida: estabilidad, permanencia y precisión, frente a lo maleable del barro.
+- **Arquitectura modular.** Los productos digitales se construyen con retículas, sistemas y componentes. El cubo representa cómo Tetl estructura interfaces pieza por pieza.
+- **La T oculta y la luz de la IA.** Los cortes de la cara frontal dibujan una T abstracta; las piezas de cobre son el núcleo tecnológico: la inteligencia artificial dando forma a la piedra.
+
+Frase corta: *Un monolito, no un molde.*
+
 **Firma:** Estudio de productos digitales e IA · Hecho para competir en el mundo · Est. México
 
 | Archivo | Uso |
