@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- NOMBRE PROVISIONAL: cambia "Estudio Norte" aquí, en CONFIG (abajo) y en los textos marcados con data-marca -->
+<title>Estudio Norte · Páginas web ultrarrápidas y blindadas</title>
+<meta name="description" content="Diseñamos y programamos páginas web ultrarrápidas, sobre infraestructura propia y protegidas 24/7 por TZANIX. Desde Tijuana para negocios que quieren crecer.">
+<meta name="theme-color" content="#0B0B0C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B0B0C; --bg-2:#131315; --bg-3:#1B1B1E;
+  --ink:#F4F2EE; --ink-2:#A9A6A0; --ink-3:#6E6B66;
+  --line:rgba(244,242,238,.12);
+  --accent:#D7FF3A; --accent-ink:#0B0B0C;
+  --warm:#FF5F14; --green:#3DDC84;
+  --r:22px; --gutter:clamp(16px,4vw,56px);
+  --sans:"Inter Tight",system-ui,sans-serif;
+  --serif:"Instrument Serif",Georgia,serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  --ease:cubic-bezier(.2,.7,.1,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.5;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%;height:auto}
+::selection{background:var(--accent);color:var(--accent-ink)}
+.wrap{width:100%;max-width:1480px;margin:0 auto;padding:0 var(--gutter)}
+.serif{font-family:var(--serif);font-weight:400;font-style:italic;letter-spacing:-.01em}
+.mono{font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;text-transform:uppercase}
+.muted{color:var(--ink-2)}
+
+/* grano */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ---------- NAV ---------- */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;transition:transform .5s var(--ease),background .3s}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:76px}
+.nav.scrolled{background:rgba(11,11,12,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav.hide{transform:translateY(-100%)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.02em}
+.logo i{width:26px;height:26px;border-radius:8px;background:var(--accent);display:grid;place-items:center}
+.logo i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--bg)}
+.nav ul{display:flex;gap:34px;list-style:none;font-size:15px;color:var(--ink-2)}
+.nav ul a{transition:color .2s}.nav ul a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px;transition:transform .3s var(--ease),background .3s,color .3s;white-space:nowrap;border:0;cursor:pointer;font-family:inherit}
+.btn:hover{transform:translateY(-2px)}
+.btn-accent{background:var(--accent);color:var(--accent-ink)}
+.btn-ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn-ghost:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+.btn .arr{transition:transform .3s var(--ease)}.btn:hover .arr{transform:translateX(4px)}
+.burger{display:none;width:48px;height:48px;border-radius:50%;background:var(--bg-3);border:0;color:var(--ink);cursor:pointer}
+.burger span{display:block;width:18px;height:1.5px;background:currentColor;margin:5px auto;transition:transform .3s}
+.menu{position:fixed;inset:0;z-index:49;background:var(--bg);padding:110px var(--gutter) 40px;display:flex;flex-direction:column;gap:6px;transform:translateY(-100%);transition:transform .6s var(--ease)}
+.menu.open{transform:none}
+.menu a{font-size:44px;font-weight:600;letter-spacing:-.03em;border-bottom:1px solid var(--line);padding:10px 0}
+.menu .btn{margin-top:28px;justify-content:center;font-size:17px;height:58px;border-bottom:0}
+
+/* ---------- HERO ---------- */
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:140px 0 48px;position:relative}
+.hero-glow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.hero-glow::before{content:"";position:absolute;width:70vmax;height:70vmax;right:-25vmax;top:-30vmax;border-radius:50%;
+  background:radial-gradient(circle,rgba(215,255,58,.16),transparent 60%);filter:blur(20px);animation:float 14s ease-in-out infinite}
+@keyframes float{50%{transform:translate(-6vmax,6vmax) scale(1.08)}}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:999px;background:var(--bg-3);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:34px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(61,220,132,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
+h1{font-size:clamp(46px,9.4vw,168px);line-height:.92;letter-spacing:-.055em;font-weight:600;max-width:15ch}
+h1 .serif{letter-spacing:-.03em}
+.line{display:block;overflow:hidden;padding-bottom:.06em}
+.line>span{display:inline-block;transform:translateY(105%);transition:transform 1.1s var(--ease)}
+.ready .line>span{transform:none}
+.line:nth-child(2)>span{transition-delay:.08s}.line:nth-child(3)>span{transition-delay:.16s}
+.hero-foot{display:grid;grid-template-columns:1.1fr 1fr auto;gap:40px;align-items:end;margin-top:56px;padding-top:28px;border-top:1px solid var(--line)}
+.hero-foot p{font-size:clamp(17px,1.5vw,21px);color:var(--ink-2);max-width:34ch}
+.hero-foot p b{color:var(--ink);font-weight:500}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.scroll-cue{display:flex;align-items:center;gap:10px;color:var(--ink-3)}
+.scroll-cue i{width:1px;height:42px;background:linear-gradient(var(--ink-3),transparent);animation:cue 2s infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ---------- MARQUEE ---------- */
+.marquee{border-block:1px solid var(--line);overflow:hidden;padding:26px 0;white-space:nowrap}
+.marquee-track{display:inline-flex;gap:56px;animation:mq 38s linear infinite;font-size:clamp(28px,3.6vw,52px);font-weight:500;letter-spacing:-.03em}
+.marquee-track span{display:inline-flex;align-items:center;gap:56px}
+.marquee-track span::after{content:"✦";color:var(--accent);font-size:.55em}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ---------- SECTION HEAD ---------- */
+section{position:relative}
+.sec{padding:clamp(90px,13vw,180px) 0}
+.sec-head{display:grid;grid-template-columns:200px 1fr;gap:40px;margin-bottom:clamp(48px,7vw,96px)}
+.sec-head .mono{color:var(--ink-3);padding-top:14px}
+h2{font-size:clamp(38px,6.2vw,104px);line-height:.95;letter-spacing:-.05em;font-weight:600;max-width:16ch}
+h3{font-size:clamp(26px,2.6vw,38px);letter-spacing:-.035em;line-height:1.05;font-weight:600}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.rv.in{opacity:1;transform:none}
+
+/* ---------- CASOS ---------- */
+.case{display:grid;grid-template-columns:1fr;gap:28px;margin-bottom:clamp(80px,10vw,150px)}
+.case-top{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+.case-top .idx{font-family:var(--mono);color:var(--ink-3);font-size:13px;margin-bottom:12px}
+.case-title{font-size:clamp(44px,7vw,120px);letter-spacing:-.055em;line-height:.9;font-weight:600}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tag{font-size:13px;padding:6px 12px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink-2)}
+.stage{position:relative;border-radius:calc(var(--r) + 8px);overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center;isolation:isolate}
+.stage.orange{background:radial-gradient(120% 90% at 20% 0%,#FF8A4C 0%,#FF5F14 38%,#B83A00 100%)}
+.stage.green{background:radial-gradient(120% 90% at 80% 0%,#7BE08F 0%,#1F8A4C 45%,#0C3B22 100%)}
+.stage .laptop{width:72%;align-self:center;border-radius:14px;overflow:hidden;box-shadow:0 40px 80px -20px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.18);transform:translateY(4%)}
+.stage .laptop .bar{height:28px;background:#1d1d1f;display:flex;align-items:center;gap:6px;padding:0 12px}
+.stage .laptop .bar i{width:9px;height:9px;border-radius:50%;background:#3a3a3c}
+.stage .laptop .bar em{margin-left:14px;font-style:normal;font-family:var(--mono);font-size:10.5px;color:#8e8e93;background:#2c2c2e;padding:3px 10px;border-radius:6px}
+.stage .phone{position:absolute;right:7%;bottom:-6%;width:19%;border-radius:30px;padding:7px;background:#111;box-shadow:0 40px 80px -10px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.15)}
+.stage .phone img{border-radius:24px;aspect-ratio:390/844;object-fit:cover;object-position:top}
+.stage .shift{will-change:transform}
+.case-body{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:12px}
+.cell{padding:28px;border-radius:var(--r);background:var(--bg-2);box-shadow:inset 0 0 0 1px var(--line)}
+.cell .mono{color:var(--accent);margin-bottom:14px;display:block}
+.cell p{color:var(--ink-2)}
+.cell ul{list-style:none;color:var(--ink-2)}
+.cell li{padding:7px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
+.cell li:last-child{border:0}
+.cell li::before{content:"→";color:var(--ink-3)}
+.mock-lawn{width:72%;aspect-ratio:16/10;border-radius:14px;background:#F6F3EA;box-shadow:0 40px 80px -20px rgba(0,0,0,.55);overflow:hidden;color:#11331F;display:flex;flex-direction:column}
+.mock-lawn .bar{height:28px;background:#1d1d1f;flex:none}
+.mock-lawn .in{flex:1;display:grid;place-items:center;text-align:center;padding:6%}
+.mock-lawn b{font-size:clamp(20px,3.4vw,52px);letter-spacing:-.04em;line-height:1;display:block}
+.mock-lawn small{display:block;margin-top:12px;font-family:var(--mono);font-size:clamp(9px,.9vw,12px);opacity:.6;text-transform:uppercase;letter-spacing:.08em}
+
+/* ---------- DIFERENCIADOR ---------- */
+.diff{background:var(--ink);color:var(--bg);border-radius:clamp(28px,4vw,56px);margin:0 clamp(8px,1.2vw,18px)}
+.diff .sec-head .mono{color:#8a877f}
+.diff h2 .serif{color:#5c5a55}
+.compare{display:grid;grid-template-columns:1fr 1fr;border-radius:var(--r);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(11,11,12,.12)}
+.compare>div{padding:clamp(24px,3vw,44px)}
+.compare .them{background:#E9E6DF}
+.compare .us{background:var(--bg);color:var(--ink)}
+.compare h4{font-size:15px;font-weight:600;margin-bottom:22px;display:flex;align-items:center;gap:10px}
+.compare .us h4 .pill{background:var(--accent);color:var(--accent-ink);padding:3px 10px;border-radius:99px;font-size:12px}
+.compare li{list-style:none;padding:16px 0;border-top:1px solid rgba(11,11,12,.1);font-size:clamp(16px,1.4vw,19px);display:grid;grid-template-columns:28px 1fr;gap:8px}
+.compare .us li{border-color:var(--line)}
+.compare .them li::before{content:"✕";color:#9a968e}
+.compare .us li::before{content:"✓";color:var(--accent)}
+.compare .them li{color:#56534d}
+
+.shield{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(24px,4vw,64px);margin-top:clamp(56px,7vw,100px);align-items:center}
+.shield h3{font-size:clamp(34px,4.4vw,72px);letter-spacing:-.05em;line-height:.95}
+.shield p{color:#56534d;margin-top:22px;font-size:clamp(17px,1.4vw,20px);max-width:44ch}
+.pillars{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:32px}
+.pillars div{padding:18px;border-radius:16px;background:#E9E6DF}
+.pillars b{display:block;font-size:16px;margin-bottom:4px}
+.pillars span{font-size:14px;color:#6e6b66}
+.term{background:var(--bg);color:var(--ink);border-radius:var(--r);overflow:hidden;box-shadow:0 30px 70px -30px rgba(0,0,0,.5)}
+.term .tb{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.term .tb span{display:flex;align-items:center;gap:8px}
+.term .log{font-family:var(--mono);font-size:13px;line-height:1.85;padding:18px;height:330px;overflow:hidden;position:relative;mask-image:linear-gradient(transparent,#000 30%)}
+.term .log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:fadeIn .4s var(--ease)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}}
+.term .ok{color:var(--green)}.term .warn{color:#FFB020}.term .blk{color:#FF5A5A}.term .t{color:var(--ink-3)}
+.term .foot{display:flex;justify-content:space-between;padding:12px 18px;border-top:1px solid var(--line);color:var(--ink-3)}
+
+/* ---------- STACK / OPEN SOURCE ---------- */
+.oss{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.oss-card{position:relative;padding:clamp(28px,3.4vw,48px);border-radius:var(--r);background:var(--bg-2);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;min-height:420px;display:flex;flex-direction:column;justify-content:space-between;transition:box-shadow .4s}
+.oss-card:hover{box-shadow:inset 0 0 0 1px rgba(215,255,58,.5)}
+.oss-card .big{font-size:clamp(48px,6vw,96px);letter-spacing:-.06em;font-weight:700;line-height:.9}
+.oss-card p{color:var(--ink-2);max-width:40ch;margin-top:18px}
+.oss-card .row{display:flex;justify-content:space-between;align-items:center;margin-top:40px;gap:16px;flex-wrap:wrap}
+.oss-card code{font-family:var(--mono);font-size:13px;color:var(--ink-2);background:var(--bg-3);padding:8px 12px;border-radius:8px}
+.oss-card .glyph{position:absolute;right:-40px;top:-40px;width:240px;height:240px;opacity:.5;pointer-events:none}
+
+/* ---------- PROCESO ---------- */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.step{padding:32px 28px 40px 0;border-right:1px solid var(--line);margin-right:28px;min-height:320px;display:flex;flex-direction:column}
+.step:last-child{border-right:0;margin-right:0}
+.step .n{font-family:var(--serif);font-style:italic;font-size:64px;line-height:1;color:var(--ink-3)}
+.step h3{margin:auto 0 12px;font-size:clamp(24px,2.2vw,32px)}
+.step p{color:var(--ink-2);font-size:16px}
+.step .mono{color:var(--accent);margin-top:18px}
+
+/* ---------- FAQ ---------- */
+.faq{display:grid;grid-template-columns:200px 1fr;gap:40px}
+details{border-top:1px solid var(--line)}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:28px 0;font-size:clamp(20px,2.2vw,30px);letter-spacing:-.03em;font-weight:500}
+summary::-webkit-details-marker{display:none}
+summary i{flex:none;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line);position:relative;transition:transform .4s var(--ease),background .3s}
+summary i::before,summary i::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:1.5px;background:var(--ink);transform:translate(-50%,-50%)}
+summary i::after{transform:translate(-50%,-50%) rotate(90deg)}
+details[open] summary i{transform:rotate(45deg);background:var(--accent)}
+details[open] summary i::before,details[open] summary i::after{background:var(--accent-ink)}
+details p{color:var(--ink-2);padding:0 64px 30px 0;max-width:70ch;font-size:18px}
+
+/* ---------- CTA ---------- */
+.cta{padding:clamp(90px,12vw,170px) 0 60px;text-align:left}
+.cta-big{font-size:clamp(64px,15vw,270px);line-height:.85;letter-spacing:-.07em;font-weight:600}
+.cta-big a{display:inline-flex;align-items:center;gap:.15em;transition:color .4s}
+.cta-big a:hover{color:var(--accent)}
+.cta-big .circ{display:inline-grid;place-items:center;width:.8em;height:.8em;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:.55em;transition:transform .5s var(--ease)}
+.cta-big a:hover .circ{transform:rotate(-45deg)}
+.form{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;margin-top:56px;padding:12px;border-radius:24px;background:var(--bg-2);box-shadow:inset 0 0 0 1px var(--line)}
+.form input,.form select{height:56px;border-radius:14px;border:0;background:var(--bg-3);color:var(--ink);padding:0 18px;font:inherit;font-size:16px;outline:none;min-width:0}
+.form input:focus,.form select:focus{box-shadow:inset 0 0 0 1px var(--accent)}
+.form .btn{height:56px;border-radius:14px}
+.form-note{color:var(--ink-3);font-size:14px;margin-top:14px}
+
+footer{border-top:1px solid var(--line);padding:36px 0 44px;color:var(--ink-3);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer a:hover{color:var(--ink)}
+footer nav{display:flex;gap:24px;flex-wrap:wrap}
+
+/* cursor seguidor (solo escritorio) */
+.cursor{position:fixed;left:0;top:0;z-index:60;pointer-events:none;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:600;font-size:14px;transform:scale(0);transition:transform .35s var(--ease)}
+.cursor.on{transform:scale(1)}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:1024px){
+  .nav ul,.nav .btn{display:none}.burger{display:block}
+  .hero-foot{grid-template-columns:1fr;gap:28px}
+  .scroll-cue{display:none}
+  .sec-head,.faq{grid-template-columns:1fr;gap:16px}
+  .case-body{grid-template-columns:1fr}
+  .shield,.oss{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .step{min-height:240px}
+  .step:nth-child(2){border-right:0;margin-right:0}
+  .step:nth-child(n+3){border-top:1px solid var(--line)}
+  .form{grid-template-columns:1fr 1fr}
+  .form .btn{grid-column:1/-1;justify-content:center}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .hero{padding-top:120px;min-height:auto}
+  .term .foot{flex-direction:column;gap:4px}
+  .stage{aspect-ratio:4/5}
+  .stage .laptop,.mock-lawn{width:88%;transform:translateY(-12%)}
+  .stage .phone{width:40%;right:6%;bottom:-4%;border-radius:24px;padding:5px}
+  .stage .phone img{border-radius:20px}
+  .compare{grid-template-columns:1fr}
+  .pillars{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .step{border-right:0;margin-right:0;padding-right:0;min-height:0;border-top:1px solid var(--line)}
+  .step h3{margin-top:40px}
+  .form{grid-template-columns:1fr}
+  details p{padding-right:0}
+  .term .log{font-size:11.5px;height:280px}
+  .oss-card{min-height:0}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rv{opacity:1;transform:none}.line>span{transform:none}
+}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a href="#top" class="logo" aria-label="Inicio"><i></i><span data-marca>Estudio Norte</span></a>
+    <ul>
+      <li><a href="#trabajo">Trabajo</a></li>
+      <li><a href="#diferencia">Diferencia</a></li>
+      <li><a href="#codigo">Código abierto</a></li>
+      <li><a href="#proceso">Proceso</a></li>
+    </ul>
+    <a href="#contacto" class="btn btn-accent">Cotizar proyecto <span class="arr">→</span></a>
+    <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
+  </div>
+</header>
+<nav class="menu" id="menu" aria-label="Menú">
+  <a href="#trabajo">Trabajo</a>
+  <a href="#diferencia">Diferencia</a>
+  <a href="#codigo">Código abierto</a>
+  <a href="#proceso">Proceso</a>
+  <a href="#contacto" class="btn btn-accent">Cotizar proyecto →</a>
+</nav>
+
+<main id="top">
+<!-- 1 · PROMESA CLARA -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="wrap">
+    <div class="eyebrow mono"><span class="dot"></span>Protegido 24/7 por TZANIX</div>
+    <h1>
+      <span class="line"><span>Páginas web</span></span>
+      <span class="line"><span><span class="serif">ultrarrápidas</span> y</span></span>
+      <span class="line"><span>blindadas.</span></span>
+    </h1>
+    <div class="hero-foot">
+      <p>Diseñamos, programamos y <b>cuidamos</b> la página de tu negocio: sobre infraestructura propia, sin plantillas y vigilada día y noche.</p>
+      <div class="ctas">
+        <a href="#contacto" class="btn btn-accent">Empezar un proyecto <span class="arr">→</span></a>
+        <a href="#trabajo" class="btn btn-ghost">Ver trabajo real</a>
+      </div>
+      <div class="scroll-cue mono"><i></i>Desliza</div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>Diseño web</span><span>Desarrollo a la medida</span><span>Agentes de IA para WhatsApp</span><span>Paneles para tu negocio</span><span>Hosting propio</span><span>Seguridad 24/7</span>
+    <span>Diseño web</span><span>Desarrollo a la medida</span><span>Agentes de IA para WhatsApp</span><span>Paneles para tu negocio</span><span>Hosting propio</span><span>Seguridad 24/7</span>
+  </div>
+</div>
+
+<!-- 2 · PRUEBA REAL -->
+<section class="sec" id="trabajo">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="mono">(01) Trabajo</div>
+      <h2>Negocios reales, <span class="serif">en vivo</span> hoy.</h2>
+    </div>
+
+    <article class="case">
+      <div class="case-top rv">
+        <div>
+          <div class="idx">CASO 01 — TIJUANA, B.C.</div>
+          <div class="case-title">Aliado Zona Este</div>
+          <div class="tags"><span class="tag">Sitio web</span><span class="tag">Agente de IA en WhatsApp</span><span class="tag">Panel interno</span><span class="tag">Analítica sin cookies</span></div>
+        </div>
+        <a class="btn btn-ghost" href="https://didialiadotijuana.com" target="_blank" rel="noopener">Visitar en vivo <span class="arr">↗</span></a>
+      </div>
+      <a class="stage orange rv" data-cursor="Ver sitio" href="https://didialiadotijuana.com" target="_blank" rel="noopener" aria-label="Abrir didialiadotijuana.com">
+        <div class="laptop shift" data-speed="-0.04"><div class="bar"><i></i><i></i><i></i><em>didialiadotijuana.com</em></div><img src="img/aliado-desktop.jpg" alt="Página de Aliado Zona Este en computadora" loading="lazy" width="1440" height="900"></div>
+        <div class="phone shift" data-speed="0.08"><img src="img/aliado-movil.jpg" alt="Página de Aliado Zona Este en celular" loading="lazy" width="780" height="1688"></div>
+      </a>
+      <div class="case-body">
+        <div class="cell rv"><span class="mono">El problema</span><p>Un aliado autorizado de DiDi necesitaba registrar conductores en Tijuana, Tecate y Rosarito y darles seguimiento, pero todo pasaba por mensajes sueltos y hojas de cálculo.</p></div>
+        <div class="cell rv"><span class="mono">Lo que construimos</span><ul><li>Página de registro rápida en celular</li><li>Agente de IA que responde en WhatsApp</li><li>Lector del reporte semanal de DiDi</li><li>Cuentas, premios y muro del equipo</li></ul></div>
+        <div class="cell rv"><span class="mono">El resultado</span><p>Una sola página que capta, responde y motiva: los conductores ven sus viajes, premios y el top de la semana, y el equipo deja de perseguir datos a mano.</p></div>
+      </div>
+    </article>
+
+    <article class="case">
+      <div class="case-top rv">
+        <div>
+          <div class="idx">CASO 02 — SERVICIO LOCAL</div>
+          <div class="case-title">Big's Lawn Service</div>
+          <div class="tags"><span class="tag">Sitio web</span><span class="tag">Cotización en línea</span><span class="tag">SEO local</span></div>
+        </div>
+        <a class="btn btn-ghost" id="lawn-link" href="#contacto">Visitar en vivo <span class="arr">↗</span></a>
+      </div>
+      <div class="stage green rv" data-cursor="Ver sitio" id="lawn-stage">
+        <!-- Sustituye este bloque por capturas reales: img/lawn-desktop.jpg y img/lawn-movil.jpg (ver CONFIG.lawn) -->
+        <div class="mock-lawn shift" data-speed="-0.04"><div class="bar"></div><div class="in"><div><b>Big's Lawn<br>Service</b><small>Captura del sitio pendiente</small></div></div></div>
+      </div>
+      <div class="case-body">
+        <div class="cell rv"><span class="mono">El problema</span><p>Un negocio de jardinería que vive de la recomendación necesitaba que quien lo busca en Google lo encuentre, le crea y le pida precio sin llamar.</p></div>
+        <div class="cell rv"><span class="mono">Lo que construimos</span><ul><li>Sitio claro de servicios y zonas</li><li>Botón directo para pedir cotización</li><li>Fotos reales del trabajo</li><li>Carga instantánea en celular</li></ul></div>
+        <div class="cell rv"><span class="mono">El resultado</span><p>Una carta de presentación profesional que trabaja mientras ellos trabajan en el jardín.</p></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- 3 · DIFERENCIADOR TÉCNICO -->
+<section class="diff sec" id="diferencia">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="mono">(02) Diferencia</div>
+      <h2>No es otra plantilla. <span class="serif">Es infraestructura.</span></h2>
+    </div>
+
+    <div class="compare rv">
+      <div class="them">
+        <h4>Un diseñador web común</h4>
+        <ul>
+          <li>Plantilla de WordPress con decenas de plugins</li>
+          <li>Hosting compartido con miles de sitios</li>
+          <li>Nadie vigila la página después de entregarla</li>
+          <li>Tarda varios segundos en abrir en el celular</li>
+          <li>Si la hackean, te enteras por tus clientes</li>
+        </ul>
+      </div>
+      <div class="us">
+        <h4><span data-marca>Estudio Norte</span> <span class="pill">nosotros</span></h4>
+        <ul>
+          <li>Código escrito a la medida, sin peso de más</li>
+          <li>Servidores propios corriendo aether-core</li>
+          <li>TZANIX vigila tráfico y ataques 24/7</li>
+          <li>Pensada primero para el celular, abre al instante</li>
+          <li>Seguimos contigo: cambios, respaldos y soporte</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="shield">
+      <div class="rv">
+        <h3>Tu página, vigilada <span class="serif">mientras duermes.</span></h3>
+        <p>TZANIX es nuestro propio sistema de protección. Revisa cada visita, frena el tráfico malicioso antes de que llegue a tu sitio y nos avisa en cuanto algo se sale de lo normal.</p>
+        <div class="pillars">
+          <div><b>Filtro de ataques</b><span>Bots, fuerza bruta y escaneos se bloquean en la orilla.</span></div>
+          <div><b>Monitoreo continuo</b><span>Tu sitio se revisa todo el día, todos los días.</span></div>
+          <div><b>Certificado HTTPS</b><span>Candado verde siempre activo y renovado.</span></div>
+          <div><b>Respaldos</b><span>Si algo falla, regresamos a la última versión buena.</span></div>
+        </div>
+      </div>
+      <div class="term rv" aria-label="Ejemplo ilustrativo del registro de TZANIX">
+        <div class="tb"><span class="mono"><span class="dot"></span>tzanix · monitor</span><span class="mono">ejemplo</span></div>
+        <div class="log" id="log"></div>
+        <div class="foot mono"><span>Solicitudes revisadas: <b id="cnt" style="color:var(--ink)">0</b></span><span>Bloqueadas: <b id="blk" style="color:var(--ink)">0</b></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CÓDIGO ABIERTO -->
+<section class="sec" id="codigo">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="mono">(03) Código abierto</div>
+      <h2>Hacemos nuestras <span class="serif">propias</span> herramientas.</h2>
+    </div>
+    <div class="oss">
+      <a class="oss-card rv" id="oss-aether" href="#" data-cursor="Ver código">
+        <svg class="glyph" viewBox="0 0 200 200" fill="none" stroke="#D7FF3A" stroke-width="1"><circle cx="100" cy="100" r="30"/><circle cx="100" cy="100" r="60"/><circle cx="100" cy="100" r="90"/><path d="M10 100h180M100 10v180"/></svg>
+        <div>
+          <span class="mono muted">Núcleo</span>
+          <div class="big">aether‑core</div>
+          <p>La base sobre la que corren nuestros sitios: el motor que sirve las páginas rápido y de forma predecible en nuestros propios servidores.</p>
+        </div>
+        <div class="row"><code>github / aether-core</code><span class="btn btn-ghost">Ver repositorio <span class="arr">↗</span></span></div>
+      </a>
+      <a class="oss-card rv" id="oss-tzanix" href="#" data-cursor="Ver código">
+        <svg class="glyph" viewBox="0 0 200 200" fill="none" stroke="#D7FF3A" stroke-width="1"><path d="M100 15l70 28v50c0 45-30 78-70 92-40-14-70-47-70-92V43z"/><path d="M100 45l40 16v32c0 27-17 47-40 56-23-9-40-29-40-56V61z"/></svg>
+        <div>
+          <span class="mono muted">Seguridad</span>
+          <div class="big">TZANIX</div>
+          <p>El escudo que vigila cada sitio que entregamos, las 24 horas. Lo usamos en producción antes de ofrecerlo a nadie más.</p>
+        </div>
+        <div class="row"><code>github / tzanix</code><span class="btn btn-ghost">Ver repositorio <span class="arr">↗</span></span></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESO -->
+<section class="sec" id="proceso" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="mono">(04) Proceso</div>
+      <h2>De la idea a <span class="serif">en línea.</span></h2>
+    </div>
+    <div class="steps">
+      <div class="step rv"><span class="n">01</span><h3>Plática</h3><p>Entendemos tu negocio, a quién le vendes y qué tiene que lograr la página.</p><span class="mono">Gratis</span></div>
+      <div class="step rv"><span class="n">02</span><h3>Diseño</h3><p>Te mostramos cómo se verá en celular y computadora antes de programar nada.</p><span class="mono">Tú apruebas</span></div>
+      <div class="step rv"><span class="n">03</span><h3>Desarrollo</h3><p>La construimos a la medida sobre aether-core y la conectamos a TZANIX.</p><span class="mono">Ves avances</span></div>
+      <div class="step rv"><span class="n">04</span><h3>Lanzamiento</h3><p>Publicamos con tu dominio y nos quedamos cuidándola contigo.</p><span class="mono">Soporte continuo</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="sec" style="padding-top:0">
+  <div class="wrap faq">
+    <div class="mono muted rv" style="padding-top:28px">(05) Preguntas</div>
+    <div class="rv">
+      <details><summary>¿Qué incluye una página con ustedes?<i></i></summary><p>Diseño, programación, dominio configurado, certificado HTTPS, hosting en nuestra infraestructura y la protección de TZANIX. No tienes que contratar nada por separado.</p></details>
+      <details><summary>¿Puedo cambiar textos y fotos después?<i></i></summary><p>Sí. Nos mandas el cambio por WhatsApp y lo hacemos, o te dejamos un panel para que tú lo edites, según lo que prefieras.</p></details>
+      <details><summary>¿Qué pasa si ya tengo una página?<i></i></summary><p>La revisamos, te decimos qué la está frenando y la rehacemos o la migramos a nuestra infraestructura sin que pierdas tu dominio ni tu posición en Google.</p></details>
+      <details><summary>¿También hacen bots y sistemas, no solo páginas?<i></i></summary><p>Sí. Como en Aliado Zona Este: agentes de IA que atienden por WhatsApp, paneles internos y lectores de reportes, conectados a tu misma página.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="contacto">
+  <div class="wrap">
+    <div class="mono muted rv" style="margin-bottom:24px">(06) Siguiente paso</div>
+    <div class="cta-big rv"><a href="#" id="cta-wa" data-cursor="WhatsApp">¿Hablamos?<span class="circ">↗</span></a></div>
+    <form class="form rv" id="form">
+      <input name="nombre" placeholder="Tu nombre" required autocomplete="name">
+      <input name="negocio" placeholder="Tu negocio" required>
+      <select name="tipo" aria-label="Qué necesitas">
+        <option>Página nueva</option>
+        <option>Rehacer mi página</option>
+        <option>Página + agente de WhatsApp</option>
+        <option>Sistema o panel a la medida</option>
+      </select>
+      <button class="btn btn-accent" type="submit">Enviar por WhatsApp <span class="arr">→</span></button>
+    </form>
+    <p class="form-note" id="form-note">Te respondemos el mismo día. Sin compromiso.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr"></span> <span data-marca>Estudio Norte</span> · Hecho en Tijuana, corriendo en infraestructura propia.</span>
+    <nav><a href="#trabajo">Trabajo</a><a href="#diferencia">Diferencia</a><a href="#codigo">Código abierto</a><a href="#contacto">Contacto</a></nav>
+  </div>
+</footer>
+
+<div class="cursor" id="cursor"></div>
+
+<script>
+/* ====== CONFIGURA AQUÍ ====== */
+const CONFIG = {
+  marca: "Estudio Norte",          // nombre provisional
+  whatsapp: "",                    // ej. "5216640000000" (con 52 + 1 + número, sin espacios)
+  lawn: { url: "", desktop: "", movil: "" }, // ej. url:"https://...", desktop:"img/lawn-desktop.jpg"
+  repos: { aether: "", tzanix: "" }          // URLs de GitHub
+};
+/* ============================ */
+
+document.querySelectorAll("[data-marca]").forEach(e => e.textContent = CONFIG.marca);
+document.getElementById("yr").textContent = new Date().getFullYear();
+
+// Big's Lawn: capturas y enlace cuando existan
+if (CONFIG.lawn.url) {
+  const l = document.getElementById("lawn-link");
+  l.href = CONFIG.lawn.url; l.target = "_blank"; l.rel = "noopener";
+}
+if (CONFIG.lawn.desktop) {
+  const st = document.getElementById("lawn-stage");
+  st.innerHTML = `<div class="laptop shift" data-speed="-0.04"><div class="bar"><i></i><i></i><i></i><em>${CONFIG.lawn.url.replace(/^https?:\/\//,"")}</em></div><img src="${CONFIG.lawn.desktop}" alt="Página de Big's Lawn Service en computadora" loading="lazy"></div>` +
+    (CONFIG.lawn.movil ? `<div class="phone shift" data-speed="0.08"><img src="${CONFIG.lawn.movil}" alt="Página de Big's Lawn Service en celular" loading="lazy"></div>` : "");
+  if (CONFIG.lawn.url) st.addEventListener("click", () => window.open(CONFIG.lawn.url, "_blank", "noopener"));
+}
+for (const [k, url] of Object.entries(CONFIG.repos)) {
+  const a = document.getElementById("oss-" + k);
+  if (url) { a.href = url; a.target = "_blank"; a.rel = "noopener"; }
+  else a.addEventListener("click", e => e.preventDefault());
+}
+
+// WhatsApp
+const waLink = t => CONFIG.whatsapp ? `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(t)}` : null;
+document.getElementById("cta-wa").addEventListener("click", e => {
+  const u = waLink(`Hola, quiero cotizar una página web con ${CONFIG.marca}.`);
+  if (u) { e.preventDefault(); window.open(u, "_blank", "noopener"); }
+  else { e.preventDefault(); document.querySelector("#form input").focus(); }
+});
+document.getElementById("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const u = waLink(`Hola, soy ${f.get("nombre")} de ${f.get("negocio")}. Me interesa: ${f.get("tipo")}.`);
+  if (u) window.open(u, "_blank", "noopener");
+  else document.getElementById("form-note").textContent = "El contacto por WhatsApp se activa pronto. Gracias por tu paciencia.";
+});
+
+// Menú móvil
+const burger = document.getElementById("burger"), menu = document.getElementById("menu");
+burger.addEventListener("click", () => {
+  const o = menu.classList.toggle("open"); burger.setAttribute("aria-expanded", o);
+  document.body.style.overflow = o ? "hidden" : "";
+});
+menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => { menu.classList.remove("open"); document.body.style.overflow = ""; burger.setAttribute("aria-expanded", false); }));
+
+// Nav: fondo al bajar, se esconde al bajar rápido
+const nav = document.getElementById("nav"); let lastY = 0;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Entrada del hero
+requestAnimationFrame(() => setTimeout(() => document.body.classList.add("ready"), 80));
+
+// Revelado al hacer scroll
+const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { rootMargin: "0px 0px -8% 0px" });
+document.querySelectorAll(".rv").forEach((el, i) => { el.style.transitionDelay = (el.closest(".case-body,.steps,.oss") ? (i % 4) * 0.08 : 0) + "s"; io.observe(el); });
+
+// Parallax ligero en mockups
+const shifts = () => document.querySelectorAll(".shift");
+function onScroll() {
+  const y = scrollY;
+  nav.classList.toggle("scrolled", y > 20);
+  nav.classList.toggle("hide", y > lastY && y > 400 && !menu.classList.contains("open"));
+  lastY = y;
+  if (reduce) return;
+  shifts().forEach(el => {
+    const r = el.parentElement.getBoundingClientRect();
+    const c = r.top + r.height / 2 - innerHeight / 2;
+    el.style.translate = `0 ${c * parseFloat(el.dataset.speed)}px`;
+  });
+}
+addEventListener("scroll", () => requestAnimationFrame(onScroll), { passive: true }); onScroll();
+
+// Cursor con etiqueta
+const cur = document.getElementById("cursor");
+if (matchMedia("(hover:hover) and (pointer:fine)").matches && !reduce) {
+  let x = 0, y = 0, cx = 0, cy = 0;
+  addEventListener("mousemove", e => { x = e.clientX; y = e.clientY; });
+  (function loop() { cx += (x - cx) * .18; cy += (y - cy) * .18; cur.style.left = cx + "px"; cur.style.top = cy + "px"; requestAnimationFrame(loop); })();
+  document.querySelectorAll("[data-cursor]").forEach(el => {
+    el.addEventListener("mouseenter", () => { cur.textContent = el.dataset.cursor; cur.classList.add("on"); });
+    el.addEventListener("mouseleave", () => cur.classList.remove("on"));
+  });
+}
+
+// Monitor TZANIX (ilustrativo)
+const log = document.getElementById("log"), cnt = document.getElementById("cnt"), blk = document.getElementById("blk");
+const rutas = ["/", "/servicios", "/contacto", "/img/hero.webp", "/cotizar", "/v.gif"];
+const malas = [["blk","BLOQUEADO","/wp-login.php · fuerza bruta"],["blk","BLOQUEADO","/.env · escaneo"],["warn","LIMITADO","/api · ráfaga de bot"],["blk","BLOQUEADO","/xmlrpc.php · ataque conocido"],["blk","BLOQUEADO","?id=1' OR 1=1 · inyección SQL"]];
+let n = 0, b = 0;
+const ip = () => [Math.random()*223+1|0, Math.random()*255|0, Math.random()*255|0, "x"].join(".");
+function tick() {
+  const t = new Date().toTimeString().slice(0, 8);
+  let cls = "ok", tag = "OK 200", txt = rutas[Math.random()*rutas.length|0] + " · " + (12 + Math.random()*40|0) + "ms";
+  if (Math.random() < .22) { [cls, tag, txt] = malas[Math.random()*malas.length|0]; b++; }
+  n += 1 + (Math.random()*6|0);
+  const d = document.createElement("div");
+  d.innerHTML = `<span class="t">${t}</span>  <span class="${cls}">${tag.padEnd(9," ")}</span> ${ip()}  ${txt}`;
+  log.appendChild(d);
+  while (log.children.length > 14) log.firstChild.remove();
+  cnt.textContent = n.toLocaleString("es-MX"); blk.textContent = b.toLocaleString("es-MX");
+}
+for (let i = 0; i < 10; i++) tick();
+if (!reduce) setInterval(tick, 900);
+</script>
+</body>
+</html>
