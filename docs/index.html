@@ -64,8 +64,9 @@ header.top .w{display:flex;align-items:center;justify-content:space-between;heig
 .nav a:hover{color:var(--or)}
 .burger{display:none;background:none;border:0;cursor:pointer;color:#000000;padding:6px}
 @media(max-width:900px){.nav{display:none}.burger{display:block}}
-.menu{position:fixed;inset:64px 0 0 0;background:#fff;z-index:49;transform:translateY(-110%);transition:transform .35s ease;display:flex;flex-direction:column;padding:10px 22px}
-.menu.on{transform:none}
+.menu{position:fixed;inset:64px 0 0 0;background:#fff;z-index:49;transform:translateY(-110%);transition:transform .35s ease,visibility 0s .35s;visibility:hidden;display:flex;flex-direction:column;padding:10px 22px 40px;overflow-y:auto;overscroll-behavior:contain}
+.menu.on{transform:none;visibility:visible;transition:transform .35s ease}
+.menu a{flex:none}
 .menu a{padding:18px 0;border-bottom:1px solid var(--ln);font-size:18px;display:flex;justify-content:space-between}
 .menu a::after{content:"›";color:var(--or);font-size:22px;line-height:1}
 
@@ -1632,7 +1633,7 @@ function wa(a){a.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(a.da
 document.querySelectorAll("[data-wa]").forEach(wa);
 
 // Menú
-$("burger").onclick=()=>$("menu").classList.toggle("on");
+$("burger").onclick=()=>{$("menu").style.top=Math.max(0,document.querySelector("header.top").getBoundingClientRect().bottom)+"px";$("menu").classList.toggle("on")};
 document.querySelectorAll("#menu a").forEach(a=>a.onclick=()=>$("menu").classList.remove("on"));
 
 // Formulario
