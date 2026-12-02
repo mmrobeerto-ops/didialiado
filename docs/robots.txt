@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /admin-equipo.html
 
 Sitemap: https://didialiadotijuana.com/sitemap.xml

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel del equipo · Zona Este</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--or:#FF5F14;--or-s:rgba(255,95,20,.1);--light:#FFF3EC;--tx2:rgba(0,0,0,.65);--ln:rgba(0,0,0,.1);--ok:#14804A;--bad:#C0392B}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Outfit",system-ui,sans-serif;background:var(--light);color:#000;line-height:1.5}
+.w{max-width:960px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:24px;margin-bottom:4px}
+.sub{color:var(--tx2);font-size:14px}
+.box{background:#fff;border-radius:20px;padding:18px;margin-top:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=password],input[type=text]{flex:1;min-width:200px;border:1.5px solid var(--ln);border-radius:12px;padding:11px 14px;font:inherit}
+button,.btn{border:0;border-radius:999px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer;background:var(--or);color:#fff}
+button.g{background:var(--ok)}button.r{background:var(--bad)}button.l{background:#eee;color:#000}
+button:disabled{opacity:.5}
+.tabs{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.tabs button{background:#fff;color:#000;border:1.5px solid var(--ln)}
+.tabs button.on{background:#000;color:#fff;border-color:#000}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
+.card{background:#fff;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#eee;display:block}
+.card .b{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card small{color:var(--tx2)}
+.st{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;align-self:flex-start}
+.st.pendiente{background:var(--or-s);color:var(--or)}.st.aprobado{background:rgba(20,128,74,.12);color:var(--ok)}.st.rechazado{background:rgba(192,57,43,.12);color:var(--bad)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.acts button{padding:8px 14px;font-size:14px}
+.msg{margin-top:10px;font-weight:600;font-size:14px}
+.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+.empty{color:var(--tx2);text-align:center;padding:30px}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>Panel del equipo</h1>
+  <p class="sub">Aprueba las fotos del muro "Nuestro equipo" y sube el reporte semanal de DiDi.</p>
+
+  <div class="box" id="login">
+    <b>Clave de administrador</b>
+    <div class="row" style="margin-top:8px"><input type="password" id="key" placeholder="ADMIN_KEY del servidor" autocomplete="current-password"><button id="entrar">Entrar</button></div>
+    <div class="msg" id="lMsg"></div>
+  </div>
+
+  <div id="app" hidden>
+    <div class="box">
+      <b>Reporte semanal de DiDi</b>
+      <p class="sub">Sube el Excel "Dashboard … TIJ.xlsx". Actualiza los choferes del equipo y sus viajes. El archivo no se guarda en el servidor y la CURP se ignora.</p>
+      <div class="row" style="margin-top:10px"><input type="file" id="xls" accept=".xlsx"><button id="subir">Subir reporte</button></div>
+      <div class="msg" id="rMsg"></div>
+    </div>
+
+    <div class="tabs" id="tabs">
+      <button data-f="pendiente" class="on">Pendientes</button><button data-f="aprobado">Publicadas</button><button data-f="rechazado">Rechazadas</button><button data-f="">Todas</button>
+      <button class="l" id="recargar" style="margin-left:auto">↻ Recargar</button><button class="l" id="salir">Salir</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
+<script>
+const API=location.origin, $=id=>document.getElementById(id);
+let KEY="", FILTRO="pendiente", LISTA=[];
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+try{KEY=sessionStorage.getItem("zeAdmin")||""}catch(e){}
+const H=()=>({"x-admin-key":KEY});
+
+async function cargar(){
+  const r=await fetch(API+"/admin/equipo",{headers:H()});
+  if(r.status===401){salir();$("lMsg").textContent="Clave incorrecta.";$("lMsg").className="msg err";return}
+  if(!r.ok){$("grid").innerHTML=`<div class="empty">No hay conexión con el agente (error ${r.status}).</div>`;return}
+  LISTA=await r.json();$("login").hidden=true;$("app").hidden=false;pintar();
+}
+function pintar(){
+  const l=LISTA.filter(x=>!FILTRO||x.estado===FILTRO);
+  const n=LISTA.filter(x=>x.estado==="pendiente").length;
+  $("tabs").children[0].textContent="Pendientes"+(n?` (${n})`:"");
+  if(!l.length){$("grid").innerHTML='<div class="empty">Nada por aquí.</div>';return}
+  $("grid").innerHTML=l.map(x=>`<div class="card"><img data-tel="${esc(x.tel)}" alt=""><div class="b">
+    <span class="st ${esc(x.estado)}">${esc(x.estado)}</span>
+    <b>${esc(x.nombre||"(sin nombre)")}</b><small>En la página: <b>${esc(x.publico)}</b> · ${esc(x.tel)}</small>
+    <small>${x.viajes!=null?`<b>${x.viajes} viajes</b> la semana al ${esc(x.corte)}`:"Sin viajes en el reporte"}</small>
+    <p>“${esc(x.comentario)}”</p>
+    <div class="acts">${x.estado!=="aprobado"?`<button class="g" data-a="aprobar" data-t="${esc(x.tel)}">Aprobar</button>`:""}${x.estado!=="rechazado"?`<button class="r" data-a="rechazar" data-t="${esc(x.tel)}">${x.estado==="aprobado"?"Quitar":"Rechazar"}</button>`:""}<button class="l" data-a="borrar" data-t="${esc(x.tel)}">Borrar</button></div>
+  </div></div>`).join("");
+  $("grid").querySelectorAll("img[data-tel]").forEach(async im=>{
+    try{const r=await fetch(API+"/admin/equipo/foto/"+im.dataset.tel,{headers:H()});if(r.ok)im.src=URL.createObjectURL(await r.blob())}catch(e){}
+  });
+}
+$("grid").onclick=async e=>{
+  const b=e.target.closest("button[data-a]");if(!b)return;
+  if(b.dataset.a==="borrar"&&!confirm("¿Borrar la foto y el comentario? No se puede deshacer."))return;
+  b.disabled=true;
+  await fetch(API+`/admin/equipo/${b.dataset.t}/${b.dataset.a}`,{method:"POST",headers:H()});
+  cargar();
+};
+$("tabs").onclick=e=>{const b=e.target.closest("button[data-f]");if(!b)return;FILTRO=b.dataset.f;[...$("tabs").querySelectorAll("[data-f]")].forEach(x=>x.classList.toggle("on",x===b));pintar()};
+$("recargar").onclick=cargar;
+function salir(){KEY="";try{sessionStorage.removeItem("zeAdmin")}catch(e){};$("app").hidden=true;$("login").hidden=false}
+$("salir").onclick=salir;
+$("entrar").onclick=()=>{KEY=$("key").value.trim();if(!KEY)return;try{sessionStorage.setItem("zeAdmin",KEY)}catch(e){};cargar()};
+$("key").onkeydown=e=>{if(e.key==="Enter")$("entrar").click()};
+$("subir").onclick=async()=>{
+  const f=$("xls").files[0],m=$("rMsg");if(!f){m.textContent="Elige el archivo .xlsx";m.className="msg err";return}
+  const fd=new FormData();fd.append("archivo",f);$("subir").disabled=true;m.textContent="Subiendo…";m.className="msg";
+  try{const r=await fetch(API+"/admin/reporte",{method:"POST",headers:H(),body:fd});const d=await r.json();
+    if(r.ok){m.textContent=`Listo: corte ${d.corte} · ${d.conductores} choferes · ${d.viajes} viajes · ${d.en_proceso} en proceso de registro.`;m.className="msg ok";cargar()}
+    else{m.textContent=d.detail||"Error al subir";m.className="msg err"}
+  }catch(e){m.textContent="No hay conexión con el agente.";m.className="msg err"}
+  $("subir").disabled=false;
+};
+if(KEY)cargar();
+</script>
+</body>
+</html>

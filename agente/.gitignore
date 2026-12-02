@@ -2,3 +2,5 @@
 *.db
 __pycache__/
 *.xlsx
+.venv/
+fotos_equipo/
