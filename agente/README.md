@@ -1,6 +1,6 @@
 # Agente de WhatsApp · Aliado Zona Este
 
-**Zoe** es la asistente de IA que contesta el WhatsApp de Jesús (**664 451 2083**):
+**Zoe** es la asistente de IA que contesta el WhatsApp **663 148 5878** (los avisos para pasar con asesor le llegan a Jesús al 664 451 2083):
 
 - Resuelve dudas de registro, requisitos, la promoción de 28 días y las dinámicas.
 - Registra a los interesados y les manda la **liga oficial de DiDi** (https://d.didiglobal.com/jesus).
@@ -38,17 +38,29 @@ pip install -r requirements.txt pytest
 MOCK_LLM=1 DB_PATH=/tmp/prueba.db pytest -q
 ```
 
-## 2. Conectar el número de Jesús (Coexistence)
+## 2. Conectar el número 663 148 5878 (Coexistence)
 
-Jesús **sigue usando su WhatsApp Business en su celular**, y el agente se conecta al mismo número.
+El **663 148 5878** sigue en **WhatsApp Business** en el celular y Zoe se conecta al mismo número. Si alguien contesta
+desde el celular, Zoe se pausa 12 horas en ese chat.
 
-1. En el celular de Jesús, el número **664 451 2083** debe estar en **WhatsApp Business**, versión 2.24.17 o más nueva. No debe estar en WhatsApp normal.
+1. En el celular, WhatsApp Business debe estar en la versión 2.24.17 o más nueva.
 2. Crea una cuenta en **Meta Business** (business.facebook.com) a nombre del negocio.
-3. Elige proveedor:
-   - **Opción A, más sencilla:** un proveedor con Coexistence, como 360dialog. En su registro, elige *"Conectar mi WhatsApp Business existente"*, escanea el QR con el celular de Jesús y confirma. Después pon `WA_PROVIDER=360dialog` y su API key en `WA_TOKEN`.
-   - **Opción B:** Cloud API directo de Meta (developers.facebook.com → app tipo Business → WhatsApp). Pon `WA_PROVIDER=meta`, `WA_TOKEN` (token permanente de usuario del sistema), `WA_PHONE_NUMBER_ID` y `WA_APP_SECRET`. La conexión por Coexistence en esta ruta requiere el registro integrado (*Embedded Signup*) de Meta.
-4. Configura el **webhook** apuntando a `https://TU-SERVIDOR/webhook`, con el mismo `WA_VERIFY_TOKEN` de tu `.env`. Suscríbete a **messages** y, si aparece, a **smb_message_echoes**, que sirve para que Zoe se pause cuando Jesús contesta.
-5. Al conectarse, WhatsApp Web y las computadoras ligadas se desconectan; solo queda el celular principal.
+3. Regístrate en **360dialog** (hub.360dialog.com), elige *"Conectar mi WhatsApp Business existente"* (Coexistence),
+   escanea el QR con el celular del 663 148 5878 y confirma. Al final genera una **API key**.
+   - Alternativa: Cloud API directo de Meta (necesitas token permanente, Phone number ID y App secret, y el registro
+     integrado de Meta para Coexistence).
+4. Saca una clave de API de Claude en **console.anthropic.com → API keys** y agrega saldo.
+5. En el servidor:
+   ```bash
+   cd /opt/sitios/didialiado && git pull && bash agente/instalar-servidor.sh && bash agente/configurar-whatsapp.sh
+   ```
+   El script pide las claves sin mostrarlas, reinicia el agente y, con 360dialog, registra el webhook solo.
+   Con Meta, copia la *URL del webhook* y el *Verify token* que imprime en la configuración de la app y suscríbete a
+   **messages** y **smb_message_echoes**.
+6. Al conectarse, WhatsApp Web y las computadoras ligadas a ese número se desconectan; solo queda el celular principal.
+
+El aviso a Jesús (`ASESOR_TEL`) solo llega si Jesús le escribió al 663 148 5878 en las últimas 24 horas (regla de Meta);
+de todos modos, la conversación queda en el celular del 663 148 5878 y en `/admin/pendientes`.
 
 ## 3. Publicar el servidor
 

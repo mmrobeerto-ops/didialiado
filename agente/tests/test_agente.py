@@ -126,3 +126,10 @@ def test_registro_desde_la_pagina():
         f = con.execute("SELECT nombre, origen, liga_enviada FROM interesados WHERE tel='6645551234'").fetchone()
     assert f["nombre"] == "Laura" and f["origen"] == "Página web" and f["liga_enviada"]
     assert cli.post("/api/registro", json={"nombre": "X", "tel": "123"}).status_code == 422
+
+
+def test_webhook_con_clave(monkeypatch):
+    monkeypatch.setenv("WA_WEBHOOK_KEY", "secreta")
+    assert cli.post("/webhook", json=webhook("6640000099", "Hola", "mk1")).status_code == 401
+    assert cli.post("/webhook?k=mala", json=webhook("6640000099", "Hola", "mk2")).status_code == 401
+    assert cli.post("/webhook?k=secreta", json=webhook("6640000099", "Hola", "mk3")).status_code == 200

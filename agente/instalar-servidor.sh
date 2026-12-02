@@ -53,7 +53,7 @@ systemctl daemon-reload
 systemctl enable -q agente-zona-este
 systemctl restart agente-zona-este
 
-echo "== 4/5 nginx: /api/ y /admin/ van al agente"
+echo "== 4/5 nginx: /api/, /admin/ y /webhook van al agente"
 cat > "$SNIP" <<EOF
 location ^~ /api/ {
     proxy_pass http://127.0.0.1:$PUERTO;
@@ -61,6 +61,12 @@ location ^~ /api/ {
     proxy_set_header X-Forwarded-For \$remote_addr;
     proxy_set_header X-Forwarded-Proto \$scheme;
     client_max_body_size 10m;
+}
+location = /webhook {
+    proxy_pass http://127.0.0.1:$PUERTO;
+    proxy_set_header Host \$host;
+    proxy_set_header X-Forwarded-For \$remote_addr;
+    client_max_body_size 5m;
 }
 location ^~ /admin/ {
     proxy_pass http://127.0.0.1:$PUERTO;

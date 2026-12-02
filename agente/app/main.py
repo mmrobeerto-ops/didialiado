@@ -2,6 +2,7 @@
 
 Arranque local:  uvicorn app.main:app --reload --port 8000
 """
+import hmac
 import logging
 import os
 import tempfile
@@ -59,6 +60,9 @@ def _atender(ev: dict):
 @app.post("/webhook")
 async def recibir(request: Request, tareas: BackgroundTasks, x_hub_signature_256: str | None = Header(default=None)):
     cuerpo = await request.body()
+    clave = os.getenv("WA_WEBHOOK_KEY", "")
+    if clave and not hmac.compare_digest(request.query_params.get("k", ""), clave):
+        raise HTTPException(401, "Webhook sin clave válida")
     if not whatsapp.firma_valida(cuerpo, x_hub_signature_256):
         raise HTTPException(401, "Firma inválida")
     for ev in whatsapp.eventos(await request.json()):

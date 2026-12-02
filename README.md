@@ -5,7 +5,7 @@ Proyecto de **Aliado Zona Este** (Jesús Gaxiola), Aliado Autorizado de DiDi en 
 | Carpeta | Qué es |
 |---|---|
 | `docs/` | Página web pública: **https://didialiadotijuana.com**. Archivo único `index.html`, publicado con GitHub Pages. |
-| `agente/` | Agente de IA para WhatsApp (664 451 2083): Python con FastAPI y Claude. Instrucciones en `agente/README.md`. |
+| `agente/` | Agente de IA para WhatsApp (663 148 5878): Python con FastAPI y Claude. Instrucciones en `agente/README.md`. |
 | `agente/lector-reporte-didi.js` | Lector del Excel semanal de DiDi que usa el panel de la página. |
 
 ## Publicar la página en didialiadotijuana.com
