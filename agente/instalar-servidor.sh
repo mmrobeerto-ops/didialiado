@@ -84,8 +84,8 @@ else
 fi
 
 echo "== 5/5 Prueba"
-sleep 2
-curl -fsS "http://127.0.0.1:$PUERTO/" && echo
+for i in $(seq 1 20); do curl -fsS "http://127.0.0.1:$PUERTO/" >/dev/null 2>&1 && break; sleep 1; done
+curl -fsS "http://127.0.0.1:$PUERTO/" && echo || { echo "   El agente no arrancó. Revisa: journalctl -u agente-zona-este -n 30"; }
 curl -fsS "https://didialiadotijuana.com/api/equipo" && echo "   /api/equipo responde ✔"
 echo
 echo "Listo. Tu clave del panel (https://didialiadotijuana.com/admin-equipo.html):"

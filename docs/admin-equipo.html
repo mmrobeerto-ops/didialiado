@@ -34,12 +34,24 @@ button:disabled{opacity:.5}
 .msg{margin-top:10px;font-weight:600;font-size:14px}
 .msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
 .empty{color:var(--tx2);text-align:center;padding:30px}
+.sec{display:flex;gap:8px;margin-top:18px}
+.sec button{background:#fff;color:#000;border:1.5px solid var(--ln);font-size:16px}
+.sec button.on{background:var(--or);color:#fff;border-color:var(--or)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th{text-align:left;color:var(--tx2);font-weight:600;font-size:12.5px;padding:6px}
+td{padding:8px 6px;border-top:1px solid var(--ln);vertical-align:middle}
+td .btn,td button{padding:6px 12px;font-size:13px}
+.pin{font-family:ui-monospace,monospace;font-size:17px;font-weight:700;letter-spacing:.12em;color:var(--or)}
+a.wa{display:inline-block;background:#25D366;color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
+a.wa.sent{background:#9bd8b0}
+.tw{overflow-x:auto}
+@media(max-width:640px){.hide-m{display:none}}
 </style>
 </head>
 <body>
 <div class="w">
   <h1>Panel del equipo</h1>
-  <p class="sub">Aprueba las fotos del muro "Nuestro equipo" y sube el reporte semanal de DiDi.</p>
+  <p class="sub">Sube el reporte semanal de DiDi, crea los PIN de "Mi cuenta" y aprueba las fotos del muro.</p>
 
   <div class="box" id="login">
     <b>Clave de administrador</b>
@@ -48,6 +60,7 @@ button:disabled{opacity:.5}
   </div>
 
   <div id="app" hidden>
+    <div class="sec" id="secs"><button class="on" data-s="fotos">📸 Fotos del muro</button><button data-s="cuentas">🔑 Cuentas de choferes</button></div>
     <div class="box">
       <b>Reporte semanal de DiDi</b>
       <p class="sub">Sube el Excel "Dashboard … TIJ.xlsx". Actualiza los choferes del equipo y sus viajes. El archivo no se guarda en el servidor y la CURP se ignora.</p>
@@ -55,11 +68,22 @@ button:disabled{opacity:.5}
       <div class="msg" id="rMsg"></div>
     </div>
 
+    <div id="vCuentas" hidden>
+      <div class="box">
+        <b>Perfiles "Mi cuenta"</b>
+        <p class="sub">Cada chofer del reporte entra en <b>didialiadotijuana.com/#cuenta</b> con su celular y un PIN de 6 dígitos para ver sus viajes por semana y el avance del grupo. El PIN solo se ve aquí una vez: mándalo con el botón de WhatsApp. Si lo pierden, crea uno nuevo.</p>
+        <div class="row" style="margin-top:10px"><button id="faltantes">Crear PIN a los que faltan</button><span class="sub" id="cInfo"></span></div>
+        <div class="msg" id="cMsg"></div>
+        <div class="tw"><table><thead><tr><th>Chofer</th><th class="hide-m">Celular</th><th>Viajes semana</th><th>Top 3</th><th>PIN</th><th></th></tr></thead><tbody id="cBody"></tbody></table></div>
+      </div>
+    </div>
+    <div id="vFotos">
     <div class="tabs" id="tabs">
       <button data-f="pendiente" class="on">Pendientes</button><button data-f="aprobado">Publicadas</button><button data-f="rechazado">Rechazadas</button><button data-f="">Todas</button>
       <button class="l" id="recargar" style="margin-left:auto">↻ Recargar</button><button class="l" id="salir">Salir</button>
     </div>
     <div class="grid" id="grid"></div>
+    </div>
   </div>
 </div>
 <script>
@@ -113,6 +137,39 @@ $("subir").onclick=async()=>{
   }catch(e){m.textContent="No hay conexión con el agente.";m.className="msg err"}
   $("subir").disabled=false;
 };
+// ===== Cuentas de choferes =====
+const PINES={};
+const nom=n=>String(n||"").split(/\s+/).filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1).toLowerCase()).join(" ");
+function waLink(tel,nombre,pin){
+  const t=`Hola ${nom(nombre).split(" ")[0]} 👋 Ya tienes tu perfil en Zona Este: ahí ves tus viajes de cada semana y cómo va el grupo.\n\nEntra aquí: https://didialiadotijuana.com/#cuenta\nCelular: ${tel}\nPIN: ${pin}\n\nNo compartas tu PIN con nadie. 🚗🧡`;
+  return "https://wa.me/52"+tel+"?text="+encodeURIComponent(t)}
+async function cargarCuentas(){
+  const r=await fetch(API+"/admin/cuentas",{headers:H()});if(!r.ok){$("cBody").innerHTML=`<tr><td colspan="6" class="empty">No hay conexión con el agente.</td></tr>`;return}
+  const d=await r.json(),l=d.conductores;
+  const con=l.filter(c=>c.pin_creado).length,ent=l.filter(c=>c.ultimo_acceso).length;
+  $("cInfo").textContent=`${l.length} choferes · ${con} con PIN · ${ent} ya entraron${d.corte?" · reporte al "+d.corte:""}`;
+  if(!l.length){$("cBody").innerHTML=`<tr><td colspan="6" class="empty">Primero sube el reporte de DiDi.</td></tr>`;return}
+  $("cBody").innerHTML=l.map(c=>{const p=PINES[c.tel];return `<tr><td><b>${esc(nom(c.nombre))}</b><br><small class="sub">${esc(c.estatus||"")}${c.ultimo_acceso?" · ✅ ya entró":""}</small></td><td class="hide-m">${esc(c.tel)}</td><td>${c.viajes??0}</td>
+    <td><button class="l" data-podio="${esc(c.tel)}" data-a="${c.podio_oculto?"mostrar":"ocultar"}" title="${c.podio_oculto?"No aparece en el Top 3 público":"Puede aparecer en el Top 3 público"}">${c.podio_oculto?"🙈 Oculto":"👁 Visible"}</button></td>
+    <td>${p?`<span class="pin">${p}</span>`:c.pin_creado?`<small class="sub">Creado</small>`:`<small class="sub">—</small>`}</td>
+    <td style="white-space:nowrap">${p?`<a class="wa" target="_blank" rel="noopener" href="${waLink(c.tel,c.nombre,p)}">Enviar por WhatsApp</a>`:`<button class="l" data-pin="${esc(c.tel)}">${c.pin_creado?"PIN nuevo":"Crear PIN"}</button>`}</td></tr>`}).join("");
+}
+$("cBody").onclick=async e=>{
+  const a=e.target.closest("a.wa");if(a){a.classList.add("sent");a.textContent="Enviado ✓";return}
+  const pb=e.target.closest("button[data-podio]");
+  if(pb){pb.disabled=true;await fetch(API+`/admin/cuentas/${pb.dataset.podio}/podio/${pb.dataset.a}`,{method:"POST",headers:H()});return cargarCuentas()}
+  const b=e.target.closest("button[data-pin]");if(!b)return;
+  if(b.textContent==="PIN nuevo"&&!confirm("¿Crear un PIN nuevo? El anterior deja de funcionar."))return;
+  b.disabled=true;const r=await fetch(API+`/admin/cuentas/${b.dataset.pin}/pin`,{method:"POST",headers:H()});
+  if(r.ok){const d=await r.json();PINES[d.tel]=d.pin}cargarCuentas()};
+$("faltantes").onclick=async()=>{
+  if(!confirm("Se creará un PIN para cada chofer que todavía no tiene. ¿Continuar?"))return;
+  $("faltantes").disabled=true;const r=await fetch(API+"/admin/cuentas/faltantes",{method:"POST",headers:H()});
+  if(r.ok){const l=await r.json();l.forEach(x=>PINES[x.tel]=x.pin);$("cMsg").textContent=l.length?`Se crearon ${l.length} PIN. Mándalos ahora con los botones verdes: no se vuelven a mostrar.`:"Todos ya tienen PIN.";$("cMsg").className="msg ok"}
+  $("faltantes").disabled=false;cargarCuentas()};
+window.addEventListener("beforeunload",e=>{if(Object.keys(PINES).length){e.preventDefault();e.returnValue=""}});
+$("secs").onclick=e=>{const b=e.target.closest("button[data-s]");if(!b)return;[...$("secs").children].forEach(x=>x.classList.toggle("on",x===b));
+  const c=b.dataset.s==="cuentas";$("vCuentas").hidden=!c;$("vFotos").hidden=c;if(c)cargarCuentas()};
 if(KEY)cargar();
 </script>
 </body>

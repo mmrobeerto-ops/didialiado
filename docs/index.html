@@ -64,9 +64,11 @@ header.top .w{display:flex;align-items:center;justify-content:space-between;heig
 .nav a:hover{color:var(--or)}
 .burger{display:none;background:none;border:0;cursor:pointer;color:#000000;padding:6px}
 @media(max-width:900px){.nav{display:none}.burger{display:block}}
-.menu{position:fixed;inset:64px 0 0 0;background:#fff;z-index:49;transform:translateY(-110%);transition:transform .35s ease,visibility 0s .35s;visibility:hidden;display:flex;flex-direction:column;padding:10px 22px 40px;overflow-y:auto;overscroll-behavior:contain}
+.menu{position:fixed;inset:64px 0 0 0;background:#fff;z-index:60;transform:translateY(-110%);transition:transform .35s ease,visibility 0s .35s;visibility:hidden;display:flex;flex-direction:column;padding:10px 22px calc(110px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
 .menu.on{transform:none;visibility:visible;transition:transform .35s ease}
 .menu a{flex:none}
+body.menu-on .bbar,body.menu-on .admin-btn{display:none!important}
+body.menu-on{overflow:hidden}
 .menu a{padding:18px 0;border-bottom:1px solid var(--ln);font-size:18px;display:flex;justify-content:space-between}
 .menu a::after{content:"›";color:var(--or);font-size:22px;line-height:1}
 
@@ -539,6 +541,45 @@ h1,h2,h3{color:var(--plum)}
 .tmsg{margin-top:12px;font-size:14px;font-weight:600;text-align:center;min-height:1em}
 .tmsg.err{color:#C0392B}.tmsg.ok{color:#14804A}
 .tcount{font-size:12px;color:var(--mut);text-align:right;margin-top:4px}
+
+/* ===== Mi cuenta con datos reales ===== */
+.aprof img.av{width:72px;height:72px;border-radius:50%;border:3px solid #fff;flex:none;object-fit:cover;position:relative;z-index:1}
+.aprof .ini{width:72px;height:72px;border-radius:50%;border:3px solid #fff;flex:none;display:grid;place-items:center;background:var(--or);font-size:28px;font-weight:700;position:relative;z-index:1}
+.wk.w8 div span{font-weight:600;color:#000}
+.wk.w8 div:last-child span{color:var(--or)}
+.grank{margin-top:6px}
+.grow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--ln);font-size:14.5px}
+.grow:first-child{border-top:0}
+.grow .gpos{width:26px;height:26px;border-radius:50%;background:var(--gr);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.grow.top .gpos{background:var(--or);color:#fff}
+.grow .gn{flex:1}.grow .gv{font-weight:700}
+.grow .gb{flex:2;height:6px;background:var(--gr);border-radius:99px;overflow:hidden}.grow .gb i{display:block;height:100%;background:var(--or);border-radius:99px}
+.grow.yo{background:var(--or-s);border-radius:12px;padding:8px;border-top-color:transparent}
+.grow.yo .gn{font-weight:700}
+.gsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.gsum div{background:var(--light);border-radius:14px;padding:10px;text-align:center}
+.gsum b{display:block;font-size:20px}.gsum small{font-size:12px;color:var(--tx2)}
+.amore{background:none;border:0;color:var(--or);font:inherit;font-weight:600;cursor:pointer;margin-top:8px;padding:4px 0}
+
+/* ===== Podio de la semana ===== */
+.podio{margin-top:26px;background:#fff;border:1px solid var(--ln);border-radius:28px;padding:30px 22px 24px;box-shadow:0 24px 50px -34px rgba(0,0,0,.45)}
+.podio h3{font-size:clamp(24px,3.6vw,32px)}
+.podio .sub{margin:8px auto 0}
+.pdm{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:12px;align-items:end;max-width:640px;margin:26px auto 0}
+.pdc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;min-width:0}
+.pdc .pav{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:700;color:#fff;background:#000;border:4px solid #fff;box-shadow:0 8px 20px -8px rgba(0,0,0,.4);object-fit:cover;position:relative}
+.pdc.pd1 .pav{width:92px;height:92px;font-size:34px;background:var(--or)}
+.pdc .med{font-size:26px;line-height:1;margin-top:-18px;position:relative;z-index:1}
+.pdc b{font-size:16px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdc small{color:var(--tx2);font-size:14px}.pdc small strong{color:var(--or);font-size:18px}
+.pdc .base{width:100%;border-radius:16px 16px 6px 6px;background:var(--light);display:grid;place-items:center;font-weight:800;font-size:28px;color:rgba(0,0,0,.25);margin-top:6px}
+.pdc.pd1 .base{height:110px;background:var(--or);color:#fff}.pdc.pd2 .base{height:80px}.pdc.pd3 .base{height:60px}
+@media(max-width:480px){.pdc .pav{width:58px;height:58px;font-size:22px}.pdc.pd1 .pav{width:74px;height:74px}.pdc b{font-size:14px}.pdc small strong{font-size:16px}}
+.aswitch{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.aswitch small{color:var(--tx2);font-size:13px;display:block}
+.tgl{position:relative;width:50px;height:28px;flex:none;border:0;border-radius:99px;background:rgba(0,0,0,.2);cursor:pointer;transition:.2s}
+.tgl::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.tgl[aria-checked="true"]{background:var(--or)}.tgl[aria-checked="true"]::after{left:25px}
 </style>
 </head>
 <body>
@@ -717,7 +758,7 @@ h1,h2,h3{color:var(--plum)}
           <div class="lh"><b style="color:#222">Cómo se gana</b><span style="color:var(--or);font-weight:600">Desde el 1 de diciembre</span></div>
           <div class="how"><span>1</span><div><b>Regístrate con nosotros</b><small>Con la liga oficial de DiDi de tu aliado.</small></div></div>
           <div class="how"><span>2</span><div><b>Haz al menos 900 viajes en el mes</b><small>Contamos tus viajes con el reporte oficial de DiDi.</small></div></div>
-          <div class="how"><span>3</span><div><b>Queda en 1.er lugar</b><small>Publicamos el tablero del mes solo con nombre e inicial de quien acepte aparecer.</small></div></div>
+          <div class="how"><span>3</span><div><b>Queda en 1.er lugar</b><small>En la página solo mostramos nombre e inicial. Si no quieres aparecer, lo desactivas en Mi cuenta o nos avisas.</small></div></div>
           <div id="top5" hidden></div><b id="updDate" hidden></b>
           <button class="pill or sm" id="verTodo" style="width:100%;margin-top:14px" onclick="location.hash='registro'">Quiero participar</button>
         </div>
@@ -807,6 +848,11 @@ h1,h2,h3{color:var(--plum)}
 <circle cx="258" cy="108" r="3" fill="#FF5F14" opacity="0.8"/><circle cx="240" cy="126" r="2" fill="#FF5F14" opacity="0.7"/><circle cx="226" cy="100" r="2.5" fill="#FF5F14" opacity="0.6"/><circle cx="270" cy="134" r="2" fill="#FF5F14" opacity="0.6"/><circle cx="214" cy="120" r="1.8" fill="#FF5F14" opacity="0.5"/><circle cx="246" cy="92" r="1.6" fill="#FF5F14" opacity="0.6"/><circle cx="232" cy="142" r="1.5" fill="#FF5F14" opacity="0.5"/>
 </svg></div><div class="pzt"><b>Detalle de carrocería</b><small>Raspones, golpes leves o pintura de una pieza, en caso de necesitarlo.</small></div></div>
       </div>
+    </div>
+    <div class="podio rv" id="podio" hidden>
+      <div class="c"><span class="kick">Top 3 de la semana</span><h3>Así terminó la semana pasada</h3><p class="sub" id="podioSem"></p></div>
+      <div class="pdm" id="podioG"></div>
+      <p class="fine c" style="margin-top:14px">Viajes según el reporte oficial de DiDi. Solo mostramos nombre e inicial.</p>
     </div>
   </div>
 </section>
@@ -1056,10 +1102,10 @@ h1,h2,h3{color:var(--plum)}
   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">Mi cuenta</b><button class="arr" data-close aria-label="Cerrar">✕</button></div>
   <p style="font-size:14px;color:#888;margin:6px 0 14px">Consulta tus viajes, tu nivel y tus premios.</p>
   <label class="fl">Celular</label><input class="inp" id="lTel" inputmode="numeric" placeholder="664 000 0000">
-  <label class="fl">PIN</label><input class="inp" id="lPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+  <label class="fl">PIN</label><input class="inp" id="lPin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="••••••">
   <p id="lErr" style="color:#FF5F14;min-height:20px;font-size:14px;margin:8px 0 0"></p>
   <button class="pill or" id="lGo" style="width:100%;margin-top:6px">Entrar</button>
-  <p style="font-size:12.5px;color:#888;margin-top:12px;text-align:center">Demostración: celular <b>6641112233</b>, PIN <b>1234</b>.<br>Tu PIN te lo da tu asesor al registrarte.</p>
+  <p id="lHint" style="font-size:12.5px;color:#888;margin-top:12px;text-align:center">Demostración: celular <b>6641112233</b>, PIN <b>1234</b>.<br>Tu PIN te lo da tu asesor al registrarte.</p>
 </div></div>
 <div class="acct" id="acct"><div class="acc-in" id="accIn"></div></div>
 <div class="pm" id="basesM"><div class="pmc">
@@ -1633,8 +1679,9 @@ function wa(a){a.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(a.da
 document.querySelectorAll("[data-wa]").forEach(wa);
 
 // Menú
-$("burger").onclick=()=>{$("menu").style.top=Math.max(0,document.querySelector("header.top").getBoundingClientRect().bottom)+"px";$("menu").classList.toggle("on")};
-document.querySelectorAll("#menu a").forEach(a=>a.onclick=()=>$("menu").classList.remove("on"));
+$("burger").onclick=()=>{$("menu").style.top=Math.max(0,document.querySelector("header.top").getBoundingClientRect().bottom)+"px";document.body.classList.toggle("menu-on",$("menu").classList.toggle("on"))};
+function cerrarMenu(){$("menu").classList.remove("on");document.body.classList.remove("menu-on")}
+document.querySelectorAll("#menu a").forEach(a=>a.addEventListener("click",cerrarMenu));
 
 // Formulario
 $("qAuto").onclick=e=>{const b=e.target.closest("button");if(!b)return;[...$("qAuto").children].forEach(x=>x.classList.toggle("on",x===b))};
@@ -1723,6 +1770,7 @@ $("nextTalk").textContent="Sábados en nuestra oficina · fecha por confirmar";
 const CUENTAS={"6641112233":{pin:"1234",nombre:"Jorge Castañeda",alta:"2026-10-05"}};
 function etapaDe(alta){const m=(Date.now()-new Date(alta+"T12:00:00"))/(864e5*30.44);return m<3?"e1":m<6?"e2":"e3"}
 function qr(seed){let s=seed,c="";const R=()=>{s=(s*9301+49297)%233280;return s/233280};for(let y=0;y<21;y++)for(let x=0;x<21;x++){const f=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);if(f){const ring=Math.max(Math.abs((x<7?3:17)-x),Math.abs((y<7?3:17)-y));if(ring!==2)c+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}else if(R()>.52)c+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}return `<svg viewBox="-1 -1 23 23"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/><g fill="#000000">${c}</g></svg>`}
+function aheadHTML(){return `<div class="ahead"><span class="lock"><img src="${document.querySelector('.lk-d').src}" alt="DiDi" class="lk-d"><span class="lk-bar"></span><span class="lk-p"><span class="lk-t"><svg class="lk-s" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#000000"/><g transform="translate(0 7)"><path d="M37.5 48.2 A22.5 22.5 0 0 1 82.5 48.2 Z" fill="#FF5F14"/><path d="M60 14.7 L60 20.9 M40.4 20 L44 25.6 M79.6 20 L76 25.6 M27.3 33.7 L33.4 36.9 M92.7 33.7 L86.6 36.9" stroke="#FF5F14" stroke-width="3.6" stroke-linecap="round" fill="none"/><path d="M17.7 50 L102.3 50" stroke="#FFFFFF" stroke-width="3.9" stroke-linecap="round"/><path d="M52.7 51.9 L67.3 51.9 L93.1 89.6 L26.8 89.6 Z" fill="#FFFFFF"/><path d="M47.8 51.9 L50.4 51.9 L20.8 89.6 Q17.4 89.4 17.6 86.2 Z M72.2 51.9 L69.6 51.9 L99.2 89.6 Q102.6 89.4 102.4 86.2 Z" fill="#FFFFFF"/><path d="M58.9 51.9 L61.1 51.9 L61.4 56.6 L58.6 56.6 Z M58.3 59.5 L61.7 59.5 L62.3 68 L57.7 68 Z M57.3 72.2 L62.7 72.2 L64.1 89.6 L55.9 89.6 Z" fill="#000000"/></g></svg><span class="lk-w"><b>Zona Este<i>.</i></b><small>TIJUANA</small></span></span><span class="lk-a">Aliado Autorizado</span></span></span><button class="pill ol sm" id="accOut">Salir</button></div>`}
 function openAcct(tel){
   const c=CUENTAS[tel]; const r=RANKING.find(x=>x.nombre===c.nombre)||RANKING[0];
   const et=etapaDe(c.alta), metas=DINAMICAS.filter(d=>d.et===et&&/\/ mes/.test(d.meta)).map(d=>({...d,n:+d.meta.replace(/\D/g,"")}));
@@ -1731,7 +1779,7 @@ function openAcct(tel){
   const ayer=Math.round(r.sem/7)+3, dias=[...Array(7)].map((_,i)=>Math.max(4,Math.round(r.sem/7+Math.sin(i*1.7+r.viajes)*6)));
   const max=Math.max(...dias), total=mes+1184, mx=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
   const hoy=new Date(); const lbl=[...Array(7)].map((_,i)=>{const d=new Date(hoy);d.setDate(hoy.getDate()-7+i);return mx[d.getDay()]});
-  $("accIn").innerHTML=`<div class="ahead"><span class="lock"><img src="${document.querySelector('.lk-d').src}" alt="DiDi" class="lk-d"><span class="lk-bar"></span><span class="lk-p"><span class="lk-t"><svg class="lk-s" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#000000"/><g transform="translate(0 7)"><path d="M37.5 48.2 A22.5 22.5 0 0 1 82.5 48.2 Z" fill="#FF5F14"/><path d="M60 14.7 L60 20.9 M40.4 20 L44 25.6 M79.6 20 L76 25.6 M27.3 33.7 L33.4 36.9 M92.7 33.7 L86.6 36.9" stroke="#FF5F14" stroke-width="3.6" stroke-linecap="round" fill="none"/><path d="M17.7 50 L102.3 50" stroke="#FFFFFF" stroke-width="3.9" stroke-linecap="round"/><path d="M52.7 51.9 L67.3 51.9 L93.1 89.6 L26.8 89.6 Z" fill="#FFFFFF"/><path d="M47.8 51.9 L50.4 51.9 L20.8 89.6 Q17.4 89.4 17.6 86.2 Z M72.2 51.9 L69.6 51.9 L99.2 89.6 Q102.6 89.4 102.4 86.2 Z" fill="#FFFFFF"/><path d="M58.9 51.9 L61.1 51.9 L61.4 56.6 L58.6 56.6 Z M58.3 59.5 L61.7 59.5 L62.3 68 L57.7 68 Z M57.3 72.2 L62.7 72.2 L64.1 89.6 L55.9 89.6 Z" fill="#000000"/></g></svg><span class="lk-w"><b>Zona Este<i>.</i></b><small>TIJUANA</small></span></span><span class="lk-a">Aliado Autorizado</span></span></span><button class="pill ol sm" id="accOut">Salir</button></div>
+  $("accIn").innerHTML=`${aheadHTML()}
   <div class="upd" style="margin-bottom:10px"><span class="live"></span>Datos de ejemplo · actualizado con el reporte de ayer</div>
   <div class="aprof">${avatar(r.av,"#FFE6D5")}<div style="position:relative;z-index:1"><small>Hola,</small><b>${r.nombre}</b><small>${r.zona} · ${ETAPAS[et].t} con nosotros</small><div class="chips"><span>#${rank} del mes</span><span>${hecho?hecho.premio:"En camino"}</span><span>Certificado ✓</span></div></div></div>
   <div class="astats"><div><b>${ayer}</b><small>Viajes ayer</small></div><div><b>${mes}</b><small>Viajes del mes</small></div><div><b>${total.toLocaleString("es-MX")}</b><small>Total con nosotros</small></div></div>
@@ -1746,8 +1794,75 @@ function openAcct(tel){
   requestAnimationFrame(()=>document.querySelectorAll("#accIn [data-w]").forEach(b=>b.style.width=b.dataset.w+"%"));
   $("accOut").onclick=()=>{$("acct").classList.remove("on");document.body.style.overflow=""};
 }
-document.querySelectorAll("[data-login]").forEach(a=>a.onclick=e=>{e.preventDefault();$("menu").classList.remove("on");$("loginM").classList.add("on");$("lErr").textContent="";setTimeout(()=>$("lTel").focus(),50)});
-$("lGo").onclick=()=>{const t=$("lTel").value.replace(/\D/g,""),c=CUENTAS[t];if(c&&c.pin===$("lPin").value){$("loginM").classList.remove("on");$("lPin").value="";openAcct(t)}else{$("lErr").textContent="Celular o PIN incorrecto";const m=$("loginM").querySelector(".pmc");m.classList.remove("shake");void m.offsetWidth;m.classList.add("shake")}};
+document.querySelectorAll("[data-login]").forEach(a=>a.onclick=e=>{e.preventDefault();cerrarMenu();$("loginM").classList.add("on");$("lErr").textContent="";setTimeout(()=>$("lTel").focus(),50)});
+function lShake(t){$("lErr").textContent=t;const m=$("loginM").querySelector(".pmc");m.classList.remove("shake");void m.offsetWidth;m.classList.add("shake")}
+$("lGo").onclick=async()=>{const t=$("lTel").value.replace(/\D/g,"").slice(-10),pin=$("lPin").value.trim();
+  if(!AGENTE_URL){const c=CUENTAS[t];if(c&&c.pin===pin){$("loginM").classList.remove("on");$("lPin").value="";openAcct(t)}else lShake("Celular o PIN incorrecto");return}
+  if(t.length!==10)return lShake("Escribe tu celular a 10 dígitos");
+  if(!/^\d{6}$/.test(pin))return lShake("El PIN es de 6 dígitos");
+  $("lGo").disabled=true;
+  try{const r=await fetch(AGENTE_URL+"/api/cuenta/entrar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tel:t,pin})});
+    const d=await r.json().catch(()=>({}));
+    if(r.ok){CTA.set(d.token);$("loginM").classList.remove("on");$("lPin").value="";await abrirReal()}
+    else lShake(typeof d.detail==="string"?d.detail:"Celular o PIN incorrecto");
+  }catch(e){lShake("No hay conexión. Intenta de nuevo.")}
+  $("lGo").disabled=false};
+
+// ===== Mi cuenta con datos reales (agente) =====
+const CTA={get(){try{return localStorage.getItem("zeCuenta")||""}catch(e){return""}},set(v){try{v?localStorage.setItem("zeCuenta",v):localStorage.removeItem("zeCuenta")}catch(e){}}};
+function cerrarCuenta(){$("acct").classList.remove("on");document.body.style.overflow="";if(location.hash==="#cuenta")history.replaceState(null,"",location.pathname+location.search)}
+async function abrirReal(){
+  const tok=CTA.get();if(!tok){$("loginM").classList.add("on");return}
+  let p;try{const r=await fetch(AGENTE_URL+"/api/cuenta",{headers:{Authorization:"Bearer "+tok}});
+    if(r.status===401){CTA.set("");$("lErr").textContent="Tu sesión terminó. Vuelve a entrar.";$("loginM").classList.add("on");return}
+    p=await r.json();if(!r.ok){alert(p.detail||"No se pudo cargar tu cuenta");return}
+  }catch(e){alert("No hay conexión con el servidor. Intenta más tarde.");return}
+  const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+  const fc=d=>d?new Date(d.slice(0,10)+"T12:00:00").toLocaleDateString("es-MX",{day:"numeric",month:"short"}):"";
+  const semIni=d=>{const x=new Date(d.slice(0,10)+"T12:00:00");x.setDate(x.getDate()-7);return x.toISOString().slice(0,10)};
+  const et=p.alta?etapaDe(p.alta):"e1";
+  const hoy=new Date(),clave=hoy.getFullYear()+"-"+String(hoy.getMonth()+1).padStart(2,"0");
+  const mesAct=p.meses.find(m=>m.mes===clave)||{mes:clave,nombre:hoy.toLocaleDateString("es-MX",{month:"long",year:"numeric"}),viajes:0};
+  const mesAnt=[...p.meses].reverse().find(m=>m.mes<clave);
+  const metas=DINAMICAS.filter(d=>d.et===et&&/\/ mes/.test(d.meta)).map(d=>({...d,n:+d.meta.replace(/\D/g,"")}));
+  const mes=mesAct.viajes,sig=metas.find(m=>m.n>mes),hecho=[...metas].reverse().find(m=>m.n<=mes);
+  const sem=p.semanas,max=Math.max(1,...sem.map(s=>s.viajes||0));
+  const g=p.grupo,gmax=Math.max(1,...g.ranking.map(r=>r.viajes));
+  const yoIdx=g.ranking.findIndex(r=>r.yo);
+  const fila=(r,i)=>`<div class="grow${r.yo?" yo":""}${i<3?" top":""}"><span class="gpos">${i+1}</span><span class="gn">${esc(r.nombre)}${r.yo?" (tú)":""}</span><span class="gb"><i style="width:${Math.round(r.viajes/gmax*100)}%"></i></span><span class="gv">${r.viajes}</span></div>`;
+  let filas=g.ranking.slice(0,10).map(fila).join("");
+  if(yoIdx>=10)filas+=`<div style="text-align:center;color:var(--mut);font-size:13px">···</div>`+fila(g.ranking[yoIdx],yoIdx);
+  const ini=(p.corto||"?").slice(0,1);
+  $("accIn").innerHTML=`${aheadHTML()}
+  <div class="upd" style="margin-bottom:10px"><span class="live"></span>Reporte oficial de DiDi · semana del ${fc(semIni(g.corte||""))} al ${fc(new Date(new Date((g.corte||"2000-01-01").slice(0,10)+"T12:00:00")-864e5).toISOString())}</div>
+  <div class="aprof">${p.foto?`<img class="av" src="${esc(AGENTE_URL+p.foto)}" alt="">`:`<span class="ini">${esc(ini)}</span>`}<div style="position:relative;z-index:1"><small>Hola,</small><b>${esc(p.nombre)}</b><small>${esc(p.origen==="Recuperado"?"Conductor recuperado":"Conductor nuevo")} · ${ETAPAS[et].t} con nosotros</small><div class="chips">${g.lugar?`<span>#${g.lugar} de ${g.activos} esta semana</span>`:`<span>Sin viajes esta semana</span>`}<span>${hecho?hecho.premio+" ✓":"En camino"}</span></div></div></div>
+  <div class="astats"><div><b>${p.semana.viajes}</b><small>Viajes de la semana</small></div><div><b>${mes}</b><small>Viajes de ${esc(mesAct.nombre.split(" ")[0])}</small></div><div><b>${Math.round(p.semana.horas||0)}</b><small>Horas conectado</small></div></div>
+  <div class="abox"><h4>Tu siguiente premio <span style="color:var(--or)">${sig?sig.premio:"¡Meta máxima!"}</span></h4>
+    ${sig?`<div class="prog"><div data-w="${Math.min(100,Math.round(mes/sig.n*100))}"></div></div><small style="color:var(--tx2)">Llevas <b>${mes}</b> de <b>${sig.n}</b> viajes en ${esc(mesAct.nombre.split(" ")[0])} · te faltan <b style="color:var(--or)">${sig.n-mes}</b></small>`:`<p style="color:var(--tx2)">Ya alcanzaste la meta más alta de tu etapa. ¡Vas por el gran premio!</p>`}
+    ${mes===0?`<p style="color:var(--tx2);font-size:13px;margin-top:6px">Los viajes del mes se suman cada semana, cuando llega el reporte de DiDi.${mesAnt?` En ${esc(mesAnt.nombre.split(" ")[0])} hiciste <b>${mesAnt.viajes}</b>.`:""}</p>`:""}</div>
+  <div class="abox"><h4>Tus viajes por semana <span style="color:var(--tx2);font-weight:500;font-size:13px">Total: ${p.total.toLocaleString("es-MX")}</span></h4>${sem.length?`<div class="wk w8">${sem.map(s=>`<div><span>${s.viajes}</span><i style="height:${Math.max(2,(s.viajes||0)/max*80)}%"></i>${fc(semIni(s.corte))}</div>`).join("")}</div><small style="color:var(--mut);font-size:12px">Cada barra es una semana (lunes a domingo).</small>`:`<p style="color:var(--tx2)">Todavía no hay semanas en el reporte.</p>`}</div>
+  <div class="abox"><h4>El grupo esta semana</h4>
+    <div class="gsum"><div><b>${g.viajes.toLocaleString("es-MX")}</b><small>Viajes del equipo</small></div><div><b>${g.activos}</b><small>Choferes activos</small></div><div><b>${g.lugar?"#"+g.lugar:"—"}</b><small>Tu lugar</small></div></div>
+    ${g.ranking.length?`<div class="grank">${filas}</div>`:`<p style="color:var(--tx2)">Aún no hay viajes esta semana.</p>`}
+    ${g.ranking.length>10&&yoIdx<10?`<button class="amore" id="gAll">Ver a todo el grupo (${g.ranking.length})</button>`:""}</div>
+  <div class="abox aswitch"><div><b>Aparecer en el Top 3 de la página</b><small>Si quedas en los 3 primeros de la semana, mostramos tu nombre con inicial (${esc(p.corto)}) y tus viajes.</small></div><button class="tgl" id="podioTgl" role="switch" aria-checked="${p.podio_visible?"true":"false"}" aria-label="Aparecer en el Top 3"></button></div>
+  <a class="pill or" style="width:100%" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola, soy "+p.nombre+". Tengo una duda con mis viajes.")}" target="_blank" rel="noopener">¿Dudas con tus viajes? Escríbenos</a>
+  <button class="amore" id="accSalirTodo" style="display:block;margin:14px auto 0">Cerrar sesión en este celular</button>`;
+  $("acct").classList.add("on");document.body.style.overflow="hidden";
+  requestAnimationFrame(()=>document.querySelectorAll("#accIn [data-w]").forEach(b=>b.style.width=b.dataset.w+"%"));
+  $("accOut").textContent="Cerrar";$("accOut").onclick=cerrarCuenta;
+  if($("gAll"))$("gAll").onclick=()=>{$("gAll").closest(".abox").querySelector(".grank").innerHTML=g.ranking.map(fila).join("");$("gAll").remove()};
+  $("podioTgl").onclick=async()=>{const b=$("podioTgl"),v=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",v);
+    try{const r=await fetch(AGENTE_URL+"/api/cuenta/podio",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({visible:v})});if(!r.ok)throw 0}
+    catch(e){b.setAttribute("aria-checked",!v);alert("No se pudo guardar. Intenta de nuevo.")}};
+  $("accSalirTodo").onclick=()=>{fetch(AGENTE_URL+"/api/cuenta/salir",{method:"POST",headers:{Authorization:"Bearer "+tok}}).catch(()=>{});CTA.set("");cerrarCuenta()};
+}
+if(AGENTE_URL){
+  document.querySelectorAll("[data-login]").forEach(a=>{a.hidden=false;a.onclick=e=>{e.preventDefault();cerrarMenu();$("lErr").textContent="";
+    if(CTA.get())abrirReal();else{$("loginM").classList.add("on");setTimeout(()=>$("lTel").focus(),50)}}});
+  $("lHint").innerHTML="Tu PIN de 6 dígitos te lo manda tu asesor por WhatsApp.<br>¿No lo tienes? <a href=\"https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent("Hola, ya manejo con Zona Este y quiero mi PIN para ver mi cuenta.")+"\" target=\"_blank\" rel=\"noopener\" style=\"color:var(--or);font-weight:600\">Pídelo aquí</a>";
+  if(location.hash==="#cuenta")setTimeout(()=>document.querySelector("[data-login]").click(),300);
+}
 $("lPin").addEventListener("keydown",e=>{if(e.key==="Enter")$("lGo").click()});
 document.querySelectorAll("[data-bases]").forEach(a=>a.onclick=e=>{e.preventDefault();$("basesM").classList.add("on")});
 
@@ -1786,6 +1901,23 @@ document.querySelectorAll("[data-bases]").forEach(a=>a.onclick=e=>{e.preventDefa
     }catch(e){msg("No hay conexión con el servidor. Te abrimos WhatsApp para que la mandes por ahí.");porWhatsApp()}
     $("tGo").disabled=false;$("tGo").textContent="Enviar mi foto";
   };
+})();
+
+// ===== Podio de la semana pasada =====
+(function(){
+  if(!AGENTE_URL)return;
+  const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+  const fc=d=>d.toLocaleDateString("es-MX",{day:"numeric",month:"long"});
+  fetch(AGENTE_URL+"/api/podio").then(r=>r.ok?r.json():null).then(d=>{
+    if(!d||!d.top||!d.top.length)return;
+    const fin=new Date(d.corte.slice(0,10)+"T12:00:00");fin.setDate(fin.getDate()-1);const ini=new Date(fin);ini.setDate(fin.getDate()-6);
+    $("podioSem").textContent=`Semana del ${fc(ini)} al ${fc(fin)}`;
+    const med=["🥇","🥈","🥉"],orden=[1,0,2];
+    $("podioG").innerHTML=orden.map(i=>{const t=d.top[i];if(!t)return"<div></div>";
+      const av=t.foto?`<img class="pav" src="${esc(AGENTE_URL+t.foto)}" alt="">`:`<span class="pav">${esc(t.nombre.slice(0,1))}</span>`;
+      return `<div class="pdc pd${i+1}">${av}<span class="med">${med[i]}</span><b>${esc(t.nombre)}</b><small><strong>${t.viajes}</strong> viajes</small><div class="base">${i+1}</div></div>`}).join("");
+    $("podio").hidden=false;
+  }).catch(()=>{});
 })();
 
 // Aparición

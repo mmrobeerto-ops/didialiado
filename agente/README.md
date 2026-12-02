@@ -89,6 +89,19 @@ En la página, la sección **Nuestro equipo** muestra a los choferes que ya mane
 
 Nunca se publica el teléfono ni la CURP. Si el chofer vuelve a mandar foto, regresa a revisión y la anterior se borra.
 
+## Perfil del chofer ("Mi cuenta")
+
+Los choferes que vienen en el reporte de DiDi entran en `https://didialiadotijuana.com/#cuenta` con su celular y un
+**PIN de 6 dígitos**. Ven sus viajes de cada semana, los del mes, cuánto les falta para su siguiente meta, sus horas
+conectado y **el avance del grupo** (ranking de la semana con nombre + inicial, viajes del equipo y su lugar).
+
+- Los PIN se crean en el panel (pestaña **Cuentas de choferes**) y se mandan con el botón de WhatsApp. Solo se muestran
+  una vez; si alguien lo pierde, se le crea uno nuevo (el anterior deja de funcionar).
+- El PIN se guarda cifrado. Tras 5 intentos fallidos el celular se bloquea 15 minutos.
+- Los datos se actualizan cada vez que se sube el reporte semanal. Una semana cuenta para el mes de su día central.
+- **Top 3 de la semana** (sección Gran premio): los 3 con más viajes del último reporte, con nombre + inicial. Cada chofer
+  puede quitarse desde Mi cuenta, y el admin puede ocultar a cualquiera en la pestaña Cuentas de choferes.
+
 ### Instalar en el servidor (Ubuntu + nginx, junto a la página)
 
 ```bash
