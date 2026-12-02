@@ -12,18 +12,20 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
-from . import agente, db, equipo, reporte, whatsapp
+from . import agente, cuentas, db, equipo, reporte, whatsapp
 from .config import CFG
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 log = logging.getLogger("main")
 app = FastAPI(title="Agente Aliado Zona Este")
 app.add_middleware(CORSMiddleware, allow_origins=os.getenv("ORIGENES_WEB", "https://didialiadotijuana.com,https://www.didialiadotijuana.com").split(","),
-                   allow_methods=["GET", "POST"], allow_headers=["Content-Type", "x-admin-key"])
+                   allow_methods=["GET", "POST"], allow_headers=["Content-Type", "x-admin-key", "Authorization"])
 _ULTIMOS: dict[str, float] = {}  # freno simple contra envíos repetidos desde la página
 db.iniciar()
 equipo.iniciar()
 app.include_router(equipo.router)
+cuentas.iniciar()
+app.include_router(cuentas.router)
 ADMIN_KEY = os.getenv("ADMIN_KEY", "")
 
 
