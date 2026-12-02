@@ -19,7 +19,7 @@ ADM = {"x-admin-key": "clave-prueba"}
 def preparar():
     cuentas._FALLOS.clear()
     with db.conexion() as con:
-        for t in ("cuentas", "sesiones", "viajes_semana", "conductores", "equipo"):
+        for t in ("cuentas", "sesiones", "viajes_semana", "conductores", "equipo", "podio_ocultos"):
             con.execute(f"DELETE FROM {t}")
         for tel, nom in (("6641110001", "ANA MARIA LOPEZ"), ("6641110002", "BETO RUIZ"), ("6641110003", "CARLA DIAZ")):
             con.execute("INSERT INTO conductores(tel,nombre,origen,estatus,alta) VALUES (?,?,'Nuevo','Conductor activo','2026-10-01')", (tel, nom))
@@ -89,3 +89,31 @@ def test_faltantes_y_lista_admin():
 def test_mes_de_semana():
     assert cuentas.mes_de_semana("2026-12-01") == "2026-11"
     assert cuentas.mes_de_semana("2026-12-08") == "2026-12"
+
+
+def test_podio_publico_y_ocultarse():
+    preparar()
+    with db.conexion() as con:
+        con.execute("INSERT INTO conductores(tel,nombre) VALUES ('6641110004','DAVID SOLIS')")
+        con.execute("INSERT INTO conductores(tel,nombre) VALUES ('6641110005','EVA PEREZ')")
+        con.execute("INSERT INTO viajes_semana VALUES ('6641110004','2026-12-08',90,10)")
+        con.execute("INSERT INTO viajes_semana VALUES ('6641110005','2026-12-08',60,10)")
+    p = cli.get("/api/podio").json()
+    assert p["corte"] == "2026-12-08"
+    assert [(t["nombre"], t["viajes"]) for t in p["top"]] == [("Beto R.", 120), ("David S.", 90), ("Ana M.", 70)]
+    assert "6641" not in str(p)
+    # Beto se oculta desde Mi cuenta
+    pin = cli.post("/admin/cuentas/6641110002/pin", headers=ADM).json()["pin"]
+    h = {"Authorization": "Bearer " + entrar("6641110002", pin).json()["token"]}
+    assert cli.get("/api/cuenta", headers=h).json()["podio_visible"] is True
+    assert cli.post("/api/cuenta/podio", json={"visible": False}, headers=h).status_code == 200
+    assert cli.get("/api/cuenta", headers=h).json()["podio_visible"] is False
+    assert [t["nombre"] for t in cli.get("/api/podio").json()["top"]] == ["David S.", "Ana M.", "Eva P."]
+    # el admin también puede ocultar / mostrar
+    assert cli.post("/admin/cuentas/6641110004/podio/ocultar").status_code == 401
+    cli.post("/admin/cuentas/6641110004/podio/ocultar", headers=ADM)
+    assert [t["nombre"] for t in cli.get("/api/podio").json()["top"]] == ["Ana M.", "Eva P."]
+    cli.post("/admin/cuentas/6641110002/podio/mostrar", headers=ADM)
+    assert cli.get("/api/podio").json()["top"][0]["nombre"] == "Beto R."
+    oc = {c["tel"]: c["podio_oculto"] for c in cli.get("/admin/cuentas", headers=ADM).json()["conductores"]}
+    assert oc["6641110004"] == 1 and oc["6641110002"] == 0

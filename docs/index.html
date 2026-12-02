@@ -560,6 +560,26 @@ h1,h2,h3{color:var(--plum)}
 .gsum div{background:var(--light);border-radius:14px;padding:10px;text-align:center}
 .gsum b{display:block;font-size:20px}.gsum small{font-size:12px;color:var(--tx2)}
 .amore{background:none;border:0;color:var(--or);font:inherit;font-weight:600;cursor:pointer;margin-top:8px;padding:4px 0}
+
+/* ===== Podio de la semana ===== */
+.podio{margin-top:26px;background:#fff;border:1px solid var(--ln);border-radius:28px;padding:30px 22px 24px;box-shadow:0 24px 50px -34px rgba(0,0,0,.45)}
+.podio h3{font-size:clamp(24px,3.6vw,32px)}
+.podio .sub{margin:8px auto 0}
+.pdm{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:12px;align-items:end;max-width:640px;margin:26px auto 0}
+.pdc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;min-width:0}
+.pdc .pav{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:700;color:#fff;background:#000;border:4px solid #fff;box-shadow:0 8px 20px -8px rgba(0,0,0,.4);object-fit:cover;position:relative}
+.pdc.pd1 .pav{width:92px;height:92px;font-size:34px;background:var(--or)}
+.pdc .med{font-size:26px;line-height:1;margin-top:-18px;position:relative;z-index:1}
+.pdc b{font-size:16px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdc small{color:var(--tx2);font-size:14px}.pdc small strong{color:var(--or);font-size:18px}
+.pdc .base{width:100%;border-radius:16px 16px 6px 6px;background:var(--light);display:grid;place-items:center;font-weight:800;font-size:28px;color:rgba(0,0,0,.25);margin-top:6px}
+.pdc.pd1 .base{height:110px;background:var(--or);color:#fff}.pdc.pd2 .base{height:80px}.pdc.pd3 .base{height:60px}
+@media(max-width:480px){.pdc .pav{width:58px;height:58px;font-size:22px}.pdc.pd1 .pav{width:74px;height:74px}.pdc b{font-size:14px}.pdc small strong{font-size:16px}}
+.aswitch{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.aswitch small{color:var(--tx2);font-size:13px;display:block}
+.tgl{position:relative;width:50px;height:28px;flex:none;border:0;border-radius:99px;background:rgba(0,0,0,.2);cursor:pointer;transition:.2s}
+.tgl::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.tgl[aria-checked="true"]{background:var(--or)}.tgl[aria-checked="true"]::after{left:25px}
 </style>
 </head>
 <body>
@@ -738,7 +758,7 @@ h1,h2,h3{color:var(--plum)}
           <div class="lh"><b style="color:#222">Cómo se gana</b><span style="color:var(--or);font-weight:600">Desde el 1 de diciembre</span></div>
           <div class="how"><span>1</span><div><b>Regístrate con nosotros</b><small>Con la liga oficial de DiDi de tu aliado.</small></div></div>
           <div class="how"><span>2</span><div><b>Haz al menos 900 viajes en el mes</b><small>Contamos tus viajes con el reporte oficial de DiDi.</small></div></div>
-          <div class="how"><span>3</span><div><b>Queda en 1.er lugar</b><small>Publicamos el tablero del mes solo con nombre e inicial de quien acepte aparecer.</small></div></div>
+          <div class="how"><span>3</span><div><b>Queda en 1.er lugar</b><small>En la página solo mostramos nombre e inicial. Si no quieres aparecer, lo desactivas en Mi cuenta o nos avisas.</small></div></div>
           <div id="top5" hidden></div><b id="updDate" hidden></b>
           <button class="pill or sm" id="verTodo" style="width:100%;margin-top:14px" onclick="location.hash='registro'">Quiero participar</button>
         </div>
@@ -828,6 +848,11 @@ h1,h2,h3{color:var(--plum)}
 <circle cx="258" cy="108" r="3" fill="#FF5F14" opacity="0.8"/><circle cx="240" cy="126" r="2" fill="#FF5F14" opacity="0.7"/><circle cx="226" cy="100" r="2.5" fill="#FF5F14" opacity="0.6"/><circle cx="270" cy="134" r="2" fill="#FF5F14" opacity="0.6"/><circle cx="214" cy="120" r="1.8" fill="#FF5F14" opacity="0.5"/><circle cx="246" cy="92" r="1.6" fill="#FF5F14" opacity="0.6"/><circle cx="232" cy="142" r="1.5" fill="#FF5F14" opacity="0.5"/>
 </svg></div><div class="pzt"><b>Detalle de carrocería</b><small>Raspones, golpes leves o pintura de una pieza, en caso de necesitarlo.</small></div></div>
       </div>
+    </div>
+    <div class="podio rv" id="podio" hidden>
+      <div class="c"><span class="kick">Top 3 de la semana</span><h3>Así terminó la semana pasada</h3><p class="sub" id="podioSem"></p></div>
+      <div class="pdm" id="podioG"></div>
+      <p class="fine c" style="margin-top:14px">Viajes según el reporte oficial de DiDi. Solo mostramos nombre e inicial.</p>
     </div>
   </div>
 </section>
@@ -1820,12 +1845,16 @@ async function abrirReal(){
     <div class="gsum"><div><b>${g.viajes.toLocaleString("es-MX")}</b><small>Viajes del equipo</small></div><div><b>${g.activos}</b><small>Choferes activos</small></div><div><b>${g.lugar?"#"+g.lugar:"—"}</b><small>Tu lugar</small></div></div>
     ${g.ranking.length?`<div class="grank">${filas}</div>`:`<p style="color:var(--tx2)">Aún no hay viajes esta semana.</p>`}
     ${g.ranking.length>10&&yoIdx<10?`<button class="amore" id="gAll">Ver a todo el grupo (${g.ranking.length})</button>`:""}</div>
+  <div class="abox aswitch"><div><b>Aparecer en el Top 3 de la página</b><small>Si quedas en los 3 primeros de la semana, mostramos tu nombre con inicial (${esc(p.corto)}) y tus viajes.</small></div><button class="tgl" id="podioTgl" role="switch" aria-checked="${p.podio_visible?"true":"false"}" aria-label="Aparecer en el Top 3"></button></div>
   <a class="pill or" style="width:100%" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola, soy "+p.nombre+". Tengo una duda con mis viajes.")}" target="_blank" rel="noopener">¿Dudas con tus viajes? Escríbenos</a>
   <button class="amore" id="accSalirTodo" style="display:block;margin:14px auto 0">Cerrar sesión en este celular</button>`;
   $("acct").classList.add("on");document.body.style.overflow="hidden";
   requestAnimationFrame(()=>document.querySelectorAll("#accIn [data-w]").forEach(b=>b.style.width=b.dataset.w+"%"));
   $("accOut").textContent="Cerrar";$("accOut").onclick=cerrarCuenta;
   if($("gAll"))$("gAll").onclick=()=>{$("gAll").closest(".abox").querySelector(".grank").innerHTML=g.ranking.map(fila).join("");$("gAll").remove()};
+  $("podioTgl").onclick=async()=>{const b=$("podioTgl"),v=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",v);
+    try{const r=await fetch(AGENTE_URL+"/api/cuenta/podio",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({visible:v})});if(!r.ok)throw 0}
+    catch(e){b.setAttribute("aria-checked",!v);alert("No se pudo guardar. Intenta de nuevo.")}};
   $("accSalirTodo").onclick=()=>{fetch(AGENTE_URL+"/api/cuenta/salir",{method:"POST",headers:{Authorization:"Bearer "+tok}}).catch(()=>{});CTA.set("");cerrarCuenta()};
 }
 if(AGENTE_URL){
@@ -1872,6 +1901,23 @@ document.querySelectorAll("[data-bases]").forEach(a=>a.onclick=e=>{e.preventDefa
     }catch(e){msg("No hay conexión con el servidor. Te abrimos WhatsApp para que la mandes por ahí.");porWhatsApp()}
     $("tGo").disabled=false;$("tGo").textContent="Enviar mi foto";
   };
+})();
+
+// ===== Podio de la semana pasada =====
+(function(){
+  if(!AGENTE_URL)return;
+  const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+  const fc=d=>d.toLocaleDateString("es-MX",{day:"numeric",month:"long"});
+  fetch(AGENTE_URL+"/api/podio").then(r=>r.ok?r.json():null).then(d=>{
+    if(!d||!d.top||!d.top.length)return;
+    const fin=new Date(d.corte.slice(0,10)+"T12:00:00");fin.setDate(fin.getDate()-1);const ini=new Date(fin);ini.setDate(fin.getDate()-6);
+    $("podioSem").textContent=`Semana del ${fc(ini)} al ${fc(fin)}`;
+    const med=["🥇","🥈","🥉"],orden=[1,0,2];
+    $("podioG").innerHTML=orden.map(i=>{const t=d.top[i];if(!t)return"<div></div>";
+      const av=t.foto?`<img class="pav" src="${esc(AGENTE_URL+t.foto)}" alt="">`:`<span class="pav">${esc(t.nombre.slice(0,1))}</span>`;
+      return `<div class="pdc pd${i+1}">${av}<span class="med">${med[i]}</span><b>${esc(t.nombre)}</b><small><strong>${t.viajes}</strong> viajes</small><div class="base">${i+1}</div></div>`}).join("");
+    $("podio").hidden=false;
+  }).catch(()=>{});
 })();
 
 // Aparición

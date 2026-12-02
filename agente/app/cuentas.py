@@ -30,6 +30,8 @@ MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto
 ESQUEMA = """
 CREATE TABLE IF NOT EXISTS cuentas (
   tel TEXT PRIMARY KEY, pin_hash TEXT NOT NULL, sal TEXT NOT NULL, creado REAL, ultimo_acceso REAL);
+-- Choferes que no quieren aparecer en el podio público (lo deciden en Mi cuenta o lo marca el admin)
+CREATE TABLE IF NOT EXISTS podio_ocultos (tel TEXT PRIMARY KEY, desde REAL);
 CREATE TABLE IF NOT EXISTS sesiones (
   token_hash TEXT PRIMARY KEY, tel TEXT NOT NULL, expira REAL NOT NULL);
 """
@@ -142,6 +144,7 @@ def perfil(authorization: str | None = Header(default=None)):
             """SELECT v.tel, v.viajes, v.horas, c.nombre FROM viajes_semana v JOIN conductores c ON c.tel=v.tel
                WHERE v.corte=? ORDER BY v.viajes DESC, v.horas DESC""", (ult,))] if ult else []
         foto = con.execute("SELECT foto FROM equipo WHERE tel=? AND estado='aprobado'", (tel,)).fetchone()
+        oculto = con.execute("SELECT 1 FROM podio_ocultos WHERE tel=?", (tel,)).fetchone() is not None
 
     meses: dict[str, int] = defaultdict(int)
     for s in mias:
@@ -161,9 +164,45 @@ def perfil(authorization: str | None = Header(default=None)):
         "semanas": mias[-8:],
         "meses": [{"mes": k, "nombre": nombre_mes(k), "viajes": v} for k, v in sorted(meses.items())],
         "total": sum(s["viajes"] or 0 for s in mias),
+        "podio_visible": not oculto,
         "grupo": {"corte": ult, "viajes": sum(g["viajes"] or 0 for g in grupo), "conductores": len(grupo),
                   "activos": len(activos), "lugar": lugar, "ranking": ranking},
     }
+
+
+def _podio_visible(tel: str, visible: bool):
+    with db.conexion() as con:
+        if visible:
+            con.execute("DELETE FROM podio_ocultos WHERE tel=?", (tel,))
+        else:
+            con.execute("INSERT OR IGNORE INTO podio_ocultos(tel, desde) VALUES (?,?)", (tel, time.time()))
+
+
+class Visible(BaseModel):
+    visible: bool
+
+
+@router.post("/api/cuenta/podio")
+def mi_podio(datos: Visible, authorization: str | None = Header(default=None)):
+    """El chofer decide si aparece (nombre + inicial) en el podio público de la página."""
+    _podio_visible(_tel_de_sesion(authorization), datos.visible)
+    return {"ok": True, "podio_visible": datos.visible}
+
+
+@router.get("/api/podio")
+def podio():
+    """Los 3 primeros de la última semana del reporte, con nombre + inicial. Sin teléfonos."""
+    with db.conexion() as con:
+        ult = con.execute("SELECT MAX(corte) AS c FROM viajes_semana").fetchone()["c"]
+        if not ult:
+            return {"corte": None, "top": []}
+        filas = con.execute(
+            """SELECT c.nombre, v.viajes, e.foto FROM viajes_semana v JOIN conductores c ON c.tel=v.tel
+               LEFT JOIN equipo e ON e.tel=v.tel AND e.estado='aprobado'
+               WHERE v.corte=? AND v.viajes>0 AND v.tel NOT IN (SELECT tel FROM podio_ocultos)
+               ORDER BY v.viajes DESC, v.horas ASC LIMIT 3""", (ult,)).fetchall()
+    return {"corte": ult, "top": [{"nombre": nombre_corto(f["nombre"]), "viajes": f["viajes"],
+                                   "foto": "/api/equipo/foto/" + f["foto"] if f["foto"] else None} for f in filas]}
 
 
 # ---------- administración ----------
@@ -173,8 +212,10 @@ def lista(x_admin_key: str | None = Header(default=None)):
     with db.conexion() as con:
         ult = con.execute("SELECT MAX(corte) AS c FROM viajes_semana").fetchone()["c"]
         filas = con.execute(
-            """SELECT c.tel, c.nombre, c.origen, c.estatus, v.viajes, a.creado AS pin_creado, a.ultimo_acceso
+            """SELECT c.tel, c.nombre, c.origen, c.estatus, v.viajes, a.creado AS pin_creado, a.ultimo_acceso,
+               (o.tel IS NOT NULL) AS podio_oculto
                FROM conductores c LEFT JOIN viajes_semana v ON v.tel=c.tel AND v.corte=?
+               LEFT JOIN podio_ocultos o ON o.tel=c.tel
                LEFT JOIN cuentas a ON a.tel=c.tel ORDER BY COALESCE(v.viajes,0) DESC, c.nombre""", (ult,)).fetchall()
     return {"corte": ult, "conductores": [dict(f) for f in filas]}
 
@@ -199,3 +240,13 @@ def generar_faltantes(x_admin_key: str | None = Header(default=None)):
         filas = con.execute("""SELECT c.tel, c.nombre FROM conductores c LEFT JOIN cuentas a ON a.tel=c.tel
                                WHERE a.tel IS NULL ORDER BY c.nombre""").fetchall()
     return [{"tel": f["tel"], "nombre": f["nombre"], "pin": nuevo_pin(f["tel"])} for f in filas]
+
+
+@router.post("/admin/cuentas/{tel}/podio/{accion}")
+def admin_podio(tel: str, accion: str, x_admin_key: str | None = Header(default=None)):
+    """accion: mostrar | ocultar"""
+    _admin(x_admin_key)
+    if accion not in {"mostrar", "ocultar"}:
+        raise HTTPException(400, "Acción inválida")
+    _podio_visible(_tel(tel), accion == "mostrar")
+    return {"ok": True}

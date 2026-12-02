@@ -99,6 +99,8 @@ conectado y **el avance del grupo** (ranking de la semana con nombre + inicial, 
   una vez; si alguien lo pierde, se le crea uno nuevo (el anterior deja de funcionar).
 - El PIN se guarda cifrado. Tras 5 intentos fallidos el celular se bloquea 15 minutos.
 - Los datos se actualizan cada vez que se sube el reporte semanal. Una semana cuenta para el mes de su día central.
+- **Top 3 de la semana** (sección Gran premio): los 3 con más viajes del último reporte, con nombre + inicial. Cada chofer
+  puede quitarse desde Mi cuenta, y el admin puede ocultar a cualquiera en la pestaña Cuentas de choferes.
 
 ### Instalar en el servidor (Ubuntu + nginx, junto a la página)
 
