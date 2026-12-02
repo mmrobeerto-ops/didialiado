@@ -24,15 +24,17 @@ Frase corta: *Un monolito, no un molde.*
 | `tetl-concepto-3d.jpg` | Render 3D del símbolo tallado (pieza de marca, no logo) |
 | `tzanix/` | Logo de TZANIX en negro y crema (PNG transparente) |
 
-**Colores**
+**Paleta: Obsidiana y ceniza volcánica**
 
-| | Hex |
-|---|---|
-| Crema piedra (fondo) | `#F4F1EA` |
-| Crema profundo | `#EFEBE0` |
-| Negro obsidiana | `#141414` |
-| Cobre | `#C98A6B` |
-| Cobre oscuro (texto) | `#A86C50` |
+| Rol | Hex | Uso |
+|---|---|---|
+| Obsidiana | `#0E0F11` | Fondo general |
+| Basalto | `#1C1E22` | Tarjetas, barra, bloques |
+| Ceniza clara | `#E5E5E0` | Secciones de contraste (con texto `#0E0F11` y secundario `#55585F`) |
+| Blanco hueso | `#F4F4F2` | Títulos y texto sobre oscuro |
+| Gris cenizo | `#8E929B` | Texto secundario sobre oscuro |
+| Ámbar volcánico | `#E06D3B` | Solo botones principales, enlaces activos y detalles de IA; texto oscuro encima |
+| Cobre metálico | `#C98A6B` | Cuñas del símbolo |
 
 **Tipografía de la página:** Inter Tight (Google Fonts).
 **Espacio libre:** deja alrededor del logo al menos la mitad de la altura del símbolo.

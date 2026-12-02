@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Aliado Zona Este · Estudio de caso · Tetl</title>
 <meta name="description" content="Cómo Tetl construyó el sistema de registro, agente de IA en WhatsApp y premios de Aliado Zona Este en Tijuana.">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#0E0F11">
 <link rel="icon" href="../marca/tetl-app.svg" type="image/svg+xml">
 <link rel="icon" href="../marca/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="../marca/apple-touch-icon.png">
@@ -37,8 +37,8 @@
 .feature{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(28px,5vw,80px);align-items:center;margin-bottom:clamp(72px,9vw,140px)}
 .feature.rev .f-media{order:2}
 .f-media{aspect-ratio:5/4;border-radius:4px}
-.f-media.soft{background:var(--soft)}
-.f-media.dark{background:var(--dark)}
+.f-media.soft{background:var(--surface)}
+.f-media.dark{background:#000}
 .f-media.orange{background:#FFE7DA}
 .f-media .browser{width:86%}
 .f-text .n{font-size:14px;color:var(--ink-2)}
@@ -59,7 +59,7 @@
 .stack div{border-top:1px solid var(--ink);padding-top:22px}
 .stack h3{font-size:20px;font-weight:500;letter-spacing:-.02em;margin-bottom:8px}
 .stack p{color:var(--ink-2);font-size:16px}
-.outcome{background:var(--soft)}
+.outcome{}
 .outcome .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,3vw,48px);margin-top:clamp(36px,5vw,64px)}
 .outcome .grid3 b{display:block;font-size:clamp(22px,2vw,28px);font-weight:500;letter-spacing:-.03em;line-height:1.15;margin-bottom:10px}
 .outcome .grid3 p{color:var(--ink-2)}
@@ -85,7 +85,7 @@
     <a href="../index.html" class="logo" aria-label="Tetl, inicio"><svg viewBox="0 0 168.8 64" aria-hidden="true"><g class="m"><path fill="currentColor" d="M9 5 H55 Q57 5 57 7 V15 H7 V7 Q7 5 9 5 Z"/><path fill="currentColor" d="M5 18 H25 V32 L20 41 V59 H10 Q5 59 5 54 Z"/><path fill="currentColor" d="M59 19.7 V54 Q59 59 54 59 H46 V29 Z"/><path fill="currentColor" d="M23 44 H44 V59 H23 Z"/><path style="fill:var(--copper)" d="M27 18 H58 L44 28 H27 Z"/><path style="fill:var(--copper)" d="M44 31 V41.5 H22.5 Z"/></g><path fill="currentColor" transform="translate(82 18) scale(.7)" d="M0 0 L32 0 L28 8 L20 8 L20 37 L12 40 L12 8 L0 8 Z M36 0 L62 0 L58 8 L44 8 L44 16 L56 16 L52 24 L44 24 L44 32 L62 32 L58 40 L36 40 Z M65 0 L97 0 L93 8 L85 8 L85 37 L77 40 L77 8 L65 8 Z M100 0 L108 0 L108 32 L124 32 L120 40 L100 40 Z"/></svg></a>
     <div class="nav-r">
       <ul><li><a href="../index.html#trabajo">Trabajo</a></li><li><a href="../index.html#servicios">Servicios</a></li><li><a href="../index.html#proceso">Proceso</a></li><li><a href="../index.html#nosotros">Nosotros</a></li></ul>
-      <a href="../index.html#contacto" class="pill">Contacto</a>
+      <a href="../index.html#contacto" class="pill"><span class="lg">Cotizar proyecto</span><span class="sm">Cotizar</span></a>
       <button class="burger" id="burger" aria-label="Menú" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
     </div>
   </div>
@@ -191,7 +191,7 @@
   </div>
 </section>
 
-<section class="sec outcome">
+<section class="sec outcome light">
   <div class="wrap">
     <h2 class="rv" style="max-width:18ch">Lo que cambió para el negocio</h2>
     <div class="grid3">

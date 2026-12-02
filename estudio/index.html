@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tetl · Plataformas web ultrarrápidas y blindadas</title>
 <meta name="description" content="Tetl es un estudio de diseño y desarrollo web en Tijuana. Plataformas ultrarrápidas sobre servidores propios, protegidas 24/7 por TZANIX.">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#0E0F11">
 <link rel="icon" href="marca/tetl-app.svg" type="image/svg+xml">
 <link rel="icon" href="marca/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="marca/apple-touch-icon.png">
@@ -51,7 +51,7 @@
 .live::before{content:"";width:7px;height:7px;border-radius:50%;background:#1DB954;box-shadow:0 0 0 3px rgba(29,185,84,.18)}
 
 /* Intro gris */
-.intro{background:var(--soft)}
+.intro{}
 .intro .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,96px);align-items:start}
 .intro h2{max-width:16ch}
 .intro p{font-size:clamp(18px,1.5vw,21px);color:var(--ink);max-width:44ch;margin-bottom:36px}
@@ -83,16 +83,16 @@
 .pending small{display:block;margin-top:14px;font-size:14px;opacity:.7}
 
 /* Banda TZANIX */
-.band{background:var(--dark);color:#fff}
+.band{background:var(--surface);color:var(--ink)}
 .band .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,96px)}
 .band .label{color:var(--copper)}
 .tz-logo{width:clamp(180px,18vw,260px);height:auto}
 .band h2{margin-top:16px;max-width:14ch}
-.band p{color:#B4B9BF;margin-top:24px;max-width:44ch;font-size:clamp(17px,1.4vw,19px)}
-.band .more{color:#fff;margin-top:32px}
+.band p{color:var(--ink-2);margin-top:24px;max-width:44ch;font-size:clamp(17px,1.4vw,19px)}
+.band .more{color:var(--ink);margin-top:32px}
 .specs{list-style:none;align-self:end}
-.specs li{display:flex;justify-content:space-between;gap:24px;padding:18px 0;border-top:1px solid #2E2C29;font-size:17px}
-.specs li span{color:#8B9096;text-align:right}
+.specs li{display:flex;justify-content:space-between;gap:24px;padding:18px 0;border-top:1px solid #33363D;font-size:17px}
+.specs li span{color:var(--ink-2);text-align:right}
 
 /* Proceso */
 .steps{display:grid;grid-template-columns:repeat(4,1fr)}
@@ -113,12 +113,12 @@
 .tools b{font-weight:500;font-size:22px;letter-spacing:-.025em}
 .tools span{color:var(--ink-2);font-size:15px;text-align:right}
 .principles{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,28px);margin-top:clamp(56px,7vw,96px)}
-.principle{background:var(--soft);border-radius:4px;padding:clamp(24px,3vw,40px);min-height:240px;display:flex;flex-direction:column;justify-content:space-between}
+.principle{background:var(--surface);border-radius:4px;padding:clamp(24px,3vw,40px);min-height:240px;display:flex;flex-direction:column;justify-content:space-between}
 .principle svg{width:28px;height:28px;color:var(--copper-2)}
 .principle h3{font-size:clamp(22px,2vw,28px);font-weight:500;letter-spacing:-.03em;margin-top:48px}
 .principle p{color:var(--ink-2);font-size:16px;margin-top:6px}
 
-.stone{background:var(--soft);border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:clamp(40px,6vw,88px) 24px;align-self:stretch}
+.stone{background:#EFEBE0;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:clamp(40px,6vw,88px) 24px;align-self:stretch}
 .stone img{width:min(100%,380px);-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);mask-image:radial-gradient(closest-side,#000 72%,transparent 100%)}
 .stone figcaption{text-align:center}
 .symbol{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(32px,6vw,96px);align-items:center}
@@ -179,7 +179,7 @@
     <a href="#top" class="logo" aria-label="Tetl, inicio"><svg viewBox="0 0 168.8 64" aria-hidden="true"><g class="m"><path fill="currentColor" d="M9 5 H55 Q57 5 57 7 V15 H7 V7 Q7 5 9 5 Z"/><path fill="currentColor" d="M5 18 H25 V32 L20 41 V59 H10 Q5 59 5 54 Z"/><path fill="currentColor" d="M59 19.7 V54 Q59 59 54 59 H46 V29 Z"/><path fill="currentColor" d="M23 44 H44 V59 H23 Z"/><path style="fill:var(--copper)" d="M27 18 H58 L44 28 H27 Z"/><path style="fill:var(--copper)" d="M44 31 V41.5 H22.5 Z"/></g><path fill="currentColor" transform="translate(82 18) scale(.7)" d="M0 0 L32 0 L28 8 L20 8 L20 37 L12 40 L12 8 L0 8 Z M36 0 L62 0 L58 8 L44 8 L44 16 L56 16 L52 24 L44 24 L44 32 L62 32 L58 40 L36 40 Z M65 0 L97 0 L93 8 L85 8 L85 37 L77 40 L77 8 L65 8 Z M100 0 L108 0 L108 32 L124 32 L120 40 L100 40 Z"/></svg></a>
     <div class="nav-r">
       <ul><li><a href="#trabajo">Trabajo</a></li><li><a href="#servicios">Servicios</a></li><li><a href="#proceso">Proceso</a></li><li><a href="#nosotros">Nosotros</a></li></ul>
-      <a href="#contacto" class="pill">Contacto</a>
+      <a href="#contacto" class="pill"><span class="lg">Cotizar proyecto</span><span class="sm">Cotizar</span></a>
       <button class="burger" id="burger" aria-label="Menú" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
     </div>
   </div>
@@ -238,7 +238,7 @@
   </div>
 </section>
 
-<section class="intro sec">
+<section class="intro sec light">
   <div class="wrap">
     <h2 class="rv">Hacemos crecer negocios con páginas que trabajan.</h2>
     <div class="rv">
@@ -333,7 +333,7 @@
   </div>
 </section>
 
-<section class="sec" id="simbolo" style="padding-top:0">
+<section class="sec light" id="simbolo">
   <div class="wrap symbol">
     <figure class="stone rv"><img src="img/tetl-piedra.webp" alt="Símbolo de Tetl: bloque de piedra negra tallada con incrustaciones de cobre" width="310" height="340" loading="lazy"><figcaption class="tagline">Hecho para competir en el mundo · Est. México</figcaption></figure>
     <div>
@@ -348,7 +348,7 @@
   </div>
 </section>
 
-<section class="sec" style="padding-top:0">
+<section class="sec">
   <div class="wrap faq">
     <h2 class="rv">Preguntas frecuentes</h2>
     <div class="acc small rv" data-acc>
