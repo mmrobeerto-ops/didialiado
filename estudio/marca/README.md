@@ -14,15 +14,17 @@ Frase corta: *Un monolito, no un molde.*
 
 | Archivo | Uso |
 |---|---|
-| `tetl-logo-color.svg` | Logo principal (negro + cobre) sobre fondo crema |
-| `tetl-logo-blanco.svg` | Sobre fondos oscuros (crema + cobre) |
-| `tetl-logo-negro.svg` / `tetl-logo-blanco-mono.svg` | Una sola tinta: sellos, grabado, impresión barata |
-| `tetl-simbolo-*.svg` | Solo el símbolo: perfil de redes, favicon, espacios cuadrados |
+| `tetl-logo-blanco.svg` | Logo principal sobre obsidiana (fondo oscuro) |
+| `tetl-logo-negro.svg` | Sobre fondos claros (ceniza clara, papel) |
+| `tetl-logo-ambar.svg` | Usos especiales: sellos, mercancía, detalles |
+| `tetl-simbolo-*.svg` | Solo el cubo: perfil de redes, favicon, espacios cuadrados |
 | `tetl-palabra-*.svg` | Solo la palabra TETL |
 | `tetl-app.svg`, `icon-512.png`, `icon-192.png`, `apple-touch-icon.png`, `favicon.ico` | Ícono de app y pestaña |
 | `og.jpg` | Imagen al compartir el enlace (1200×630) |
-| `tetl-concepto-3d.jpg` | Render 3D del símbolo tallado (pieza de marca, no logo) |
+| `tetl-concepto-3d.jpg` | Render 3D del monolito tallado (pieza de marca, no logo) |
 | `tzanix/` | Logo de TZANIX en negro y crema (PNG transparente) |
+
+Los SVG del símbolo y la palabra salen del logo plano original, trazados a vector; las letras de TETL se ajustaron a escuadra.
 
 **Paleta: Obsidiana y ceniza volcánica**
 

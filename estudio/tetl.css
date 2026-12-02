@@ -34,8 +34,8 @@ button{font:inherit;color:inherit}
 .nav.hide{transform:translateY(-100%)}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;height:76px}
 .logo{display:flex;align-items:center;color:var(--ink)}
-.logo svg{display:block;height:28px;width:auto}
-.logo .m{transform-origin:32px 32px;transition:transform .8s var(--ease)}
+.logo svg{display:block;height:32px;width:auto}
+.logo .m{transform-origin:162px 174px;transition:transform .8s var(--ease)}
 .logo:hover .m{transform:rotate(-8deg)}
 .nav-r{display:flex;align-items:center;gap:32px}
 .nav ul{display:flex;gap:32px;list-style:none;font-size:15px}
@@ -131,3 +131,9 @@ footer .big{display:block;width:100%;height:auto;color:var(--ink);margin:clamp(4
 .ai{color:var(--accent)}
 .nav .pill .sm{display:none}
 @media (max-width:560px){.nav .pill .lg{display:none}.nav .pill .sm{display:inline}}
+
+/* Teléfono que recorre una captura larga */
+.phone.scroller .screen{border-radius:26px;overflow:hidden;aspect-ratio:390/844}
+.phone.scroller .screen img{width:100%;aspect-ratio:auto;border-radius:0;object-fit:fill;animation:shot 26s ease-in-out infinite alternate}
+@keyframes shot{0%,8%{transform:translateY(0)}92%,100%{transform:translateY(-45.5%)}}
+@media (max-width:960px){.phone.scroller .screen{border-radius:20px}}

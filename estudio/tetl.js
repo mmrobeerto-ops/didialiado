@@ -4,7 +4,7 @@ const CONFIG = {
   correo: "",     // ej. "hola@tetl.mx"
   telefono: "",   // ej. "664 000 0000"
   redes: { instagram: "", facebook: "", linkedin: "", github: "" },
-  lawn: { url: "", imagen: "", movil: "" },  // Big's Lawn Service: sitio y capturas
+  lawn: { url: "" },                         // dirección del sitio de Big's Lawn Service
   repos: { aether: "", tzanix: "" }          // GitHub de aether-core y TZANIX
 };
 /* ======================================================== */
