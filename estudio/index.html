@@ -94,6 +94,20 @@
 .band{background:var(--surface);color:var(--ink)}
 .band .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,96px)}
 .band .label{color:var(--copper)}
+.arch-wrap{grid-column:1/-1;margin-top:clamp(40px,5vw,72px);border-top:1px solid #33363D;padding-top:28px}
+.arch{display:block;width:100%;height:auto;margin-top:24px}
+.arch .n{fill:#121417;stroke:#33363D;stroke-width:1.5}
+.arch .n.acc{stroke:var(--accent)}
+.arch .t{fill:var(--ink);font:600 19px var(--sans);text-anchor:middle;letter-spacing:-.02em}
+.arch .s{fill:var(--ink-2);font:400 13px var(--sans);text-anchor:middle}
+.arch .tiny{font-size:12px}.arch .bad-t{fill:var(--accent)}
+.arch .ln{stroke:#3A3E46;stroke-width:2;fill:none}.arch .dash{stroke-dasharray:4 5}
+.arch .ok{fill:var(--ink)}.arch .bad{fill:var(--accent)}
+.arch-v{display:none;max-width:340px;margin-inline:auto}
+.live-metrics{grid-column:1/-1;margin-top:40px}
+.lm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:16px}
+.lm-grid b{display:block;font-size:clamp(34px,4vw,56px);font-weight:500;letter-spacing:-.045em;line-height:1}
+.lm-grid span{color:var(--ink-2);font-size:14px}
 .tz-logo{width:clamp(180px,18vw,260px);height:auto}
 .band h2{margin-top:16px;max-width:14ch}
 .band p{color:var(--ink-2);margin-top:24px;max-width:44ch;font-size:clamp(17px,1.4vw,19px)}
@@ -127,7 +141,7 @@
 .principle p{color:var(--ink-2);font-size:16px;margin-top:6px}
 
 .stone{background:#EFEBE0;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:clamp(40px,6vw,88px) 24px;align-self:stretch}
-.stone img{width:min(100%,380px);-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);mask-image:radial-gradient(closest-side,#000 72%,transparent 100%)}
+
 .stone figcaption{text-align:center}
 .symbol{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(32px,6vw,96px);align-items:center}
 .symbol .stone{min-height:clamp(380px,42vw,620px)}
@@ -137,6 +151,31 @@
 .meaning h3{font-size:clamp(21px,1.9vw,26px);font-weight:500;letter-spacing:-.03em;margin-bottom:6px}
 .meaning p{color:var(--ink-2);max-width:48ch}
 
+.demo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,96px);align-items:center}
+.demo-p{color:var(--ink-2);margin-top:20px;max-width:44ch;font-size:clamp(17px,1.4vw,19px)}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.chip{border:0;cursor:pointer;font:inherit;font-size:15px;padding:10px 18px;border-radius:999px;background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);transition:background .3s,box-shadow .3s}
+.chip[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.demo-note{color:var(--ink-3);font-size:13px;margin-top:20px;max-width:46ch}
+.phone-chat{background:#0B141A;border-radius:28px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 30px 70px -40px rgba(0,0,0,.8);display:flex;flex-direction:column;height:min(620px,80vh);max-width:440px;width:100%;justify-self:center}
+.pc-head{display:flex;align-items:center;gap:12px;padding:16px 18px;background:#1F2C33}
+.pc-head i{width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-style:normal;font-weight:700}
+.pc-head b{font-weight:600;font-size:16px}.pc-head small{display:flex;align-items:center;gap:6px;color:#8696A0;font-size:13px}
+.pc-head .dot{width:7px;height:7px;border-radius:50%;background:#25D366}
+.pc-body{flex:1;overflow-y:auto;padding:18px 14px;display:flex;flex-direction:column;gap:8px;background:#0B141A}
+.bub{max-width:82%;padding:9px 12px;border-radius:12px;font-size:15px;line-height:1.4;animation:pop .35s var(--ease)}
+.bub.in{background:#202C33;color:#E9EDEF;align-self:flex-start;border-top-left-radius:4px}
+.bub.out{background:#005C4B;color:#E9EDEF;align-self:flex-end;border-top-right-radius:4px}
+.typing{display:inline-flex;gap:4px;align-items:center}.typing i{width:6px;height:6px;border-radius:50%;background:#8696A0;animation:tp 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{50%{opacity:.3;transform:translateY(-2px)}}@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.pc-sugs{display:flex;flex-direction:column;gap:8px;padding:12px 14px 16px;background:#0B141A;border-top:1px solid #1F2C33}
+.sug{border:0;cursor:pointer;text-align:left;font:inherit;font-size:14px;padding:10px 14px;border-radius:12px;background:transparent;color:#53BDEB;box-shadow:inset 0 0 0 1px #2A3942;transition:background .25s}
+.sug:hover{background:#111B21}.sug:disabled{opacity:.4;cursor:default}
+.pc-input[hidden]{display:none}
+.pc-input{display:flex;gap:8px;padding:10px 12px;background:#1F2C33}
+.pc-input input{flex:1;min-width:0;border:0;border-radius:999px;padding:0 16px;height:44px;background:#2A3942;color:#E9EDEF;font:inherit;outline:none}
+.pc-input .pill{height:44px;width:44px;padding:0}
 /* Preguntas */
 .faq{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,96px)}
 .faq .acc{border-top:1px solid var(--line)}
@@ -156,12 +195,14 @@
   .reel .browser{width:min(72%,340px);height:90%;border-radius:30px 30px 0 0;box-shadow:0 0 0 7px #0A0A0A,0 40px 80px -20px rgba(0,0,0,.5)}
   .reel .browser .bar{display:none}
   .play{width:76px;height:76px;margin:-38px 0 0 -38px}
-  .intro .wrap,.svc,.band .wrap,.about,.faq,.contact-grid,.case-info,.symbol{grid-template-columns:1fr}
+  .intro .wrap,.svc,.band .wrap,.about,.faq,.contact-grid,.case-info,.symbol,.demo{grid-template-columns:1fr}
   .symbol .stone{min-height:0}
   .meaning li{grid-template-columns:40px 1fr}
   .case .stage{aspect-ratio:4/5}
   .case .stage .browser{transform:translateY(-14%)}
   .duo .phone.solo{width:42%}
+  .arch-h{display:none}.arch-v{display:block}
+  .lm-grid{grid-template-columns:1fr;gap:16px}
   .steps{grid-template-columns:1fr 1fr;row-gap:44px}
   .step:nth-child(3){padding-left:0}
   .principles{grid-template-columns:1fr}.principle{min-height:0}
@@ -253,11 +294,31 @@
   </div>
 </section>
 
+
+<section class="sec" id="demo">
+  <div class="wrap demo">
+    <div class="rv">
+      <span class="label">Prueba un agente de IA</span>
+      <h2 style="margin-top:16px;max-width:13ch">Atiende a tus clientes mientras duermes.</h2>
+      <p class="demo-p">Elige un negocio y toca una pregunta. Así responde un agente de Tetl Digital por WhatsApp: con información de tu negocio, a cualquier hora, y pasando a una persona cuando hace falta.</p>
+      <div class="chips" id="demo-chips" role="tablist" aria-label="Negocio de ejemplo"></div>
+      <p class="demo-note">Demostración guiada con un negocio de ejemplo. Un agente real se entrena con la información de tu negocio.</p>
+    </div>
+    <div class="phone-chat rv" aria-live="polite">
+      <div class="pc-head"><i id="demo-av">T</i><div><b id="demo-name">Taller Ruiz</b><small><span class="dot"></span>Agente de IA · en línea</small></div></div>
+      <div class="pc-body" id="demo-body"></div>
+      <div class="pc-sugs" id="demo-sugs"></div>
+      <form class="pc-input" id="demo-form" hidden><input id="demo-in" placeholder="Escribe tu pregunta" autocomplete="off" maxlength="300"><button class="pill" type="submit" aria-label="Enviar">→</button></form>
+    </div>
+  </div>
+  <script type="application/json" id="demo-data">{"taller": {"nombre": "Taller Ruiz", "giro": "Taller mecánico", "preguntas": [["¿Cuánto cuesta un cambio de aceite?", "Depende del auto. ¿Qué modelo y año es? Con eso te doy el precio exacto y, si quieres, te aparto un horario: mañana tengo 10:00 o 16:00."], ["¿Abren el sábado?", "Sí, el sábado abrimos de 9:00 a 14:00. ¿Te aparto un lugar para que no esperes?"], ["Quiero hablar con una persona", "Claro. Le paso tu conversación a Luis, del mostrador, con todo lo que me contaste. Te escribe en unos minutos."]]}, "restaurante": {"nombre": "Cocina Norte", "giro": "Restaurante", "preguntas": [["Quiero reservar para 4 el viernes", "¡Con gusto! El viernes tengo mesa para 4 a las 19:00 o a las 21:00. ¿Cuál prefieres y a nombre de quién?"], ["¿Tienen servicio a domicilio?", "Sí, entregamos en un radio de 5 km. Te mando el menú y puedes pedir aquí mismo; el pago es al recibir."], ["¿Tienen opciones vegetarianas?", "Sí: tacos de hongos, ensalada de nopal y enchiladas de queso. ¿Te las agrego a tu pedido?"]]}, "jardineria": {"nombre": "Verde Jardines", "giro": "Jardinería", "preguntas": [["¿Cuánto cuesta cortar mi césped?", "Depende del tamaño. ¿Tu jardín es chico, mediano o grande? Con eso te doy un rango y te agendo una visita para confirmar el precio."], ["¿Vienen cada semana?", "Sí, podemos venir cada semana, cada dos semanas o una sola vez. El servicio semanal sale más barato por visita."], ["Do you speak English?", "Of course! I can help you in English or Spanish. What can I do for your yard today?"]]}}</script>
+</section>
+
 <section class="intro sec light">
   <div class="wrap">
     <h2 class="rv">Hacemos crecer negocios con páginas que trabajan.</h2>
     <div class="rv">
-      <p>Un estudio pequeño que diseña, programa y cuida cada proyecto de principio a fin. Sin intermediarios, sin plantillas y sin dejarte solo después del lanzamiento.</p>
+      <p>Un estudio especializado que diseña, programa y blinda cada proyecto de principio a fin. Trato directo con quien construye tu plataforma: sin intermediarios, sin plantillas y sin dejarte solo después del lanzamiento.</p>
       <a href="#servicios" class="more"><span>Vea nuestros servicios</span><i>→</i></a>
     </div>
   </div>
@@ -276,6 +337,7 @@
       <div>
         <p>Registro y seguimiento de conductores para un aliado autorizado de DiDi en Tijuana.</p>
         <div class="tags">Sitio web · Agente de IA · Panel · Desarrollo</div>
+        <div class="facts"><div><b>6</b><span>herramientas del agente Zoe</span></div><div><b>24/7</b><span>atención por WhatsApp</span></div><div><b>25</b><span>pruebas automáticas</span></div><div><b>0</b><span>documentos pedidos por chat</span></div></div>
         <a class="more" href="casos/aliado-zona-este.html"><span>Ver estudio de caso</span><i>→</i></a>
       </div>
     </div>
@@ -293,6 +355,7 @@
       <div>
         <p>Sitio bilingüe con estimador de precio y reserva en línea para jardinería en Salem, Oregon.</p>
         <div class="tags">Sitio web · Estimador de precios · Bilingüe · Diseño móvil</div>
+        <div class="facts"><div><b>4</b><span>preguntas para un precio</span></div><div><b>2</b><span>idiomas, un solo sitio</span></div><div><b>4</b><span>formas de contacto en un toque</span></div></div>
         <a class="more" href="casos/bigs-lawn-service.html"><span>Ver estudio de caso</span><i>→</i></a>
       </div>
     </div>
@@ -315,6 +378,19 @@
       <li>Respaldos<span>Incluidos</span></li>
       <li>Soporte<span>Por WhatsApp</span></li>
     </ul>
+    <figure class="arch-wrap rv">
+      <figcaption class="label">Cómo viaja cada visita</figcaption>
+      <svg class="arch arch-h" viewBox="-14 0 1028 250" role="img" aria-label="Diagrama: cada visita pasa por TZANIX antes de llegar al servidor aether-core y a tu sitio; los ataques se bloquean en TZANIX"><path id="ah1" class="ln" d="M175 95 H265"/><path id="ah2" class="ln" d="M455 95 H545"/><path id="ah3" class="ln" d="M735 95 H825"/><path class="ln dash" d="M640 143 V190"/><g transform="translate(85 95)"><rect x="-90.0" y="-48.0" width="180" height="96" rx="14" class="n"/><text y="-6" class="t">Visitante</text><text y="18" class="s">Celular o computadora</text></g><g transform="translate(360 95)"><rect x="-95.0" y="-48.0" width="190" height="96" rx="14" class="n acc"/><text y="-6" class="t">TZANIX</text><text y="18" class="s">Filtra ataques · 24/7</text></g><g transform="translate(640 95)"><rect x="-95.0" y="-48.0" width="190" height="96" rx="14" class="n"/><text y="-6" class="t">aether-core</text><text y="18" class="s">Servidor propio · HTTPS</text></g><g transform="translate(915 95)"><rect x="-85.0" y="-48.0" width="170" height="96" rx="14" class="n"/><text y="-6" class="t">Tu sitio</text><text y="18" class="s">Rápido y en línea</text></g><g transform="translate(640 215)"><rect x="-80" y="-22" width="160" height="44" rx="12" class="n"/><text y="6" class="s">Respaldos</text></g><circle r="5" class="ok"><animateMotion dur="2.4s" repeatCount="indefinite" path="M175 95 H825"/></circle><circle r="5" class="ok"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite" path="M175 95 H825"/></circle><circle r="5" class="bad"><animateMotion dur="1.8s" begin=".6s" repeatCount="indefinite" path="M175 95 H262"/><animate attributeName="opacity" values="1;1;0" keyTimes="0;.8;1" dur="1.8s" begin=".6s" repeatCount="indefinite"/></circle><text x="220" y="70" class="s tiny">tráfico</text><text x="360" y="168" class="s tiny bad-t">ataques bloqueados aquí</text></svg>
+      <svg class="arch arch-v" viewBox="0 0 340 600" role="img" aria-label="Diagrama: cada visita pasa por TZANIX antes de llegar al servidor aether-core y a tu sitio"><path class="ln" d="M170 92 V150"/><path class="ln" d="M170 246 V300"/><path class="ln" d="M170 396 V450"/><g transform="translate(170 50)"><rect x="-130.0" y="-42.0" width="260" height="84" rx="14" class="n"/><text y="-6" class="t">Visitante</text><text y="18" class="s">Celular o computadora</text></g><g transform="translate(170 198)"><rect x="-130.0" y="-48.0" width="260" height="96" rx="14" class="n acc"/><text y="-6" class="t">TZANIX</text><text y="18" class="s">Filtra ataques · 24/7</text></g><g transform="translate(170 348)"><rect x="-130.0" y="-48.0" width="260" height="96" rx="14" class="n"/><text y="-6" class="t">aether-core</text><text y="18" class="s">Servidor propio · HTTPS</text></g><g transform="translate(170 500)"><rect x="-130.0" y="-48.0" width="260" height="96" rx="14" class="n"/><text y="-6" class="t">Tu sitio</text><text y="18" class="s">Rápido y en línea</text></g><circle r="5" class="ok"><animateMotion dur="2.6s" repeatCount="indefinite" path="M170 92 V452"/></circle><circle r="5" class="bad"><animateMotion dur="1.6s" begin=".5s" repeatCount="indefinite" path="M170 92 V148"/><animate attributeName="opacity" values="1;1;0" keyTimes="0;.8;1" dur="1.6s" begin=".5s" repeatCount="indefinite"/></circle></svg>
+    </figure>
+    <div class="live-metrics rv" id="metrics" hidden>
+      <span class="label">Esta página, medida ahora en tu navegador</span>
+      <div class="lm-grid">
+        <div><b id="m-load">–</b><span>Carga completa</span></div>
+        <div><b id="m-ttfb">–</b><span>Respuesta del servidor</span></div>
+        <div><b id="m-kb">–</b><span>Datos transferidos</span></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -353,7 +429,7 @@
 
 <section class="sec light" id="simbolo">
   <div class="wrap symbol">
-    <figure class="stone rv"><img src="img/tetl-piedra.webp" alt="Símbolo de Tetl: bloque de piedra negra tallada con incrustaciones de cobre" width="310" height="340" loading="lazy"><figcaption class="tagline">Hecho para competir en el mundo · Est. México</figcaption></figure>
+    <figure class="stone rv" id="stone"><div class="tilt"><div class="obj" id="stone-obj"><img src="img/tetl-piedra.webp" alt="Símbolo de Tetl: bloque de piedra negra tallada con incrustaciones de cobre" width="310" height="340" loading="lazy"><i class="sheen"></i></div></div><figcaption class="tagline">Hecho para competir en el mundo · Est. México</figcaption></figure>
     <div>
       <span class="label rv">El símbolo</span>
       <h2 class="rv" style="margin-top:16px;max-width:14ch">Un monolito, no un molde.</h2>
