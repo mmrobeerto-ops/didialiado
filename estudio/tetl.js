@@ -11,6 +11,20 @@ const CONFIG = {
 /* ======================================================== */
 
 (function () {
+  const EN = (document.documentElement.lang || "").startsWith("en");
+  const T = EN ? {
+    waHola: "Hi, I'd like to talk about a project with Tetl Digital.",
+    waForm: (n, b, t) => `Hi, I'm ${n} from ${b}. I'm interested in: ${t}.`,
+    asunto: "Project · ", pronto: "Contact options are coming soon. Thanks for reaching out.",
+    hola: n => `Hi! I'm the assistant for ${n}. How can I help?`, sinConexion: "I couldn't reach the agent. Please try again.", cache: "cached"
+  } : {
+    waHola: "Hola, quiero hablar de un proyecto con Tetl Digital.",
+    waForm: (n, b, t) => `Hola, soy ${n} de ${b}. Me interesa: ${t}.`,
+    asunto: "Proyecto · ", pronto: "El contacto se activa muy pronto. Gracias por escribir.",
+    hola: n => `¡Hola! Soy el asistente de ${n}. ¿En qué te ayudo?`, sinConexion: "No pude conectar con el agente. Intenta de nuevo.", cache: "en caché"
+  };
+  // carpeta donde vive este script (sirve igual desde /en/ y /casos/)
+  const BASE = (document.currentScript && document.currentScript.src || "").replace(/tetl\.js(\?.*)?$/, "");
   const $ = (q, el = document) => el.querySelector(q);
   const $$ = (q, el = document) => [...el.querySelectorAll(q)];
   const ext = (a, url) => { a.href = url; a.target = "_blank"; a.rel = "noopener"; };
@@ -22,7 +36,7 @@ const CONFIG = {
   const wa = txt => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(txt)}`;
   $$("[data-correo]").forEach(a => { if (CONFIG.correo) { a.href = "mailto:" + CONFIG.correo; a.textContent = CONFIG.correo; } else a.remove(); });
   $$("[data-tel]").forEach(a => { if (CONFIG.telefono) { a.href = "tel:+52" + CONFIG.telefono.replace(/\D/g, ""); a.textContent = CONFIG.telefono; } else a.remove(); });
-  $$("[data-wa]").forEach(a => { if (CONFIG.whatsapp) ext(a, wa("Hola, quiero hablar de un proyecto con Tetl.")); });
+  $$("[data-wa]").forEach(a => { if (CONFIG.whatsapp) ext(a, wa(T.waHola)); });
   $$("[data-red]").forEach(a => { const u = CONFIG.redes[a.dataset.red]; if (u) ext(a, u); else a.remove(); });
   $$("[data-repo]").forEach(a => { const u = CONFIG.repos[a.dataset.repo]; if (u) ext(a, u); else a.addEventListener("click", e => e.preventDefault()); });
   $$("[data-redes]").forEach(el => { if (!el.querySelector("a")) el.remove(); });
@@ -32,10 +46,10 @@ const CONFIG = {
   if (form) form.addEventListener("submit", e => {
     e.preventDefault();
     const f = new FormData(form);
-    const msg = `Hola, soy ${f.get("nombre")} de ${f.get("negocio")}. Me interesa: ${f.get("tipo")}.`;
+    const msg = T.waForm(f.get("nombre"), f.get("negocio"), f.get("tipo"));
     if (CONFIG.whatsapp) window.open(wa(msg), "_blank", "noopener");
-    else if (CONFIG.correo) location.href = `mailto:${CONFIG.correo}?subject=${encodeURIComponent("Proyecto · " + f.get("negocio"))}&body=${encodeURIComponent(msg)}`;
-    else $("#note").textContent = "El contacto se activa muy pronto. Gracias por escribir.";
+    else if (CONFIG.correo) location.href = `mailto:${CONFIG.correo}?subject=${encodeURIComponent(T.asunto + f.get("negocio"))}&body=${encodeURIComponent(msg)}`;
+    else $("#note").textContent = T.pronto;
   });
 
   // Menú
@@ -80,7 +94,8 @@ const CONFIG = {
     const open = () => {
       if (!vid.src) {
         const mp4 = !!vid.canPlayType('video/mp4; codecs="avc1.42E01E"');
-        vid.src = !mp4 ? "video/tetl-showreel-ligero.webm" : innerWidth < 900 ? "video/tetl-showreel-ligero.mp4" : "video/tetl-showreel.mp4";
+        const sfx = EN ? "-en" : "";
+        vid.src = BASE + (!mp4 ? `video/tetl-showreel-ligero${sfx}.webm` : innerWidth < 900 ? `video/tetl-showreel-ligero${sfx}.mp4` : `video/tetl-showreel${sfx}.mp4`);
       }
       modal.hidden = false; document.body.style.overflow = "hidden";
       vid.currentTime = 0; vid.play().catch(() => {}); $("#close").focus();
@@ -109,7 +124,7 @@ const CONFIG = {
         try {
           const r = await fetch(CONFIG.agente.url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ negocio: cur, mensaje: q }) });
           txt = (await r.json()).respuesta || a || "…";
-        } catch { txt = a || "No pude conectar con el agente. Intenta de nuevo."; }
+        } catch { txt = a || T.sinConexion; }
       } else await new Promise(r => setTimeout(r, reduce ? 0 : 900 + Math.min(a.length * 12, 1400)));
       t.innerHTML = esc(txt); body.scrollTop = body.scrollHeight;
       busy = false; $$(".sug", sugs).forEach(s => s.disabled = !!s.dataset.used);
@@ -118,7 +133,7 @@ const CONFIG = {
       cur = k; const n = D[k];
       $$(".chip", chips).forEach(c => c.setAttribute("aria-selected", c.dataset.k === k));
       $("#demo-name").textContent = n.nombre; $("#demo-av").textContent = n.nombre[0];
-      body.innerHTML = ""; bubble(`¡Hola! Soy el asistente de ${n.nombre}. ¿En qué te ayudo?`, "in");
+      body.innerHTML = ""; bubble(T.hola(n.nombre), "in");
       sugs.innerHTML = "";
       n.preguntas.forEach(([q, a]) => {
         const b = document.createElement("button"); b.type = "button"; b.className = "sug"; b.textContent = q;
@@ -169,7 +184,7 @@ const CONFIG = {
     const bytes = [nav, ...performance.getEntriesByType("resource")].reduce((s, e) => s + (e.transferSize || 0), 0);
     $("#m-load").textContent = load >= 1000 ? (load / 1000).toFixed(2) + " s" : load + " ms";
     $("#m-ttfb").textContent = ttfb + " ms";
-    $("#m-kb").textContent = bytes ? Math.round(bytes / 1024) + " KB" : "en caché";
+    $("#m-kb").textContent = bytes ? Math.round(bytes / 1024) + " KB" : T.cache;
     metrics.hidden = false;
   }, 50));
 

@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tetl Digital · Websites, servers & AI</title>
+<meta name="description" content="Tetl Digital: web design and development, managed servers, AI agents and AI-powered ad campaigns. Based in Tijuana, minutes from San Diego, protected 24/7 by TZANIX.">
+<meta name="theme-color" content="#0E0F11">
+<link rel="icon" href="../marca/tetl-app.svg" type="image/svg+xml">
+<link rel="icon" href="../marca/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="../marca/apple-touch-icon.png">
+<meta property="og:title" content="Tetl Digital · Websites, servers & AI">
+<meta property="og:description" content="Tetl Digital: web design and development, managed servers, AI agents and AI-powered ad campaigns. Based in Tijuana, minutes from San Diego, protected 24/7 by TZANIX.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="../marca/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tetl.css">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="es" href="../index.html">
+<style>
+/* Portada */
+.hero{padding:clamp(72px,11vw,168px) 0 clamp(48px,6vw,88px)}
+.hero h1{max-width:13ch}
+.hero-row{display:flex;justify-content:space-between;align-items:end;gap:32px;flex-wrap:wrap;margin-top:clamp(32px,4vw,56px)}
+.hero-row p{font-size:clamp(17px,1.4vw,20px);color:var(--ink-2);max-width:42ch}
+
+/* Reel a todo lo ancho */
+.reel{position:relative;background:#FF5F14;aspect-ratio:16/8;overflow:hidden;display:grid;place-items:center}
+.reel .browser{width:min(74%,1100px);height:84%;align-self:end;border-radius:14px 14px 0 0;display:flex;flex-direction:column}
+.reel .browser .bar{flex:none}
+.reel .view{position:relative;flex:1;overflow:hidden}
+.reel .view img{width:100%;animation:reel 48s ease-in-out infinite alternate}
+@keyframes reel{0%,5%{transform:translateY(0)}95%,100%{transform:translateY(calc(-100% + var(--vh,600px)))}}
+.play{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:0;background:rgba(20,20,20,.88);cursor:pointer;display:grid;place-items:center;transition:transform .5s var(--ease),background .4s var(--ease);z-index:3}
+.play:hover{transform:scale(1.08);background:var(--ink)}
+.play::before{content:"";width:0;height:0;border-left:22px solid #F4F1EA;border-top:13px solid transparent;border-bottom:13px solid transparent;margin-left:6px}
+.play span{position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);color:#F4F1EA;background:rgba(20,20,20,.88);padding:6px 14px;border-radius:999px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.modal{position:fixed;inset:0;z-index:100;background:#0B0B0A;display:grid;place-items:center;padding:72px 0}
+.modal[hidden]{display:none}
+.modal video{width:min(100%,calc((100vh - 144px) * 16 / 9));aspect-ratio:16/9;background:#000;display:block}
+.close{position:absolute;top:18px;right:18px;width:48px;height:48px;border:0;background:none;cursor:pointer}
+.close::before,.close::after{content:"";position:absolute;left:12px;right:12px;top:23px;height:2px;background:#fff;transform:rotate(45deg)}
+.close::after{transform:rotate(-45deg)}
+.reel-cap{display:flex;justify-content:space-between;gap:16px;padding-top:16px;font-size:15px;color:var(--ink-2)}
+.reel-cap b{color:var(--ink);font-weight:500}
+.live{display:inline-flex;align-items:center;gap:8px}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#1DB954;box-shadow:0 0 0 3px rgba(29,185,84,.18)}
+
+/* Intro gris */
+.intro{}
+.intro .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,96px);align-items:start}
+.intro h2{max-width:16ch}
+.intro p{font-size:clamp(18px,1.5vw,21px);color:var(--ink);max-width:44ch;margin-bottom:36px}
+
+/* Servicios + clientes */
+.svc{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,96px)}
+.clients{display:grid;grid-template-columns:repeat(3,1fr);align-content:start;border-top:1px solid var(--line)}
+.client{aspect-ratio:3/2;display:grid;place-items:center;text-align:center;padding:16px;border-bottom:1px solid var(--line);color:var(--ink-3);font-weight:600;letter-spacing:-.02em;font-size:clamp(16px,1.4vw,20px);line-height:1.1;transition:color .4s var(--ease)}
+.client+.client{border-left:1px solid var(--line)}
+.client:hover{color:var(--ink)}
+.client small{display:block;font-weight:400;font-size:13px;letter-spacing:0;margin-top:6px}
+.pillar{display:flex;justify-content:space-between;gap:16px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);padding:32px 0 6px;border-bottom:1px solid var(--line)}
+.pillar:first-child{padding-top:0}
+.pillar span{color:var(--ink-3);letter-spacing:.08em}
+.client.logo-c img{width:62%;max-height:58%;object-fit:contain;opacity:.55;transition:opacity .4s var(--ease)}
+.client.logo-c:hover img{opacity:1}
+.client.you{color:var(--ink-2);font-weight:500}
+.client.you:hover{color:var(--copper-2)}
+.clients-cap{grid-column:1/-1;padding-top:20px}
+
+/* Casos a todo lo ancho */
+.case{margin-bottom:clamp(72px,9vw,140px)}
+.case .stage{aspect-ratio:16/8}
+.case .stage img{transition:transform 1.4s var(--ease)}
+.case:hover .stage .browser img{transform:scale(1.02)}
+.case-info{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;padding-top:24px;align-items:start}
+.case-info h3{font-size:clamp(28px,3vw,44px);font-weight:500;letter-spacing:-.04em;line-height:1.05}
+.case-info p{font-size:clamp(17px,1.4vw,20px);margin-bottom:6px}
+.case-info .tags{color:var(--ink-2);font-size:16px;margin-bottom:18px}
+.bg-orange{background:#FF5F14}
+.bg-green{background:#133A25}
+.duo{display:flex;gap:clamp(16px,3vw,48px);align-items:center;justify-content:center;width:100%;height:100%;padding:6% 0}
+.duo .phone.solo{width:min(26%,280px)}
+.duo .phone.solo:last-child{transform:translateY(8%)}
+.pending{color:#fff;text-align:center}
+.pending b{display:block;font-size:clamp(32px,5vw,72px);font-weight:600;letter-spacing:-.05em;line-height:1}
+.pending small{display:block;margin-top:14px;font-size:14px;opacity:.7}
+
+/* Banda TZANIX */
+.band{background:var(--surface);color:var(--ink)}
+.band .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,96px)}
+.band .label{color:var(--copper)}
+.arch-wrap{grid-column:1/-1;margin-top:clamp(40px,5vw,72px);border-top:1px solid #33363D;padding-top:28px}
+.arch{display:block;width:100%;height:auto;margin-top:24px}
+.arch .n{fill:#121417;stroke:#33363D;stroke-width:1.5}
+.arch .n.acc{stroke:var(--accent)}
+.arch .t{fill:var(--ink);font:600 19px var(--sans);text-anchor:middle;letter-spacing:-.02em}
+.arch .s{fill:var(--ink-2);font:400 13px var(--sans);text-anchor:middle}
+.arch .tiny{font-size:12px}.arch .bad-t{fill:var(--accent)}
+.arch .ln{stroke:#3A3E46;stroke-width:2;fill:none}.arch .dash{stroke-dasharray:4 5}
+.arch .ok{fill:var(--ink)}.arch .bad{fill:var(--accent)}
+.arch-v{display:none;max-width:340px;margin-inline:auto}
+.live-metrics{grid-column:1/-1;margin-top:40px}
+.lm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:16px}
+.lm-grid b{display:block;font-size:clamp(34px,4vw,56px);font-weight:500;letter-spacing:-.045em;line-height:1}
+.lm-grid span{color:var(--ink-2);font-size:14px}
+.tz-logo{width:clamp(180px,18vw,260px);height:auto}
+.band h2{margin-top:16px;max-width:14ch}
+.band p{color:var(--ink-2);margin-top:24px;max-width:44ch;font-size:clamp(17px,1.4vw,19px)}
+.band .more{color:var(--ink);margin-top:32px}
+.specs{list-style:none;align-self:end}
+.specs li{display:flex;justify-content:space-between;gap:24px;padding:18px 0;border-top:1px solid #33363D;font-size:17px}
+.specs li span{color:var(--ink-2);text-align:right}
+
+/* Proceso */
+.steps{display:grid;grid-template-columns:repeat(4,1fr)}
+.step{padding:28px 28px 0 0;border-top:1px solid var(--ink)}
+.step+.step{padding-left:28px}
+.step .n{font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.step h3{font-size:22px;font-weight:500;letter-spacing:-.025em;margin:44px 0 10px}
+.step p{color:var(--ink-2);font-size:16px}
+
+/* Nosotros */
+.about{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,96px)}
+.about .story{font-size:clamp(24px,2.6vw,38px);letter-spacing:-.035em;line-height:1.2}
+.about .story b{font-weight:600}
+.about .sub{color:var(--ink-2);margin-top:24px;max-width:48ch}
+.tools{border-top:1px solid var(--line);align-self:start}
+.tools a{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:22px 0;border-bottom:1px solid var(--line);transition:padding .5s var(--ease)}
+.tools a:hover{padding-left:10px}
+.tools b{font-weight:500;font-size:22px;letter-spacing:-.025em}
+.tools span{color:var(--ink-2);font-size:15px;text-align:right}
+.principles{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,28px);margin-top:clamp(56px,7vw,96px)}
+.principle{background:var(--surface);border-radius:4px;padding:clamp(24px,3vw,40px);min-height:240px;display:flex;flex-direction:column;justify-content:space-between}
+.principle svg{width:28px;height:28px;color:var(--copper-2)}
+.principle h3{font-size:clamp(22px,2vw,28px);font-weight:500;letter-spacing:-.03em;margin-top:48px}
+.principle p{color:var(--ink-2);font-size:16px;margin-top:6px}
+
+.stone{background:#EFEBE0;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:clamp(40px,6vw,88px) 24px;align-self:stretch}
+
+.stone figcaption{text-align:center}
+.symbol{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(32px,6vw,96px);align-items:center}
+.symbol .stone{min-height:clamp(380px,42vw,620px)}
+.meaning{list-style:none;margin-top:clamp(32px,4vw,56px);border-top:1px solid var(--line)}
+.meaning li{display:grid;grid-template-columns:56px 1fr;gap:16px;padding:26px 0;border-bottom:1px solid var(--line)}
+.meaning .n{font-size:14px;color:var(--copper-2);padding-top:6px;font-variant-numeric:tabular-nums}
+.meaning h3{font-size:clamp(21px,1.9vw,26px);font-weight:500;letter-spacing:-.03em;margin-bottom:6px}
+.meaning p{color:var(--ink-2);max-width:48ch}
+
+.demo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,96px);align-items:center}
+.demo-p{color:var(--ink-2);margin-top:20px;max-width:44ch;font-size:clamp(17px,1.4vw,19px)}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.chip{border:0;cursor:pointer;font:inherit;font-size:15px;padding:10px 18px;border-radius:999px;background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);transition:background .3s,box-shadow .3s}
+.chip[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.demo-note{color:var(--ink-3);font-size:13px;margin-top:20px;max-width:46ch}
+.phone-chat{background:#0B141A;border-radius:28px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 30px 70px -40px rgba(0,0,0,.8);display:flex;flex-direction:column;height:min(620px,80vh);max-width:440px;width:100%;justify-self:center}
+.pc-head{display:flex;align-items:center;gap:12px;padding:16px 18px;background:#1F2C33}
+.pc-head i{width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-style:normal;font-weight:700}
+.pc-head b{font-weight:600;font-size:16px}.pc-head small{display:flex;align-items:center;gap:6px;color:#8696A0;font-size:13px}
+.pc-head .dot{width:7px;height:7px;border-radius:50%;background:#25D366}
+.pc-body{flex:1;overflow-y:auto;padding:18px 14px;display:flex;flex-direction:column;gap:8px;background:#0B141A}
+.bub{max-width:82%;padding:9px 12px;border-radius:12px;font-size:15px;line-height:1.4;animation:pop .35s var(--ease)}
+.bub.in{background:#202C33;color:#E9EDEF;align-self:flex-start;border-top-left-radius:4px}
+.bub.out{background:#005C4B;color:#E9EDEF;align-self:flex-end;border-top-right-radius:4px}
+.typing{display:inline-flex;gap:4px;align-items:center}.typing i{width:6px;height:6px;border-radius:50%;background:#8696A0;animation:tp 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{50%{opacity:.3;transform:translateY(-2px)}}@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.pc-sugs{display:flex;flex-direction:column;gap:8px;padding:12px 14px 16px;background:#0B141A;border-top:1px solid #1F2C33}
+.sug{border:0;cursor:pointer;text-align:left;font:inherit;font-size:14px;padding:10px 14px;border-radius:12px;background:transparent;color:#53BDEB;box-shadow:inset 0 0 0 1px #2A3942;transition:background .25s}
+.sug:hover{background:#111B21}.sug:disabled{opacity:.4;cursor:default}
+.pc-input[hidden]{display:none}
+.pc-input{display:flex;gap:8px;padding:10px 12px;background:#1F2C33}
+.pc-input input{flex:1;min-width:0;border:0;border-radius:999px;padding:0 16px;height:44px;background:#2A3942;color:#E9EDEF;font:inherit;outline:none}
+.pc-input .pill{height:44px;width:44px;padding:0}
+/* Preguntas */
+.faq{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,96px)}
+.faq .acc{border-top:1px solid var(--line)}
+
+/* Contacto */
+.contact-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,96px);margin-top:clamp(36px,4vw,56px)}
+.wa-btn{margin-top:28px;align-self:start}
+.field{border-bottom:1px solid var(--line);transition:border-color .3s var(--ease)}
+.field:focus-within{border-color:var(--ink)}
+.field label{display:block;font-size:14px;color:var(--ink-2);padding-top:18px}
+.field input,.field select{width:100%;border:0;outline:none;background:none;font:inherit;font-size:20px;padding:6px 0 14px;color:var(--ink);border-radius:0;-webkit-appearance:none;appearance:none}
+.form-foot{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:28px;flex-wrap:wrap}
+.form-foot small{color:var(--ink-2);font-size:14px}
+
+@media (max-width:960px){
+  .reel{aspect-ratio:4/5}
+  .reel .browser{width:min(72%,340px);height:90%;border-radius:30px 30px 0 0;box-shadow:0 0 0 7px #0A0A0A,0 40px 80px -20px rgba(0,0,0,.5)}
+  .reel .browser .bar{display:none}
+  .play{width:76px;height:76px;margin:-38px 0 0 -38px}
+  .intro .wrap,.svc,.band .wrap,.about,.faq,.contact-grid,.case-info,.symbol,.demo{grid-template-columns:1fr}
+  .symbol .stone{min-height:0}
+  .meaning li{grid-template-columns:40px 1fr}
+  .case .stage{aspect-ratio:4/5}
+  .case .stage .browser{transform:translateY(-14%)}
+  .duo .phone.solo{width:42%}
+  .arch-h{display:none}.arch-v{display:block}
+  .lm-grid{grid-template-columns:1fr;gap:16px}
+  .steps{grid-template-columns:1fr 1fr;row-gap:44px}
+  .step:nth-child(3){padding-left:0}
+  .principles{grid-template-columns:1fr}.principle{min-height:0}
+  .case-wrap{padding:0}
+  .case-info{padding-left:var(--gutter);padding-right:var(--gutter)}
+}
+@media (max-width:560px){
+  .reel-cap{flex-direction:column;gap:2px;padding-left:var(--gutter);padding-right:var(--gutter)}
+  .reel-wrap{padding:0}
+  .steps{grid-template-columns:1fr}
+  .step,.step+.step{padding-left:0;padding-right:0}
+  .step h3{margin-top:20px}
+  .specs li,.tools a{flex-direction:column;gap:2px}.specs li span,.tools span{text-align:left}
+  .clients{grid-template-columns:1fr 1fr}
+  .client.logo-c img{width:62%;max-height:58%;object-fit:contain;opacity:.55;transition:opacity .4s var(--ease)}
+.client.logo-c:hover img{opacity:1}
+.client.you{grid-column:1/-1;aspect-ratio:auto;padding:28px;border-left:0}
+}
+</style>
+<link rel="preload" as="image" href="../img/aliado-reel.webp" type="image/webp" media="(min-width:961px)">
+<link rel="preload" as="image" href="../img/aliado-reel-movil.webp" type="image/webp" media="(max-width:960px)">
+</head>
+<body>
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a href="#top" class="logo" aria-label="Tetl, home"><svg viewBox="0 0 1074 348" aria-hidden="true"><g class="m"><path fill="currentColor" fill-rule="evenodd" d="M159.50 347.60 C158.26 347.21 156.12 346.57 153.25 345.74 C152.22 345.44 150.70 345.00 149.88 344.76 C148.36 344.31 146.09 343.68 142.56 342.72 C141.50 342.43 139.89 341.99 139.00 341.74 C138.11 341.49 136.47 341.04 135.38 340.74 C130.92 339.52 127.13 338.46 124.75 337.75 C121.05 336.66 119.78 336.29 117.88 335.77 C116.78 335.46 115.14 334.99 114.25 334.73 C113.36 334.46 112.46 334.24 112.27 334.25 C112.07 334.25 111.17 334.02 110.27 333.74 C108.40 333.16 106.17 332.49 103.62 331.74 C102.66 331.46 101.20 331.02 100.38 330.76 C99.55 330.50 98.46 330.22 97.95 330.14 C96.34 329.87 94.38 328.86 94.05 328.14 C93.84 327.67 93.75 325.50 93.75 320.86 C93.75 315.57 93.68 314.21 93.42 314.11 C92.91 313.91 88.91 315.06 87.70 315.75 C87.46 315.88 86.84 316.10 86.32 316.23 C85.80 316.37 83.74 317.05 81.75 317.75 C79.76 318.45 77.68 319.14 77.13 319.28 C76.59 319.41 76.03 319.61 75.88 319.72 C75.74 319.83 74.61 320.23 73.38 320.61 C72.14 320.99 70.67 321.46 70.12 321.64 C67.77 322.42 67.08 322.51 65.71 322.22 C64.98 322.07 64.26 321.86 64.12 321.76 C63.99 321.67 62.86 321.27 61.62 320.88 C60.39 320.50 58.81 319.98 58.12 319.74 C57.44 319.50 56.03 319.05 55.00 318.74 C50.61 317.40 44.04 315.32 42.38 314.74 C41.69 314.50 40.28 314.05 39.25 313.75 C38.22 313.44 36.74 312.97 35.97 312.72 C35.20 312.46 34.42 312.25 34.22 312.25 C33.79 312.26 30.80 311.36 29.12 310.73 C28.43 310.46 27.72 310.25 27.54 310.25 C27.36 310.25 25.90 309.60 24.29 308.81 C13.52 303.47 7.10 295.87 3.77 284.50 C1.86 277.99 1.78 276.86 1.76 256.25 C1.75 247.66 1.64 234.04 1.51 226.00 C1.38 217.96 1.21 200.97 1.12 188.25 C1.04 175.53 0.87 157.53 0.74 148.25 C0.33 118.44 -0.03 77.37 0.05 68.88 C0.11 62.18 0.19 60.62 0.46 60.62 C0.64 60.62 1.38 61.43 2.09 62.41 C3.30 64.09 10.23 73.27 17.93 83.40 C19.83 85.90 22.35 89.22 23.53 90.78 L25.69 93.62 L25.85 135.00 C26.13 211.80 26.51 269.10 26.76 273.55 C26.94 276.70 27.16 278.42 27.51 279.52 C27.78 280.37 28.00 281.18 28.00 281.32 C28.00 282.00 30.98 287.92 32.32 289.87 C34.61 293.23 37.77 296.24 41.50 298.61 C42.12 299.01 42.93 299.54 43.30 299.79 C43.67 300.04 44.04 300.25 44.12 300.25 C44.20 300.25 44.90 300.62 45.69 301.06 C47.03 301.82 49.05 302.74 50.50 303.26 C50.84 303.38 52.08 303.82 53.25 304.24 C54.42 304.67 56.50 305.40 57.88 305.87 C61.81 307.22 62.57 307.50 63.46 307.91 C63.93 308.12 64.83 308.32 65.46 308.34 L66.62 308.38 L66.62 262.88 C66.62 237.85 66.57 201.18 66.50 181.38 L66.38 145.38 L66.96 145.29 C67.28 145.25 67.73 145.36 67.96 145.55 C68.29 145.83 77.43 150.40 82.50 152.84 C87.98 155.47 91.52 159.31 93.45 164.75 L94.12 166.62 L94.19 196.50 C94.24 213.99 94.36 226.46 94.49 226.59 C94.77 226.87 95.45 226.61 99.38 224.73 C101.03 223.94 103.16 222.93 104.12 222.49 C106.99 221.18 109.02 220.24 110.88 219.38 C111.84 218.93 113.24 218.28 114.00 217.93 C115.78 217.12 118.07 216.06 120.88 214.75 C124.29 213.15 129.54 210.71 132.19 209.48 C133.05 209.08 134.51 208.40 135.44 207.98 C138.37 206.64 139.07 206.31 141.25 205.28 C145.94 203.07 147.77 202.25 148.00 202.25 C148.13 202.25 148.41 201.99 148.62 201.67 C148.96 201.15 148.99 197.29 148.94 167.73 L148.88 134.38 L137.62 128.79 C131.44 125.72 126.15 123.08 125.88 122.94 C125.60 122.79 124.76 122.36 124.00 121.99 C119.75 119.89 117.56 118.80 117.06 118.54 C116.75 118.38 116.28 118.14 116.00 118.00 C115.72 117.86 115.30 117.65 115.06 117.52 C114.82 117.40 110.46 115.25 105.38 112.75 C100.29 110.25 95.90 108.08 95.62 107.94 C95.35 107.79 94.90 107.56 94.62 107.42 C94.35 107.28 93.96 107.08 93.75 106.97 C93.54 106.86 92.64 106.41 91.75 105.98 C89.81 105.05 89.53 104.91 88.88 104.56 C88.60 104.41 87.70 103.97 86.88 103.56 C86.05 103.16 85.15 102.71 84.88 102.56 C84.60 102.41 83.14 101.68 81.62 100.93 C78.73 99.49 58.40 89.35 57.75 89.02 C57.54 88.91 57.15 88.71 56.88 88.56 C56.60 88.41 52.94 86.58 48.75 84.50 C44.56 82.43 40.96 80.64 40.75 80.53 C40.54 80.42 40.09 80.18 39.75 79.99 C39.03 79.60 34.67 77.46 33.75 77.04 C33.41 76.88 32.96 76.65 32.75 76.53 C32.54 76.40 31.64 75.95 30.75 75.52 C29.86 75.09 28.96 74.62 28.75 74.49 C28.54 74.35 27.64 73.91 26.75 73.49 C25.86 73.08 24.96 72.64 24.75 72.52 C24.54 72.40 23.64 71.95 22.75 71.52 C21.86 71.09 20.96 70.64 20.75 70.52 C20.54 70.40 18.85 69.55 16.98 68.64 C15.12 67.73 13.23 66.65 12.79 66.25 L12.00 65.52 L12.13 56.57 C12.34 43.19 12.36 43.12 17.60 41.76 C19.23 41.34 21.09 40.84 21.72 40.64 C22.36 40.44 23.72 40.04 24.75 39.76 C25.78 39.47 27.36 39.02 28.25 38.76 C29.14 38.49 30.72 38.04 31.75 37.74 C36.92 36.26 42.96 34.47 45.25 33.75 C46.01 33.51 47.41 33.08 48.38 32.81 C53.69 31.29 55.80 30.68 58.94 29.75 C59.87 29.48 61.41 29.02 62.38 28.74 C63.34 28.46 64.86 28.01 65.75 27.74 C68.00 27.07 70.31 26.39 72.38 25.81 C73.34 25.53 74.91 25.07 75.88 24.78 C76.84 24.48 77.74 24.25 77.88 24.25 C78.01 24.25 78.88 24.03 79.81 23.75 C80.74 23.48 82.32 23.02 83.31 22.74 C84.31 22.46 85.86 22.01 86.75 21.74 C88.80 21.13 91.10 20.45 93.50 19.77 C94.53 19.47 96.16 18.99 97.12 18.70 C99.08 18.11 101.07 17.52 103.50 16.80 C104.39 16.54 105.91 16.08 106.88 15.79 C107.84 15.50 109.47 15.02 110.50 14.73 C111.53 14.43 113.05 13.99 113.88 13.75 C118.14 12.52 119.26 12.19 120.75 11.76 C121.64 11.50 123.16 11.05 124.12 10.76 C125.09 10.48 125.99 10.25 126.12 10.25 C126.26 10.25 127.16 10.02 128.12 9.74 C130.18 9.12 132.44 8.46 134.88 7.75 C135.84 7.47 137.36 7.03 138.25 6.76 C139.14 6.50 140.66 6.06 141.62 5.80 C146.56 4.41 147.50 4.15 149.00 3.69 C149.89 3.42 150.96 3.09 151.38 2.95 C151.79 2.81 152.80 2.49 153.62 2.24 C154.45 1.99 155.91 1.54 156.88 1.25 C160.91 0.01 161.13 -0.03 162.55 0.10 C163.33 0.18 164.68 0.47 165.55 0.75 C166.41 1.03 167.86 1.48 168.75 1.75 C169.64 2.02 171.78 2.70 173.50 3.25 C176.71 4.28 178.96 4.98 181.69 5.79 C182.55 6.04 183.95 6.46 184.81 6.72 C185.67 6.98 187.28 7.44 188.38 7.75 C189.47 8.05 191.11 8.52 192.00 8.77 C192.89 9.03 194.47 9.47 195.50 9.75 C196.53 10.03 198.16 10.49 199.12 10.77 C200.09 11.05 201.66 11.50 202.62 11.77 C203.59 12.04 205.11 12.49 206.00 12.75 C206.89 13.02 208.41 13.47 209.38 13.75 C210.34 14.03 211.86 14.48 212.75 14.74 C215.61 15.59 217.57 16.17 219.62 16.74 C220.72 17.05 222.24 17.50 223.00 17.74 C224.83 18.33 227.45 19.11 229.75 19.77 C230.78 20.06 232.30 20.50 233.12 20.74 C233.95 20.98 235.53 21.43 236.62 21.74 C241.12 23.01 242.20 23.31 243.75 23.74 C249.45 25.33 250.74 25.69 254.38 26.73 C258.19 27.82 259.93 28.33 261.25 28.75 C263.06 29.32 267.22 30.55 271.50 31.77 C272.53 32.06 274.05 32.51 274.88 32.75 C275.70 33.00 277.22 33.44 278.25 33.73 C279.28 34.02 280.86 34.48 281.75 34.74 C282.64 35.01 284.16 35.46 285.12 35.74 C286.09 36.02 287.61 36.47 288.50 36.74 C289.39 37.01 290.97 37.48 292.00 37.77 C293.03 38.07 294.55 38.51 295.38 38.76 C297.14 39.28 299.78 40.05 301.88 40.65 C302.70 40.88 304.05 41.22 304.88 41.40 C311.79 42.88 311.74 42.77 311.75 56.30 L311.75 65.72 L310.95 66.30 C309.86 67.09 308.05 68.03 299.00 72.49 C296.73 73.61 296.21 73.87 294.94 74.55 C294.63 74.71 293.70 75.16 292.88 75.55 C292.05 75.94 291.21 76.37 291.00 76.50 C290.68 76.70 286.27 78.95 281.12 81.54 C280.30 81.95 279.40 82.41 279.12 82.56 C278.85 82.71 278.01 83.14 277.25 83.50 C268.39 87.83 255.26 94.32 254.12 94.94 C253.51 95.27 253.59 95.23 237.00 103.50 C229.51 107.24 223.21 110.39 223.00 110.51 C222.79 110.64 221.89 111.08 221.00 111.51 C220.11 111.93 219.21 112.38 219.00 112.50 C218.79 112.63 217.89 113.09 217.00 113.52 C216.11 113.95 215.15 114.42 214.88 114.57 C214.08 114.99 212.29 115.88 201.38 121.25 C195.74 124.02 190.84 126.45 190.50 126.64 C189.63 127.13 180.81 131.49 178.38 132.64 C177.28 133.15 176.06 133.80 175.68 134.06 L174.98 134.55 L175.01 161.26 C175.04 183.62 175.10 188.02 175.39 188.26 C175.79 188.59 176.69 188.17 183.12 184.64 C187.34 182.32 188.43 181.73 189.38 181.26 C189.93 180.99 191.16 180.31 192.12 179.76 C193.09 179.20 194.21 178.58 194.62 178.37 C195.04 178.16 195.94 177.67 196.62 177.27 C197.31 176.87 198.66 176.13 199.62 175.63 C202.27 174.25 205.18 172.71 207.12 171.64 C210.07 170.02 213.21 168.36 224.28 162.57 C226.43 161.44 229.73 159.62 230.75 158.99 C230.96 158.87 231.63 158.50 232.25 158.18 C232.87 157.87 234.16 157.17 235.12 156.64 C236.09 156.11 237.83 155.17 239.00 154.56 C240.17 153.95 241.86 153.04 242.75 152.56 C243.64 152.07 245.16 151.26 246.12 150.75 C247.79 149.87 248.88 149.28 252.19 147.46 C252.98 147.02 253.96 146.50 254.38 146.30 C254.79 146.09 255.31 145.77 255.54 145.57 C255.77 145.37 256.28 145.25 256.67 145.29 L257.38 145.38 L257.27 226.96 C257.19 291.31 257.23 308.59 257.48 308.74 C257.80 308.94 259.00 308.59 263.50 307.00 C263.98 306.83 264.82 306.56 265.38 306.40 C266.29 306.14 267.12 305.86 269.50 305.01 C269.98 304.83 270.88 304.54 271.50 304.35 C273.64 303.71 275.63 302.99 276.29 302.62 C276.65 302.42 277.08 302.25 277.23 302.25 C277.46 302.25 278.58 301.64 280.70 300.37 C285.21 297.67 290.65 292.25 293.01 288.12 C293.86 286.65 295.00 284.28 295.00 284.00 C295.00 283.87 295.22 283.28 295.48 282.69 C296.18 281.13 296.93 278.18 297.23 275.75 C297.50 273.67 298.01 167.09 298.00 115.85 L298.00 93.58 L299.96 90.95 C301.03 89.50 302.59 87.49 303.41 86.47 C305.02 84.47 304.89 84.65 312.62 74.38 C317.38 68.05 320.75 63.68 322.73 61.25 C323.12 60.77 323.54 60.46 323.65 60.57 C323.91 60.82 323.82 97.51 323.50 122.75 C323.37 133.27 323.14 160.83 323.00 184.00 C322.68 237.26 322.29 274.12 322.00 277.50 C321.52 283.06 320.38 286.65 317.04 293.12 C315.48 296.14 311.40 301.05 308.38 303.53 C306.70 304.90 304.84 306.25 304.62 306.25 C304.57 306.25 304.15 306.50 303.69 306.81 C302.96 307.31 300.24 308.69 298.12 309.64 C297.05 310.12 293.65 311.25 293.27 311.25 C293.09 311.25 292.60 311.41 292.16 311.60 C291.73 311.79 290.36 312.24 289.12 312.60 C285.96 313.53 283.58 314.26 282.12 314.76 C281.44 315.00 280.09 315.43 279.12 315.72 C276.58 316.49 271.08 318.24 269.62 318.74 C268.94 318.98 267.53 319.43 266.50 319.75 C265.47 320.07 263.89 320.55 263.00 320.83 C262.11 321.10 260.76 321.53 260.00 321.78 C257.01 322.76 256.61 322.71 250.25 320.48 C247.89 319.65 246.47 319.17 241.00 317.35 C238.73 316.60 236.52 315.82 236.09 315.62 C235.65 315.41 235.17 315.25 235.01 315.25 C234.85 315.25 234.22 315.02 233.62 314.75 C233.01 314.47 232.02 314.17 231.42 314.09 L230.34 313.94 L230.30 320.25 C230.25 326.68 230.09 328.12 229.31 328.81 C228.73 329.32 226.64 330.25 226.08 330.25 C225.83 330.24 224.84 330.48 223.88 330.77 C222.91 331.06 221.39 331.49 220.50 331.74 C218.74 332.23 216.07 332.99 213.50 333.74 C211.46 334.34 208.72 335.10 207.25 335.48 C206.63 335.64 205.39 335.98 204.50 336.24 C203.61 336.49 202.06 336.93 201.06 337.22 C200.06 337.50 198.49 337.95 197.56 338.22 C196.63 338.48 195.09 338.93 194.12 339.20 C193.16 339.48 191.59 339.93 190.62 340.20 C186.07 341.50 185.00 341.80 183.38 342.25 C182.41 342.51 180.78 342.94 179.75 343.21 C178.72 343.48 177.43 343.84 176.88 344.00 C176.32 344.16 175.14 344.49 174.25 344.74 C173.36 344.99 171.78 345.43 170.75 345.73 C169.72 346.03 168.14 346.48 167.25 346.73 C166.36 346.99 165.00 347.37 164.23 347.60 C162.55 348.08 161.01 348.08 159.50 347.60 Z M174.40 332.94 C188.84 318.40 227.83 279.23 228.74 278.35 C229.61 277.52 229.12 276.99 227.93 277.47 C227.49 277.65 226.73 277.90 226.25 278.04 C225.77 278.17 224.64 278.49 223.75 278.76 C222.86 279.02 221.31 279.46 220.31 279.74 C218.24 280.32 215.60 281.08 213.25 281.78 C209.51 282.89 208.03 283.32 206.38 283.81 C205.41 284.09 204.01 284.51 203.25 284.75 C202.49 284.99 201.03 285.44 200.00 285.75 C198.97 286.06 197.51 286.51 196.75 286.75 C195.99 286.99 194.53 287.44 193.50 287.75 C192.47 288.06 191.01 288.51 190.25 288.75 C189.49 288.99 188.03 289.44 187.00 289.76 C185.97 290.07 184.56 290.53 183.88 290.77 C183.19 291.01 181.72 291.45 180.62 291.76 C179.53 292.06 178.01 292.50 177.25 292.74 C176.49 292.98 175.03 293.43 174.00 293.73 C170.35 294.81 169.11 295.18 167.38 295.70 C166.41 295.99 164.75 296.47 163.67 296.76 L161.72 297.30 L160.30 296.80 C159.51 296.53 158.03 296.07 157.00 295.77 C154.78 295.13 152.15 294.35 150.25 293.75 C149.49 293.51 148.03 293.06 147.00 292.75 C145.97 292.44 144.51 291.99 143.75 291.75 C141.46 291.04 139.22 290.35 137.38 289.80 C136.41 289.51 135.06 289.09 134.38 288.87 C133.69 288.65 132.56 288.32 131.88 288.13 C130.44 287.73 128.06 287.01 122.31 285.23 C121.45 284.97 119.99 284.52 119.06 284.23 C118.13 283.95 116.64 283.49 115.75 283.21 C114.86 282.94 113.39 282.50 112.50 282.24 C110.53 281.68 106.79 280.54 102.50 279.21 C101.61 278.94 100.14 278.50 99.25 278.25 C98.36 278.00 97.23 277.67 96.75 277.52 C95.60 277.16 94.75 277.18 94.75 277.55 C94.75 277.71 99.33 282.47 104.94 288.11 C110.54 293.76 120.13 303.44 126.26 309.62 C132.38 315.81 142.57 326.11 148.90 332.50 C155.23 338.89 160.61 344.43 160.86 344.81 C161.11 345.19 161.45 345.50 161.62 345.50 C161.78 345.50 167.54 339.85 174.40 332.94 Z M164.58 270.89 C165.02 270.70 166.39 270.24 167.62 269.87 C168.86 269.50 170.49 268.99 171.25 268.75 C172.59 268.33 174.67 267.71 178.00 266.73 C178.89 266.47 180.41 266.02 181.38 265.74 C182.34 265.46 183.88 265.01 184.81 264.74 C187.74 263.89 190.08 263.20 191.50 262.75 C193.41 262.15 196.05 261.35 198.12 260.74 C200.98 259.90 203.29 259.21 204.75 258.75 C205.51 258.51 206.97 258.07 208.00 257.77 C209.03 257.46 210.55 257.00 211.38 256.73 C212.20 256.47 213.04 256.25 213.25 256.24 C213.46 256.24 214.07 256.02 214.62 255.75 C215.18 255.48 215.82 255.26 216.06 255.26 C216.59 255.25 220.08 253.68 222.69 252.28 C224.02 251.57 227.14 248.15 227.97 246.51 C229.67 243.14 229.62 243.96 229.62 213.00 L229.62 185.12 L229.01 185.19 C228.68 185.23 228.23 185.41 228.01 185.60 C227.67 185.90 226.54 186.54 223.25 188.30 C222.12 188.91 219.27 190.46 217.44 191.46 C213.71 193.50 212.99 193.90 211.00 194.94 C209.83 195.55 208.14 196.46 207.25 196.94 C206.36 197.43 204.81 198.26 203.81 198.79 C202.82 199.32 201.18 200.18 200.19 200.71 C199.19 201.24 197.53 202.14 196.50 202.71 C195.47 203.29 193.72 204.21 192.62 204.77 C191.53 205.32 189.75 206.25 188.69 206.83 C187.62 207.40 185.99 208.28 185.06 208.77 C184.13 209.26 182.70 210.04 181.88 210.50 C181.05 210.95 179.33 211.87 178.06 212.54 C172.74 215.33 171.02 216.23 169.12 217.25 C162.68 220.71 161.02 221.54 153.12 225.24 C152.03 225.76 150.39 226.52 149.50 226.95 C148.61 227.37 146.81 228.18 145.50 228.75 C144.19 229.32 142.39 230.13 141.50 230.54 C140.61 230.96 139.43 231.50 138.88 231.74 C137.69 232.28 134.46 233.80 131.48 235.22 C130.30 235.79 129.26 236.25 129.17 236.25 C129.02 236.25 127.55 236.93 122.38 239.37 C117.70 241.58 116.25 242.25 116.14 242.25 C116.04 242.25 113.78 243.26 110.56 244.76 C109.98 245.03 109.02 245.47 108.44 245.73 C107.85 245.99 106.59 246.57 105.62 247.01 C104.66 247.45 103.14 248.15 102.25 248.55 C99.58 249.77 98.42 250.31 97.50 250.76 C97.02 250.99 96.31 251.26 95.92 251.35 C95.38 251.48 95.24 251.64 95.30 252.07 C95.38 252.63 96.20 252.90 101.62 254.13 C102.45 254.32 103.69 254.64 104.38 254.84 C105.06 255.05 106.58 255.45 107.75 255.74 C108.92 256.03 110.61 256.49 111.50 256.75 C112.39 257.02 113.97 257.47 115.00 257.76 C117.76 258.53 119.93 259.18 121.69 259.75 C122.55 260.02 123.42 260.25 123.62 260.25 C123.83 260.25 124.65 260.46 125.44 260.72 C126.23 260.97 127.78 261.44 128.88 261.75 C131.46 262.48 133.72 263.14 135.75 263.75 C136.64 264.02 138.16 264.47 139.12 264.75 C140.09 265.03 141.61 265.48 142.50 265.74 C143.39 266.01 144.91 266.46 145.88 266.74 C146.84 267.02 148.36 267.47 149.25 267.74 C150.14 268.01 151.72 268.48 152.75 268.78 C153.78 269.08 155.92 269.75 157.50 270.27 C159.08 270.79 160.60 271.27 160.88 271.34 C161.62 271.53 163.66 271.28 164.58 270.89 Z M164.28 101.81 C164.88 101.54 165.94 101.08 166.62 100.80 C167.31 100.53 169.51 99.60 171.50 98.75 C175.06 97.23 176.50 96.63 178.75 95.75 C180.82 94.94 182.62 94.19 183.65 93.72 C184.22 93.46 184.77 93.25 184.87 93.25 C184.98 93.25 185.53 93.04 186.10 92.78 C186.66 92.52 187.74 92.06 188.50 91.75 C189.26 91.45 190.21 91.05 190.62 90.87 C191.04 90.69 192.11 90.24 193.00 89.87 C193.89 89.51 195.07 89.00 195.62 88.75 C196.18 88.51 197.24 88.05 198.00 87.75 C198.76 87.44 199.84 86.98 200.40 86.72 C200.97 86.46 201.56 86.25 201.73 86.25 C201.89 86.25 202.44 86.04 202.95 85.77 C203.81 85.33 204.57 85.01 207.88 83.69 C208.56 83.42 209.46 83.05 209.88 82.87 C210.29 82.69 211.36 82.24 212.25 81.87 C213.14 81.51 214.21 81.06 214.62 80.87 C215.04 80.69 216.11 80.24 217.00 79.87 C217.89 79.51 218.96 79.06 219.38 78.87 C219.79 78.69 220.86 78.24 221.75 77.87 C222.64 77.50 223.84 76.99 224.40 76.72 C224.97 76.46 225.56 76.25 225.73 76.25 C225.89 76.25 226.44 76.04 226.95 75.77 C227.46 75.51 228.49 75.05 229.25 74.74 C230.01 74.44 231.09 73.98 231.65 73.72 C232.22 73.46 232.77 73.25 232.88 73.25 C232.98 73.25 233.53 73.04 234.10 72.78 C234.66 72.52 235.74 72.06 236.50 71.75 C237.26 71.44 238.34 70.98 238.90 70.72 C239.47 70.46 240.06 70.25 240.22 70.25 C240.37 70.25 240.92 70.03 241.43 69.75 C241.95 69.47 242.54 69.25 242.75 69.25 C242.95 69.25 243.46 69.02 243.88 68.75 C244.29 68.48 244.78 68.25 244.97 68.25 C245.16 68.25 245.84 68.01 246.47 67.72 C248.23 66.92 248.96 66.60 251.00 65.75 C252.03 65.32 253.21 64.82 253.62 64.63 C254.37 64.30 256.06 63.61 258.31 62.72 C260.87 61.71 262.17 61.17 263.15 60.72 C263.72 60.46 264.26 60.25 264.36 60.25 C264.47 60.25 264.90 60.09 265.34 59.90 C266.15 59.53 268.46 58.57 270.62 57.70 C271.31 57.42 272.34 56.98 272.90 56.72 C273.47 56.46 274.09 56.25 274.28 56.25 C274.48 56.25 274.86 56.10 275.13 55.91 C275.40 55.72 275.91 55.48 276.25 55.38 C276.59 55.28 277.32 55.00 277.88 54.75 C278.43 54.51 279.49 54.06 280.25 53.75 C281.01 53.45 282.07 53.00 282.62 52.75 C283.18 52.50 284.24 52.06 285.00 51.75 C285.76 51.45 286.79 50.99 287.30 50.73 C287.81 50.46 288.40 50.25 288.61 50.25 C288.83 50.25 289.42 50.03 289.93 49.75 C290.45 49.48 291.05 49.25 291.28 49.25 C291.50 49.25 291.82 49.09 291.99 48.89 C292.34 48.46 292.07 48.30 289.88 47.64 C289.05 47.39 287.76 46.99 287.00 46.75 C285.55 46.29 283.27 45.61 280.38 44.76 C279.41 44.48 277.89 44.03 277.00 43.76 C275.25 43.23 272.83 42.53 269.94 41.73 C268.94 41.45 267.45 41.01 266.62 40.75 C265.80 40.50 264.73 40.21 264.25 40.11 C263.77 40.02 263.26 39.86 263.12 39.75 C262.99 39.64 262.28 39.43 261.56 39.28 C260.84 39.13 259.84 38.83 259.34 38.63 C258.84 38.42 258.23 38.25 257.97 38.25 C257.71 38.25 256.85 38.04 256.06 37.78 C255.27 37.53 253.72 37.06 252.62 36.75 C251.53 36.44 249.95 35.98 249.12 35.74 C246.89 35.07 244.35 34.33 242.25 33.74 C241.22 33.45 239.64 33.00 238.75 32.73 C237.86 32.47 236.34 32.02 235.38 31.74 C234.41 31.46 232.89 31.01 232.00 30.74 C231.11 30.47 229.59 30.02 228.62 29.74 C227.66 29.46 226.20 29.03 225.38 28.78 C222.43 27.89 220.35 27.27 218.62 26.76 C217.66 26.48 216.09 26.01 215.12 25.73 C214.16 25.44 212.62 24.99 211.69 24.73 C210.76 24.47 209.24 24.03 208.31 23.77 C207.38 23.50 205.72 23.04 204.62 22.75 C203.53 22.45 201.89 22.01 201.00 21.76 C200.11 21.51 198.47 21.06 197.38 20.75 C196.28 20.44 194.76 19.99 194.00 19.75 C193.24 19.51 191.72 19.06 190.62 18.75 C188.69 18.20 186.98 17.69 184.38 16.87 C183.69 16.65 182.56 16.32 181.88 16.13 C180.66 15.79 178.74 15.22 175.56 14.23 C173.89 13.71 171.77 13.06 169.06 12.23 C168.13 11.95 166.93 11.60 166.38 11.46 C165.82 11.31 164.81 10.98 164.12 10.72 C162.52 10.12 161.39 10.13 159.44 10.75 C157.69 11.32 155.48 11.99 152.88 12.76 C151.91 13.04 150.39 13.49 149.50 13.76 C148.61 14.03 147.09 14.48 146.12 14.76 C143.27 15.60 140.96 16.29 139.50 16.75 C138.74 16.99 137.28 17.44 136.25 17.75 C135.22 18.06 133.76 18.52 133.00 18.76 C132.24 19.00 130.72 19.44 129.62 19.73 C127.48 20.30 125.32 20.93 122.81 21.75 C121.95 22.02 121.11 22.25 120.94 22.25 C120.77 22.24 119.84 22.48 118.88 22.78 C117.22 23.28 116.03 23.62 111.88 24.78 C110.91 25.05 109.34 25.50 108.38 25.78 C106.73 26.26 105.90 26.50 101.62 27.75 C98.92 28.54 96.52 29.24 94.88 29.74 C94.05 29.98 92.47 30.44 91.38 30.75 C90.28 31.06 88.76 31.51 88.00 31.75 C87.24 31.99 85.78 32.43 84.75 32.73 C82.44 33.39 80.03 34.09 77.81 34.75 C76.88 35.02 75.34 35.48 74.38 35.76 C73.41 36.04 71.95 36.49 71.12 36.76 C70.30 37.03 69.46 37.25 69.25 37.25 C69.04 37.24 68.09 37.48 67.12 37.76 C66.16 38.05 64.62 38.50 63.69 38.77 C62.76 39.03 61.21 39.48 60.25 39.75 C59.29 40.02 57.74 40.47 56.81 40.75 C53.84 41.63 51.92 42.18 50.00 42.73 C47.73 43.38 45.10 44.17 43.25 44.75 C41.93 45.17 40.11 45.71 36.38 46.77 C32.51 47.88 31.50 48.28 31.50 48.73 C31.50 48.83 32.32 49.22 33.31 49.61 C34.31 49.99 35.58 50.51 36.12 50.75 C36.67 50.99 37.91 51.49 38.88 51.86 C39.84 52.23 40.96 52.68 41.38 52.86 C41.79 53.05 42.74 53.45 43.50 53.75 C44.89 54.31 45.22 54.45 47.84 55.60 C48.65 55.96 49.42 56.25 49.55 56.25 C49.69 56.25 50.15 56.41 50.59 56.60 C51.78 57.14 55.26 58.57 58.25 59.75 C59.82 60.38 62.48 61.47 63.38 61.87 C63.79 62.05 64.69 62.42 65.38 62.70 C68.67 64.02 70.45 64.77 72.53 65.72 C73.16 66.01 73.77 66.25 73.88 66.25 C73.98 66.25 74.59 66.49 75.22 66.78 C75.86 67.07 76.83 67.50 77.38 67.75 C77.92 68.00 78.89 68.43 79.53 68.72 C80.16 69.01 80.78 69.25 80.90 69.26 C81.02 69.26 81.58 69.48 82.12 69.75 C82.67 70.02 83.23 70.24 83.35 70.24 C83.47 70.25 84.03 70.46 84.60 70.72 C85.58 71.17 86.88 71.71 89.62 72.81 C90.31 73.08 91.34 73.52 91.90 73.78 C92.47 74.04 93.02 74.25 93.13 74.25 C93.23 74.25 93.81 74.47 94.41 74.75 C95.01 75.03 95.99 75.48 96.59 75.75 C97.19 76.03 97.77 76.25 97.88 76.25 C97.98 76.25 98.53 76.46 99.10 76.72 C99.66 76.99 100.86 77.50 101.75 77.87 C102.64 78.24 103.71 78.69 104.12 78.87 C104.54 79.05 105.44 79.42 106.12 79.70 C108.23 80.54 110.59 81.52 111.38 81.88 C111.79 82.06 113.25 82.68 114.62 83.25 C118.25 84.75 120.02 85.50 120.91 85.90 C121.35 86.09 121.78 86.25 121.89 86.25 C121.99 86.25 122.53 86.46 123.10 86.72 C123.66 86.98 124.69 87.42 125.38 87.69 C130.13 89.60 132.34 90.51 132.78 90.75 C133.01 90.87 134.13 91.33 135.28 91.78 C136.43 92.23 137.60 92.74 137.87 92.92 C138.14 93.10 138.52 93.25 138.72 93.25 C138.91 93.25 139.53 93.46 140.10 93.72 C140.66 93.98 141.69 94.42 142.38 94.70 C144.61 95.60 146.86 96.53 147.62 96.87 C148.04 97.05 148.82 97.38 149.38 97.59 C149.93 97.80 151.61 98.49 153.12 99.14 C154.64 99.78 156.55 100.58 157.38 100.92 C158.20 101.26 159.21 101.69 159.62 101.87 C160.04 102.04 160.54 102.26 160.75 102.34 C161.40 102.60 163.14 102.34 164.28 101.81 Z"/></g><path fill="currentColor" fill-rule="evenodd" transform="translate(387 70)" d="M57.1 204.3 L57.1 60.7 L83.8 42.3 L0.1 42.3 L0.1 0 L163.7 0 L163.7 42.3 L106.5 42.3 L106.5 181.1 Z M191.1 204.3 L191.1 0 L332.3 0 L332.3 42.3 L239.9 42.3 L239.9 101.9 L259.7 81.1 L324.2 81.1 L305.7 123.3 L240.2 123.3 L240.2 162.6 L339.3 162.6 L322.7 204.3 Z M549.6 204.3 L549.6 23.6 L598.5 0 L598.5 146.6 L578.1 162.6 L687.1 162.6 L669.1 204.3 Z M417 204.3 L417 60.7 L442.8 42.3 L360 42.3 L360 0 L523.1 0 L523.1 42.3 L466 42.3 L466 181.1 Z"/></svg></a>
+    <div class="nav-r">
+      <ul><li><a href="#trabajo">Work</a></li><li><a href="#servicios">Services</a></li><li><a href="#proceso">Process</a></li><li><a href="#nosotros">About</a></li></ul>
+      <a class="lang-sw" href="../index.html" hreflang="es" lang="es" aria-label="Español">ES</a>
+      <a href="#contacto" class="pill"><span class="lg">Get a quote</span><span class="sm">Quote</span></a>
+      <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="menu" id="menu">
+  <nav aria-label="Menu"><a href="#trabajo">Work</a><a href="#servicios">Services</a><a href="#proceso">Process</a><a href="#nosotros">About</a><a href="#contacto">Contact</a></nav>
+  <div class="menu-foot"><a data-correo href="#"></a><a data-tel href="#"></a><span>Tijuana, B.C., Mexico · minutes from San Diego</span></div>
+</div>
+
+<main id="top">
+
+<section class="hero">
+  <div class="wrap">
+    <p class="tagline rv">Digital & AI product studio</p>
+    <h1 class="rv" style="margin-top:24px">We build ultra-fast, attack-proof web platforms.</h1>
+    <div class="hero-row rv">
+      <p>Websites, servers, AI agents and AI-powered ad campaigns, all in one place and protected 24/7 by TZANIX. Based in Tijuana, minutes from San Diego.</p>
+      <a href="#trabajo" class="more"><span>See our work</span><i>→</i></a>
+    </div>
+  </div>
+</section>
+
+<figure class="wrap reel-wrap rv">
+  <div class="reel" id="reel">
+    <a class="browser" href="https://didialiadotijuana.com" target="_blank" rel="noopener" aria-label="Open didialiadotijuana.com">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="view"><picture><source media="(max-width:960px)" srcset="../img/aliado-reel-movil.webp" width="600" height="8000"><img src="../img/aliado-reel.webp" alt="Scrolling tour of the Aliado Zona Este website" width="960" height="4800" fetchpriority="high"></picture></div>
+    </a>
+    <button class="play" id="play" type="button" aria-label="Watch the Tetl showreel"><span>Showreel</span></button>
+  </div>
+  <figcaption class="reel-cap"><span><b>Aliado Zona Este</b> · didialiadotijuana.com</span><span class="live">Live</span></figcaption>
+</figure>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Tetl showreel" hidden>
+  <button class="close" id="close" type="button" aria-label="Close"></button>
+  <video id="vid" controls playsinline preload="none" poster="../video/tetl-showreel-poster.webp"></video>
+</div>
+
+<section class="sec" id="servicios">
+  <div class="wrap svc">
+    <div class="rv">
+      <span class="label">Services</span>
+      <div class="acc" data-acc style="margin-top:20px">
+        <p class="pillar">01 · Infrastructure & Web <span>The foundation</span></p>
+        <details><summary>Web design & development <span class="chev"></span></summary><div class="body">Custom websites and online stores, built mobile-first, that load instantly and lead customers straight to contacting you.<ul><li>Company websites</li><li>Online stores</li><li>UI/UX</li><li>Migrations</li></ul></div></details>
+        <details><summary>Managed servers & hosting <span class="chev"></span></summary><div class="body">Your site runs on our own aether-core servers, or we look after the one you already have: 24/7 TZANIX monitoring, updates, backups and HTTPS.<ul><li>Server rental</li><li>Maintenance</li><li>24/7 security</li><li>Backups</li></ul></div></details>
+        <p class="pillar">02 · Artificial Intelligence <span>The innovation</span></p>
+        <details><summary>AI agents <span class="chev"></span></summary><div class="body">Assistants that serve your customers on WhatsApp day and night, answer questions, capture leads and hand off to a person when needed.<ul><li>24/7 service</li><li>Sales follow-up</li><li>WhatsApp</li></ul></div></details>
+        <details><summary>Automation & dashboards <span class="chev"></span></summary><div class="body">Dashboards, user accounts and report readers, so your team stops working out of scattered messages and spreadsheets.<ul><li>Internal dashboards</li><li>Automated reports</li><li>Integrations</li></ul></div></details>
+        <p class="pillar">03 · Growth & Advertising <span>The reach</span></p>
+        <details><summary>AI-powered ad campaigns <span class="chev"></span></summary><div class="body">AI-assisted strategy, ads and analytics to reach the right people and know what works.<ul><li>Strategy</li><li>Targeting</li><li>Ad creation</li><li>Results analysis</li></ul></div></details>
+        <details><summary>Design & branding <span class="chev"></span></summary><div class="body">We help with your image: logo, colors, social media assets and everything your brand needs to look professional.<ul><li>Visual identity</li><li>Social media assets</li><li>Presentations</li></ul></div></details>
+      </div>
+    </div>
+    <div class="clients rv" aria-label="Clients">
+      <a class="client logo-c" href="casos/aliado-zona-este.html"><img src="../img/clientes/aliado-crema.png" alt="Aliado Zona Este" width="675" height="545" loading="lazy"></a>
+      <a class="client logo-c" href="casos/bigs-lawn-service.html"><img src="../img/clientes/bigs-crema.png" alt="Big's Lawn Service" width="682" height="494" loading="lazy"></a>
+      <a class="client you" href="#contacto">Your business<small>Let's talk →</small></a>
+      <div class="clients-cap"><a href="#trabajo" class="more dim"><span>See all projects</span><i>→</i></a></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sec" id="demo">
+  <div class="wrap demo">
+    <div class="rv">
+      <span class="label">Try an AI agent</span>
+      <h2 style="margin-top:16px;max-width:13ch">Serve your customers while you sleep.</h2>
+      <p class="demo-p">Pick a business and tap a question. This is how a Tetl Digital agent answers on WhatsApp: with your business information, at any hour, handing off to a person when needed.</p>
+      <div class="chips" id="demo-chips" role="tablist" aria-label="Example business"></div>
+      <p class="demo-note">Guided demo with an example business. A real agent is trained on your business information.</p>
+    </div>
+    <div class="phone-chat rv" aria-live="polite">
+      <div class="pc-head"><i id="demo-av">T</i><div><b id="demo-name">Ruiz Auto Shop</b><small><span class="dot"></span>AI agent · online</small></div></div>
+      <div class="pc-body" id="demo-body"></div>
+      <div class="pc-sugs" id="demo-sugs"></div>
+      <form class="pc-input" id="demo-form" hidden><input id="demo-in" placeholder="Type your question" autocomplete="off" maxlength="300"><button class="pill" type="submit" aria-label="Send">→</button></form>
+    </div>
+  </div>
+  <script type="application/json" id="demo-data">{"taller": {"nombre": "Ruiz Auto Shop", "giro": "Auto shop", "preguntas": [["How much is an oil change?", "It depends on the car. What make and year is it? I'll give you the exact price and, if you'd like, book you a slot: tomorrow I have 10:00 or 4:00."], ["Are you open on Saturday?", "Yes, on Saturday we're open from 9:00 to 2:00. Want me to save you a spot so you don't have to wait?"], ["I'd like to talk to a person", "Of course. I'm passing your conversation to Luis at the front desk, with everything you told me. He'll message you in a few minutes."]]}, "restaurante": {"nombre": "Cocina Norte", "giro": "Restaurant", "preguntas": [["I'd like a table for 4 on Friday", "Happy to help! On Friday I have a table for 4 at 7:00 or 9:00 pm. Which one works, and under what name?"], ["Do you deliver?", "Yes, we deliver within 5 km. I'll send you the menu and you can order right here; you pay on delivery."], ["Do you have vegetarian options?", "Yes: mushroom tacos, nopal salad and cheese enchiladas. Want me to add any to your order?"]]}, "jardineria": {"nombre": "Verde Jardines", "giro": "Lawn care", "preguntas": [["How much to mow my lawn?", "It depends on the size. Is your yard small, medium or large? With that I'll give you a range and schedule a visit to confirm the price."], ["Can you come every week?", "Yes, we can come weekly, every two weeks or just once. Weekly service costs less per visit."], ["¿Hablan español?", "¡Claro! Te atiendo en español o en inglés. ¿En qué te ayudo con tu jardín hoy?"]]}}</script>
+</section>
+
+<section class="intro sec light">
+  <div class="wrap">
+    <h2 class="rv">We grow businesses with websites that work.</h2>
+    <div class="rv">
+      <p>A specialized studio that designs, builds and secures every project end to end. You work directly with the people building your platform: no middlemen, no templates, and no disappearing after launch.</p>
+      <a href="#servicios" class="more"><span>See our services</span><i>→</i></a>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="trabajo">
+  <div class="wrap sec-head rv"><h2>Work</h2><span class="label">Live projects</span></div>
+
+  <article class="wrap case-wrap case">
+    <a class="stage bg-orange rv" href="casos/aliado-zona-este.html" aria-label="Case study: Aliado Zona Este">
+      <div class="browser"><div class="bar"><i></i><i></i><i></i></div><img src="../img/aliado-desktop.webp" alt="Aliado Zona Este on desktop" width="1440" height="900" loading="lazy"></div>
+      <div class="phone"><img src="../img/aliado-movil.webp" alt="Aliado Zona Este on mobile" width="780" height="1688" loading="lazy"></div>
+    </a>
+    <div class="case-info rv">
+      <h3>Aliado Zona Este</h3>
+      <div>
+        <p>Driver sign-up and follow-up for an authorized DiDi partner in Tijuana.</p>
+        <div class="tags">Website · AI agent · Dashboard · Development</div>
+        <div class="facts"><div><b>6</b><span>tools in the Zoe agent</span></div><div><b>24/7</b><span>WhatsApp support</span></div><div><b>25</b><span>automated tests</span></div><div><b>0</b><span>documents requested over chat</span></div></div>
+        <a class="more" href="casos/aliado-zona-este.html"><span>View case study</span><i>→</i></a>
+      </div>
+    </div>
+  </article>
+
+  <article class="wrap case-wrap case">
+    <a class="stage bg-green rv" href="casos/bigs-lawn-service.html" aria-label="Case study: Big's Lawn Service">
+      <div class="duo">
+        <div class="phone solo scroller"><div class="screen"><img src="../img/bigs/movil-largo.webp" alt="Big's Lawn Service website on mobile" width="600" height="2384" loading="lazy"></div></div>
+        <div class="phone solo"><img src="../img/bigs/estimador.webp" alt="Big's Lawn Service price estimator" width="780" height="1688" loading="lazy"></div>
+      </div>
+    </a>
+    <div class="case-info rv">
+      <h3>Big's Lawn Service</h3>
+      <div>
+        <p>Bilingual website with a price estimator and online booking for a lawn care company in Salem, Oregon.</p>
+        <div class="tags">Website · Price estimator · Bilingual · Mobile design</div>
+        <div class="facts"><div><b>4</b><span>questions to get a price</span></div><div><b>2</b><span>languages, one website</span></div><div><b>4</b><span>one-tap ways to get in touch</span></div></div>
+        <a class="more" href="casos/bigs-lawn-service.html"><span>View case study</span><i>→</i></a>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="band sec">
+  <div class="wrap">
+    <div class="rv">
+      <img class="tz-logo" src="../marca/tzanix/tzanix-logo-crema.png" alt="TZANIX" width="1044" height="493" loading="lazy">
+      <span class="label" style="display:block;margin-top:40px">Infrastructure & Defense</span>
+      <h2>We protect every site we ship.</h2>
+      <p>Your site doesn't live on shared hosting next to thousands of strangers. It runs on our own servers, and TZANIX watches traffic day and night to stop attacks before they arrive.</p>
+      <a href="#" data-repo="tzanix" class="more"><span>Meet TZANIX</span><i>→</i></a>
+    </div>
+    <ul class="specs rv">
+      <li>Own servers<span>aether-core</span></li>
+      <li>Active protection<span>24/7</span></li>
+      <li>HTTPS certificate<span>Always renewed</span></li>
+      <li>Backups<span>Included</span></li>
+      <li>Support<span>On WhatsApp</span></li>
+    </ul>
+    <figure class="arch-wrap rv">
+      <figcaption class="label">How every visit travels</figcaption>
+      <svg class="arch arch-h" viewBox="-14 0 1028 250" role="img" aria-label="Diagram: every visit passes through TZANIX before reaching the aether-core server and your site; attacks are blocked at TZANIX"><path id="ah1" class="ln" d="M175 95 H265"/><path id="ah2" class="ln" d="M455 95 H545"/><path id="ah3" class="ln" d="M735 95 H825"/><path class="ln dash" d="M640 143 V190"/><g transform="translate(85 95)"><rect x="-90.0" y="-48.0" width="180" height="96" rx="14" class="n"/><text y="-6" class="t">Visitor</text><text y="18" class="s">Phone or computer</text></g><g transform="translate(360 95)"><rect x="-95.0" y="-48.0" width="190" height="96" rx="14" class="n acc"/><text y="-6" class="t">TZANIX</text><text y="18" class="s">Filters attacks · 24/7</text></g><g transform="translate(640 95)"><rect x="-95.0" y="-48.0" width="190" height="96" rx="14" class="n"/><text y="-6" class="t">aether-core</text><text y="18" class="s">Own server · HTTPS</text></g><g transform="translate(915 95)"><rect x="-85.0" y="-48.0" width="170" height="96" rx="14" class="n"/><text y="-6" class="t">Your site</text><text y="18" class="s">Fast and online</text></g><g transform="translate(640 215)"><rect x="-80" y="-22" width="160" height="44" rx="12" class="n"/><text y="6" class="s">Backups</text></g><circle r="5" class="ok"><animateMotion dur="2.4s" repeatCount="indefinite" path="M175 95 H825"/></circle><circle r="5" class="ok"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite" path="M175 95 H825"/></circle><circle r="5" class="bad"><animateMotion dur="1.8s" begin=".6s" repeatCount="indefinite" path="M175 95 H262"/><animate attributeName="opacity" values="1;1;0" keyTimes="0;.8;1" dur="1.8s" begin=".6s" repeatCount="indefinite"/></circle><text x="220" y="70" class="s tiny">traffic</text><text x="360" y="168" class="s tiny bad-t">attacks blocked here</text></svg>
+      <svg class="arch arch-v" viewBox="0 0 340 600" role="img" aria-label="Diagram: every visit passes through TZANIX before reaching the aether-core server and your site"><path class="ln" d="M170 92 V150"/><path class="ln" d="M170 246 V300"/><path class="ln" d="M170 396 V450"/><g transform="translate(170 50)"><rect x="-130.0" y="-42.0" width="260" height="84" rx="14" class="n"/><text y="-6" class="t">Visitor</text><text y="18" class="s">Phone or computer</text></g><g transform="translate(170 198)"><rect x="-130.0" y="-48.0" width="260" height="96" rx="14" class="n acc"/><text y="-6" class="t">TZANIX</text><text y="18" class="s">Filters attacks · 24/7</text></g><g transform="translate(170 348)"><rect x="-130.0" y="-48.0" width="260" height="96" rx="14" class="n"/><text y="-6" class="t">aether-core</text><text y="18" class="s">Own server · HTTPS</text></g><g transform="translate(170 500)"><rect x="-130.0" y="-48.0" width="260" height="96" rx="14" class="n"/><text y="-6" class="t">Your site</text><text y="18" class="s">Fast and online</text></g><circle r="5" class="ok"><animateMotion dur="2.6s" repeatCount="indefinite" path="M170 92 V452"/></circle><circle r="5" class="bad"><animateMotion dur="1.6s" begin=".5s" repeatCount="indefinite" path="M170 92 V148"/><animate attributeName="opacity" values="1;1;0" keyTimes="0;.8;1" dur="1.6s" begin=".5s" repeatCount="indefinite"/></circle></svg>
+    </figure>
+    <div class="live-metrics rv" id="metrics" hidden>
+      <span class="label">This page, measured right now in your browser</span>
+      <div class="lm-grid">
+        <div><b id="m-load">–</b><span>Full load</span></div>
+        <div><b id="m-ttfb">–</b><span>Server response</span></div>
+        <div><b id="m-kb">–</b><span>Data transferred</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="proceso">
+  <div class="wrap">
+    <div class="sec-head rv"><h2>Process</h2><span class="label">From idea to live</span></div>
+    <div class="steps rv">
+      <div class="step"><span class="n">01</span><h3>Discovery</h3><p>We learn your business, who you sell to and what the site must achieve.</p></div>
+      <div class="step"><span class="n">02</span><h3>Design</h3><p>We show you how it will look on mobile and desktop before writing code.</p></div>
+      <div class="step"><span class="n">03</span><h3>Development</h3><p>We build it custom on aether-core and connect it to TZANIX.</p></div>
+      <div class="step"><span class="n">04</span><h3>Launch</h3><p>We go live on your domain and keep looking after it with you.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="nosotros" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head rv"><h2>About</h2><span class="label">Tetl · stone</span></div>
+    <div class="about">
+      <div class="rv">
+        <p class="story"><b>Tetl</b> means stone in Nahuatl. For centuries, whatever had to last was carved in stone. Today we build it on the web.</p>
+        <p class="sub">We build our own tools because a fast, secure website doesn't come from templates. It comes from carving every detail and controlling the whole infrastructure.</p>
+      </div>
+      <div class="tools rv">
+        <a href="#" data-repo="aether"><b>aether-core</b><span>Server core</span></a>
+        <a href="#" data-repo="tzanix"><b>TZANIX</b><span>24/7 security & monitoring</span></a>
+      </div>
+    </div>
+    <div class="principles">
+      <div class="principle rv"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 23 L19 9 M17 5 L23 11 L19 15 L13 9 Z"/></svg><div><h3>Hand-carved</h3><p>No templates. Every site is designed and coded for one business.</p></div></div>
+      <div class="principle rv"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 22 H24 M7 22 V12 M14 22 V12 M21 22 V12 M4 12 L14 5 L24 12 Z"/></svg><div><h3>Built to last</h3><p>Clean, lightweight code that doesn't break with every update.</p></div></div>
+      <div class="principle rv"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M14 3 L23 7 V13 C23 19 19 23 14 25 C9 23 5 19 5 13 V7 Z M10 14 L13 17 L18 11"/></svg><div><h3>Armored</h3><p>TZANIX guards every site from day one, not as an add-on.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec light" id="simbolo">
+  <div class="wrap symbol">
+    <figure class="stone rv" id="stone"><div class="tilt"><div class="obj" id="stone-obj"><img src="../img/tetl-piedra.webp" alt="Tetl symbol: a carved black stone block with copper inlays" width="310" height="340" loading="lazy"><i class="sheen"></i></div></div><figcaption class="tagline">Built to compete globally · Est. Mexico</figcaption></figure>
+    <div>
+      <span class="label rv">The symbol</span>
+      <h2 class="rv" style="margin-top:16px;max-width:14ch">A monolith, not a mold.</h2>
+      <ol class="meaning">
+        <li class="rv"><span class="n">01</span><div><h3>Carved stone</h3><p>A solid block, like sculpted obsidian. Where clay bends, stone endures: stability, permanence and precision.</p></div></li>
+        <li class="rv"><span class="n">02</span><div><h3>Modular architecture</h3><p>Interfaces are built from grids, systems and components. The cube is exactly that: a digital product assembled piece by piece.</p></div></li>
+        <li class="rv"><span class="n">03</span><div><h3>The T and the light of AI</h3><p>The cuts on the front face draw a hidden T. The copper is the technological core: artificial intelligence shaping the stone.</p></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap faq">
+    <h2 class="rv">Frequently asked questions</h2>
+    <div class="acc small rv" data-acc>
+      <details><summary>How much does it cost to work with Tetl Digital? <span class="chev"></span></summary><div class="body">It depends on what you need: a simple business site doesn't cost the same as a platform with user accounts and an AI agent. Tell us about your project and we'll send a clear quote, no fine print.</div></details>
+      <details><summary>What's included? <span class="chev"></span></summary><div class="body">Design, development, domain setup, HTTPS certificate, hosting on our servers and TZANIX protection. You don't need to buy anything separately.</div></details>
+      <details><summary>How long does it take? <span class="chev"></span></summary><div class="body">We give you a delivery date with the quote, based on scope. During development you see real progress, not just promises.</div></details>
+      <details><summary>Can I change text and photos later? <span class="chev"></span></summary><div class="body">Yes. Send us the change on WhatsApp and we'll make it, or we give you a panel to edit it yourself.</div></details>
+      <details><summary>I already have a website. Can you improve it? <span class="chev"></span></summary><div class="body">We review it, tell you what's holding it back, and rebuild it or move it to our infrastructure without losing your domain.</div></details>
+      <details><summary>Can I hire just the server or the maintenance? <span class="chev"></span></summary><div class="body">Yes. We rent servers for your site or look after the one you have, with TZANIX monitoring, updates and backups.</div></details>
+      <details><summary>Do you work with clients in the United States? <span class="chev"></span></summary><div class="body">Yes. Big's Lawn Service is in Oregon. We work remotely over video calls and WhatsApp, in English or Spanish, from Tijuana, minutes from San Diego.</div></details>
+      <details><summary>Do you build bots and systems, not just websites? <span class="chev"></span></summary><div class="body">Yes. Like for Aliado Zona Este: WhatsApp AI agents, internal dashboards and report readers connected to your website.</div></details>
+    </div>
+  </div>
+</section>
+
+<section class="foot-cta" id="contacto">
+  <div class="wrap">
+    <h2 class="rv">Let's talk</h2>
+    <div class="contact-grid">
+      <div class="rv" style="display:flex;flex-direction:column">
+        <p class="lead">Tell us about your business and we'll reply the same day.</p>
+        <div class="direct"><a data-correo href="#"></a><a data-tel href="#"></a></div>
+        <a class="pill wa-btn" data-wa href="#form">Message us on WhatsApp</a>
+      </div>
+      <form id="form" class="rv">
+        <div class="field"><label for="f-nombre">Name</label><input id="f-nombre" name="nombre" required autocomplete="name"></div>
+        <div class="field"><label for="f-negocio">Business</label><input id="f-negocio" name="negocio" required autocomplete="organization"></div>
+        <div class="field"><label for="f-tipo">What you need</label>
+          <select id="f-tipo" name="tipo"><option>New website</option><option>Rebuild my website</option><option>Server hosting or care</option><option>AI agent</option><option>AI-powered ad campaign</option><option>Design & branding</option><option>Several things</option></select>
+        </div>
+        <div class="form-foot"><small id="note">No commitment.</small><button class="pill" type="submit">Send</button></div>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><h4>Studio</h4><a href="#trabajo">Work</a><a href="#servicios">Services</a><a href="#proceso">Process</a><a href="#nosotros">About</a></div>
+      <div><h4>Contact</h4><a data-correo href="#"></a><a data-tel href="#"></a><a href="#contacto">Write to us</a></div>
+      <div><h4>Location</h4><address>Tijuana, Baja California<br>Mexico · minutes from San Diego</address></div>
+      <div data-redes><h4>Social</h4><a data-red="instagram" href="#">Instagram</a><a data-red="facebook" href="#">Facebook</a><a data-red="linkedin" href="#">LinkedIn</a><a data-red="github" href="#">GitHub</a></div>
+    </div>
+    <svg class="big" viewBox="0 0 687 204.3" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M57.1 204.3 L57.1 60.7 L83.8 42.3 L0.1 42.3 L0.1 0 L163.7 0 L163.7 42.3 L106.5 42.3 L106.5 181.1 Z M191.1 204.3 L191.1 0 L332.3 0 L332.3 42.3 L239.9 42.3 L239.9 101.9 L259.7 81.1 L324.2 81.1 L305.7 123.3 L240.2 123.3 L240.2 162.6 L339.3 162.6 L322.7 204.3 Z M549.6 204.3 L549.6 23.6 L598.5 0 L598.5 146.6 L578.1 162.6 L687.1 162.6 L669.1 204.3 Z M417 204.3 L417 60.7 L442.8 42.3 L360 42.3 L360 0 L523.1 0 L523.1 42.3 L466 42.3 L466 181.1 Z"/></svg>
+    <div class="legal"><span>© <span data-yr></span> Tetl Digital · Digital & AI product studio</span><span class="tagline">Built to compete globally · Est. Mexico</span></div>
+  </div>
+</footer>
+<script src="../tetl.js"></script>
+</body>
+</html>

@@ -150,3 +150,5 @@ footer .big{display:block;width:100%;height:auto;color:var(--ink);margin:clamp(4
 .tilt .obj img{display:block;width:100%;-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);mask-image:radial-gradient(closest-side,#000 72%,transparent 100%)}
 .tilt .sheen{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;background:radial-gradient(circle at var(--sx,30%) var(--sy,20%),rgba(255,255,255,.55),transparent 42%);-webkit-mask-image:radial-gradient(closest-side,#000 60%,transparent 90%);mask-image:radial-gradient(closest-side,#000 60%,transparent 90%)}
 @keyframes floaty{50%{translate:0 -8px}}
+.lang-sw{font-size:13px;font-weight:600;letter-spacing:.08em;padding:8px 12px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);transition:box-shadow .3s}
+.lang-sw:hover{box-shadow:inset 0 0 0 1px var(--ink)}
