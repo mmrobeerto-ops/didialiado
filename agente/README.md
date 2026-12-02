@@ -77,6 +77,29 @@ curl -X POST -H "x-admin-key: TU_CLAVE" https://TU-SERVIDOR/admin/reanudar/66400
 
 El Excel se borra del servidor en cuanto se importa, y la CURP nunca se guarda.
 
+## Muro "Nuestro equipo" (fotos de los choferes)
+
+En la página, la sección **Nuestro equipo** muestra a los choferes que ya manejan con nosotros: foto, nombre con inicial
+(ej. "Jorge C."), su comentario y los viajes de su última semana según el reporte de DiDi.
+
+1. El chofer pone su celular, sube su foto y escribe un comentario. Solo se aceptan celulares que aparecen en el reporte de DiDi.
+2. La foto se recorta a 600×600 y se le borran los datos ocultos (ubicación GPS, etc.).
+3. Queda **pendiente** hasta que la apruebas en el panel: `https://didialiadotijuana.com/admin-equipo.html` (pide `ADMIN_KEY`).
+4. En el mismo panel se sube el Excel semanal de DiDi para actualizar choferes y viajes.
+
+Nunca se publica el teléfono ni la CURP. Si el chofer vuelve a mandar foto, regresa a revisión y la anterior se borra.
+
+### Instalar en el servidor (Ubuntu + nginx, junto a la página)
+
+```bash
+cd /opt/sitios/didialiado && git pull
+bash agente/instalar-servidor.sh
+```
+
+El script crea el entorno de Python, el `.env` con una clave nueva (la muestra al final), el servicio `agente-zona-este`
+y agrega a nginx las rutas `/api/` y `/admin/`. Se puede volver a correr para actualizar; no borra datos.
+Datos y fotos quedan en `/var/lib/zona-este/`.
+
 ## 5. Plantilla de recordatorio (Meta)
 
 WhatsApp solo permite escribir primero a alguien que no te ha escrito en 24 horas usando una **plantilla aprobada**. Crea en WhatsApp Manager una plantilla de tipo *Utility*, idioma español (México), por ejemplo:
