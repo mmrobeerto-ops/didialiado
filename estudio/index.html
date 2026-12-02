@@ -35,11 +35,16 @@
 .reel .view{position:relative;flex:1;overflow:hidden}
 .reel .view img{width:100%;animation:reel 48s ease-in-out infinite alternate}
 @keyframes reel{0%,5%{transform:translateY(0)}95%,100%{transform:translateY(calc(-100% + var(--vh,600px)))}}
-.play{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:0;background:rgba(14,16,19,.86);cursor:pointer;display:grid;place-items:center;transition:transform .4s var(--ease),opacity .4s var(--ease);z-index:3;opacity:0}
-.reel:hover .play,.play:focus-visible,.play[data-state="play"]{opacity:1}
-.play:hover{transform:scale(1.06)}
-.play::before{content:"";width:0;height:0;border-left:20px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:5px}
-.play[data-state="pause"]::before{width:18px;height:22px;border:0;margin:0;background:linear-gradient(90deg,#fff 0 6px,transparent 6px 12px,#fff 12px 18px)}
+.play{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:0;background:rgba(20,20,20,.88);cursor:pointer;display:grid;place-items:center;transition:transform .5s var(--ease),background .4s var(--ease);z-index:3}
+.play:hover{transform:scale(1.08);background:var(--ink)}
+.play::before{content:"";width:0;height:0;border-left:22px solid #F4F1EA;border-top:13px solid transparent;border-bottom:13px solid transparent;margin-left:6px}
+.play span{position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);color:#F4F1EA;background:rgba(20,20,20,.88);padding:6px 14px;border-radius:999px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.modal{position:fixed;inset:0;z-index:100;background:#0B0B0A;display:grid;place-items:center;padding:72px 0}
+.modal[hidden]{display:none}
+.modal video{width:min(100%,calc((100vh - 144px) * 16 / 9));aspect-ratio:16/9;background:#000;display:block}
+.close{position:absolute;top:18px;right:18px;width:48px;height:48px;border:0;background:none;cursor:pointer}
+.close::before,.close::after{content:"";position:absolute;left:12px;right:12px;top:23px;height:2px;background:#fff;transform:rotate(45deg)}
+.close::after{transform:rotate(-45deg)}
 .reel-cap{display:flex;justify-content:space-between;gap:16px;padding-top:16px;font-size:15px;color:var(--ink-2)}
 .reel-cap b{color:var(--ink);font-weight:500}
 .live{display:inline-flex;align-items:center;gap:8px}
@@ -59,7 +64,7 @@
 .client:hover{color:var(--ink)}
 .client small{display:block;font-weight:400;font-size:13px;letter-spacing:0;margin-top:6px}
 .client.you{color:var(--ink-2);font-weight:500}
-.client.you:hover{color:var(--ink)}
+.client.you:hover{color:var(--copper-2)}
 .clients-cap{grid-column:1/-1;padding-top:20px}
 
 /* Casos a todo lo ancho */
@@ -80,12 +85,13 @@
 /* Banda TZANIX */
 .band{background:var(--dark);color:#fff}
 .band .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,96px)}
-.band .label{color:#8B9096}
+.band .label{color:var(--copper)}
+.tz-logo{width:clamp(180px,18vw,260px);height:auto}
 .band h2{margin-top:16px;max-width:14ch}
 .band p{color:#B4B9BF;margin-top:24px;max-width:44ch;font-size:clamp(17px,1.4vw,19px)}
 .band .more{color:#fff;margin-top:32px}
 .specs{list-style:none;align-self:end}
-.specs li{display:flex;justify-content:space-between;gap:24px;padding:18px 0;border-top:1px solid #2A2E33;font-size:17px}
+.specs li{display:flex;justify-content:space-between;gap:24px;padding:18px 0;border-top:1px solid #2E2C29;font-size:17px}
 .specs li span{color:#8B9096;text-align:right}
 
 /* Proceso */
@@ -108,9 +114,13 @@
 .tools span{color:var(--ink-2);font-size:15px;text-align:right}
 .principles{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,28px);margin-top:clamp(56px,7vw,96px)}
 .principle{background:var(--soft);border-radius:4px;padding:clamp(24px,3vw,40px);min-height:240px;display:flex;flex-direction:column;justify-content:space-between}
-.principle svg{width:28px;height:28px}
+.principle svg{width:28px;height:28px;color:var(--copper-2)}
 .principle h3{font-size:clamp(22px,2vw,28px);font-weight:500;letter-spacing:-.03em;margin-top:48px}
 .principle p{color:var(--ink-2);font-size:16px;margin-top:6px}
+
+.stone{background:var(--soft);border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:clamp(40px,6vw,88px) 24px;align-self:stretch}
+.stone img{width:min(100%,380px);-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);mask-image:radial-gradient(closest-side,#000 72%,transparent 100%)}
+.stone figcaption{text-align:center}
 
 /* Preguntas */
 .faq{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,96px)}
@@ -130,7 +140,7 @@
   .reel{aspect-ratio:4/5}
   .reel .browser{width:min(72%,340px);height:90%;border-radius:30px 30px 0 0;box-shadow:0 0 0 7px #0A0A0A,0 40px 80px -20px rgba(0,0,0,.5)}
   .reel .browser .bar{display:none}
-  .play{opacity:1;width:72px;height:72px;margin:-36px 0 0 -36px}
+  .play{width:76px;height:76px;margin:-38px 0 0 -38px}
   .intro .wrap,.svc,.band .wrap,.about,.faq,.contact-grid,.case-info{grid-template-columns:1fr}
   .case .stage{aspect-ratio:4/5}
   .case .stage .browser{transform:translateY(-14%)}
@@ -157,7 +167,7 @@
 <body>
 <header class="nav" id="nav">
   <div class="wrap">
-    <a href="#top" class="logo" aria-label="Tetl, inicio"><svg viewBox="0 0 168.8 64" aria-hidden="true"><path class="m" fill="currentColor" fill-rule="evenodd" d="M11 7 L41 3 L59 15 L61 44 L45 61 L14 59 L3 37 Z M17 19 L47 19 L43.5 26.5 L35.5 26.5 L35.5 49 L28.5 49 L28.5 26.5 L17 26.5 Z"/><path fill="currentColor" transform="translate(82 18) scale(.7)" d="M0 0 L32 0 L28 8 L20 8 L20 40 L12 40 L12 8 L0 8 Z M36 0 L62 0 L58 8 L44 8 L44 16 L56 16 L52 24 L44 24 L44 32 L62 32 L58 40 L36 40 Z M65 0 L97 0 L93 8 L85 8 L85 40 L77 40 L77 8 L65 8 Z M100 0 L108 0 L108 32 L124 32 L120 40 L100 40 Z"/></svg></a>
+    <a href="#top" class="logo" aria-label="Tetl, inicio"><svg viewBox="0 0 168.8 64" aria-hidden="true"><g class="m"><path fill="currentColor" d="M9 5 H55 Q57 5 57 7 V15 H7 V7 Q7 5 9 5 Z"/><path fill="currentColor" d="M5 18 H25 V32 L20 41 V59 H10 Q5 59 5 54 Z"/><path fill="currentColor" d="M59 19.7 V54 Q59 59 54 59 H46 V29 Z"/><path fill="currentColor" d="M23 44 H44 V59 H23 Z"/><path style="fill:var(--copper)" d="M27 18 H58 L44 28 H27 Z"/><path style="fill:var(--copper)" d="M44 31 V41.5 H22.5 Z"/></g><path fill="currentColor" transform="translate(82 18) scale(.7)" d="M0 0 L32 0 L28 8 L20 8 L20 37 L12 40 L12 8 L0 8 Z M36 0 L62 0 L58 8 L44 8 L44 16 L56 16 L52 24 L44 24 L44 32 L62 32 L58 40 L36 40 Z M65 0 L97 0 L93 8 L85 8 L85 37 L77 40 L77 8 L65 8 Z M100 0 L108 0 L108 32 L124 32 L120 40 L100 40 Z"/></svg></a>
     <div class="nav-r">
       <ul><li><a href="#trabajo">Trabajo</a></li><li><a href="#servicios">Servicios</a></li><li><a href="#proceso">Proceso</a></li><li><a href="#nosotros">Nosotros</a></li></ul>
       <a href="#contacto" class="pill">Contacto</a>
@@ -174,7 +184,8 @@
 
 <section class="hero">
   <div class="wrap">
-    <h1 class="rv">Creamos plataformas web ultrarrápidas y blindadas.</h1>
+    <p class="tagline rv">Estudio de productos digitales e IA</p>
+    <h1 class="rv" style="margin-top:24px">Creamos plataformas web ultrarrápidas y blindadas.</h1>
     <div class="hero-row rv">
       <p>Estudio de diseño y desarrollo web en Tijuana. Servidores propios y protección 24/7 con TZANIX en cada proyecto.</p>
       <a href="#trabajo" class="more"><span>Ver nuestro trabajo</span><i>→</i></a>
@@ -188,10 +199,14 @@
       <div class="bar"><i></i><i></i><i></i></div>
       <div class="view"><picture><source media="(max-width:960px)" srcset="img/aliado-reel-movil.webp" width="600" height="8000"><img src="img/aliado-reel.webp" alt="Recorrido por la página de Aliado Zona Este" width="960" height="4800" fetchpriority="high"></picture></div>
     </a>
-    <button class="play" id="play" type="button" aria-label="Pausar recorrido"></button>
+    <button class="play" id="play" type="button" aria-label="Ver showreel de Tetl"><span>Showreel</span></button>
   </div>
   <figcaption class="reel-cap"><span><b>Aliado Zona Este</b> · didialiadotijuana.com</span><span class="live">En vivo</span></figcaption>
 </figure>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Showreel de Tetl" hidden>
+  <button class="close" id="close" type="button" aria-label="Cerrar"></button>
+  <video id="vid" controls playsinline preload="none" poster="video/tetl-showreel-poster.webp"></video>
+</div>
 
 <section class="sec" id="servicios">
   <div class="wrap svc">
@@ -260,8 +275,9 @@
 <section class="band sec">
   <div class="wrap">
     <div class="rv">
-      <span class="label">Infraestructura y Defensa</span>
-      <h2>TZANIX protege cada sitio que entregamos.</h2>
+      <img class="tz-logo" src="marca/tzanix/tzanix-logo-crema.png" alt="TZANIX" width="1044" height="493" loading="lazy">
+      <span class="label" style="display:block;margin-top:40px">Infraestructura y Defensa</span>
+      <h2>Protegemos cada sitio que entregamos.</h2>
       <p>Tu página no vive en un hosting compartido con miles de desconocidos. Corre en nuestros servidores y TZANIX vigila el tráfico día y noche para frenar ataques antes de que lleguen.</p>
       <a href="#" data-repo="tzanix" class="more"><span>Conoce TZANIX</span><i>→</i></a>
     </div>
@@ -294,11 +310,12 @@
       <div class="rv">
         <p class="story"><b>Tetl</b> significa piedra en náhuatl. Durante siglos, lo que tenía que durar se tallaba en piedra. Hoy lo construimos en la web.</p>
         <p class="sub">Hacemos nuestras propias herramientas porque una página rápida y segura no se logra con plantillas, sino tallando cada detalle y controlando toda la infraestructura.</p>
+        <div class="tools" style="margin-top:40px">
+          <a href="#" data-repo="aether"><b>aether-core</b><span>Núcleo de servidores</span></a>
+          <a href="#" data-repo="tzanix"><b>TZANIX</b><span>Seguridad y monitoreo 24/7</span></a>
+        </div>
       </div>
-      <div class="tools rv">
-        <a href="#" data-repo="aether"><b>aether-core</b><span>Núcleo de servidores</span></a>
-        <a href="#" data-repo="tzanix"><b>TZANIX</b><span>Seguridad y monitoreo 24/7</span></a>
-      </div>
+      <figure class="stone rv"><img src="img/tetl-piedra.webp" alt="Símbolo de Tetl tallado en piedra negra con incrustaciones de cobre" width="310" height="340" loading="lazy"><figcaption class="tagline">Hecho para competir en el mundo · Est. México</figcaption></figure>
     </div>
     <div class="principles">
       <div class="principle rv"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 23 L19 9 M17 5 L23 11 L19 15 L13 9 Z"/></svg><div><h3>Tallado a mano</h3><p>Sin plantillas. Cada página se diseña y se programa para un solo negocio.</p></div></div>
@@ -351,8 +368,8 @@
       <div><h4>Ubicación</h4><address>Tijuana, Baja California<br>México</address></div>
       <div data-redes><h4>Redes</h4><a data-red="instagram" href="#">Instagram</a><a data-red="facebook" href="#">Facebook</a><a data-red="linkedin" href="#">LinkedIn</a><a data-red="github" href="#">GitHub</a></div>
     </div>
-    <svg class="big" viewBox="0 0 124 40" aria-hidden="true"><path fill="currentColor" d="M0 0 L32 0 L28 8 L20 8 L20 40 L12 40 L12 8 L0 8 Z M36 0 L62 0 L58 8 L44 8 L44 16 L56 16 L52 24 L44 24 L44 32 L62 32 L58 40 L36 40 Z M65 0 L97 0 L93 8 L85 8 L85 40 L77 40 L77 8 L65 8 Z M100 0 L108 0 L108 32 L124 32 L120 40 L100 40 Z"/></svg>
-    <div class="legal"><span>© <span data-yr></span> Tetl · <em>tetl</em>, piedra en náhuatl</span><span>Protegido por TZANIX</span></div>
+    <svg class="big" viewBox="0 0 124 40" aria-hidden="true"><path fill="currentColor" d="M0 0 L32 0 L28 8 L20 8 L20 37 L12 40 L12 8 L0 8 Z M36 0 L62 0 L58 8 L44 8 L44 16 L56 16 L52 24 L44 24 L44 32 L62 32 L58 40 L36 40 Z M65 0 L97 0 L93 8 L85 8 L85 37 L77 40 L77 8 L65 8 Z M100 0 L108 0 L108 32 L124 32 L120 40 L100 40 Z"/></svg>
+    <div class="legal"><span>© <span data-yr></span> Tetl · Estudio de productos digitales e IA</span><span class="tagline">Hecho para competir en el mundo · Est. México</span></div>
   </div>
 </footer>
 <script src="tetl.js"></script>

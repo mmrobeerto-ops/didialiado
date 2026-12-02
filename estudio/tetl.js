@@ -65,15 +65,31 @@ const CONFIG = {
     if (d.open) $$("details", g).forEach(o => { if (o !== d) o.open = false; });
   })));
 
-  // Reel: altura visible + botón de pausa
+  // Reel: altura visible para el recorrido animado
   const reel = $("#reel");
   if (reel) {
-    const view = $(".view", reel), img = $("img", view), play = $("#play");
+    const view = $(".view", reel), img = $("img", view);
     const setVh = () => img.style.setProperty("--vh", view.clientHeight + "px");
     addEventListener("resize", setVh); img.complete ? setVh() : img.addEventListener("load", setVh); setVh();
-    let paused = reduce;
-    const sync = () => { img.style.animationPlayState = paused ? "paused" : "running"; play.setAttribute("aria-label", paused ? "Reproducir recorrido" : "Pausar recorrido"); play.dataset.state = paused ? "play" : "pause"; };
-    play.addEventListener("click", () => { paused = !paused; sync(); }); sync();
+  }
+
+  // Showreel a pantalla completa
+  const modal = $("#modal"), vid = $("#vid"), play = $("#play");
+  if (modal && play) {
+    const open = () => {
+      if (!vid.src) {
+        const mp4 = !!vid.canPlayType('video/mp4; codecs="avc1.42E01E"');
+        vid.src = !mp4 ? "video/tetl-showreel-ligero.webm" : innerWidth < 900 ? "video/tetl-showreel-ligero.mp4" : "video/tetl-showreel.mp4";
+      }
+      modal.hidden = false; document.body.style.overflow = "hidden";
+      vid.currentTime = 0; vid.play().catch(() => {}); $("#close").focus();
+    };
+    const close = () => { vid.pause(); modal.hidden = true; document.body.style.overflow = ""; play.focus(); };
+    play.addEventListener("click", open);
+    $("#close").addEventListener("click", close);
+    modal.addEventListener("click", e => { if (e.target === modal) close(); });
+    vid.addEventListener("ended", close);
+    addEventListener("keydown", e => { if (e.key === "Escape" && !modal.hidden) close(); });
   }
 
   window.TETL = { CONFIG, ext };
