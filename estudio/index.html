@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TEX · Plataformas web ultrarrápidas y blindadas</title>
-<meta name="description" content="TEX diseña y desarrolla plataformas web ultrarrápidas, sobre servidores propios y protegidas 24/7 por TZANIX.">
+<title>Tetl · Plataformas web ultrarrápidas y blindadas</title>
+<meta name="description" content="Tetl diseña y desarrolla plataformas web ultrarrápidas, sobre servidores propios y protegidas 24/7 por TZANIX.">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -92,6 +92,7 @@ h2{font-size:clamp(30px,3.6vw,52px);letter-spacing:-.04em;line-height:1.05;font-
 /* Nosotros */
 .about{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,80px)}
 .about p{font-size:clamp(20px,2vw,28px);letter-spacing:-.025em;line-height:1.3}
+.word{font-style:normal;font-weight:600}
 .about p+p{margin-top:24px;font-size:17px;letter-spacing:0;line-height:1.55;color:var(--ink-2)}
 .tools{border-top:1px solid var(--line);align-self:start}
 .tools a{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:22px 0;border-bottom:1px solid var(--line);transition:padding .5s var(--ease)}
@@ -151,7 +152,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 <header class="nav" id="nav">
   <div class="wrap">
-    <a href="#top" class="logo">TEX</a>
+    <a href="#top" class="logo">Tetl</a>
     <ul>
       <li><a href="#trabajo">Trabajo</a></li>
       <li><a href="#servicios">Servicios</a></li>
@@ -234,11 +235,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 <section class="sec" id="nosotros" style="padding-top:0">
   <div class="wrap">
-    <div class="sec-head rv"><h2>Nosotros</h2><span class="label">Tijuana, B.C.</span></div>
+    <div class="sec-head rv"><h2>Nosotros</h2><span class="label">Tetl · piedra</span></div>
     <div class="about">
       <div class="rv">
-        <p>Somos un estudio pequeño que diseña, programa y cuida sus propios proyectos.</p>
-        <p>Construimos nuestras herramientas porque una página rápida y segura no se logra con plantillas, sino con control total de la infraestructura.</p>
+        <p><em class="word">Tetl</em> significa piedra en náhuatl. Durante siglos, lo que tenía que durar se tallaba en piedra. Hoy lo construimos en la web.</p>
+        <p>Somos un estudio pequeño que diseña, programa y cuida sus propios proyectos. Hacemos nuestras herramientas porque una página rápida y segura no se logra con plantillas, sino tallando cada detalle y controlando toda la infraestructura.</p>
       </div>
       <div class="tools rv">
         <a href="#" data-repo="aether"><b>aether-core</b><span>Núcleo de servidores</span></a>
@@ -277,7 +278,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </main>
 
 <footer>
-  <div class="wrap"><span>© <span id="yr"></span> TEX</span><span>Protegido por TZANIX</span></div>
+  <div class="wrap"><span>© <span id="yr"></span> Tetl</span><span>Protegido por TZANIX</span></div>
 </footer>
 
 <script>
@@ -297,7 +298,7 @@ const ext = (a, url) => { a.href = url; a.target = "_blank"; a.rel = "noopener";
 if (CONFIG.correo) { const m = document.getElementById("mail"); m.href = "mailto:" + CONFIG.correo; m.textContent = CONFIG.correo; m.hidden = false; }
 if (CONFIG.telefono) { const t = document.getElementById("tel"); t.href = "tel:" + CONFIG.telefono.replace(/\s/g, ""); t.textContent = CONFIG.telefono; t.hidden = false; }
 const wa = txt => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(txt)}`;
-if (CONFIG.whatsapp) ext(document.getElementById("wa"), wa("Hola, quiero hablar de un proyecto con TEX."));
+if (CONFIG.whatsapp) ext(document.getElementById("wa"), wa("Hola, quiero hablar de un proyecto con Tetl."));
 
 if (CONFIG.lawn.url) ext(document.getElementById("lawn-card"), CONFIG.lawn.url);
 if (CONFIG.lawn.imagen) document.getElementById("lawn-media").innerHTML = `<img src="${CONFIG.lawn.imagen}" alt="Big's Lawn Service" loading="lazy">`;
