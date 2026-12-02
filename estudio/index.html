@@ -4,231 +4,285 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tetl · Plataformas web ultrarrápidas y blindadas</title>
-<meta name="description" content="Tetl diseña y desarrolla plataformas web ultrarrápidas, sobre servidores propios y protegidas 24/7 por TZANIX.">
+<meta name="description" content="Tetl es un estudio de diseño y desarrollo web en Tijuana. Plataformas ultrarrápidas sobre servidores propios, protegidas 24/7 por TZANIX.">
 <meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="marca/tetl-app.svg" type="image/svg+xml">
+<link rel="icon" href="marca/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="marca/apple-touch-icon.png">
+<meta property="og:title" content="Tetl · Plataformas web ultrarrápidas y blindadas">
+<meta property="og:description" content="Tetl es un estudio de diseño y desarrollo web en Tijuana. Plataformas ultrarrápidas sobre servidores propios, protegidas 24/7 por TZANIX.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="marca/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tetl.css">
 <style>
-:root{
-  --bg:#FFFFFF; --ink:#0A0A0A; --ink-2:#6B6B6B; --ink-3:#A3A3A3;
-  --line:#E8E8E8; --soft:#F5F5F4;
-  --gutter:clamp(16px,4vw,64px);
-  --ease:cubic-bezier(.25,.1,.25,1);
-  --sans:"Inter Tight",system-ui,-apple-system,sans-serif;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:inherit;text-decoration:none}
-img{display:block;max-width:100%;height:auto}
-::selection{background:var(--ink);color:var(--bg)}
-.wrap{max-width:1440px;margin:0 auto;padding:0 var(--gutter)}
-.label{font-size:13px;color:var(--ink-2);letter-spacing:.01em}
+/* Portada */
+.hero{padding:clamp(72px,11vw,168px) 0 clamp(48px,6vw,88px)}
+.hero h1{max-width:13ch}
+.hero-row{display:flex;justify-content:space-between;align-items:end;gap:32px;flex-wrap:wrap;margin-top:clamp(32px,4vw,56px)}
+.hero-row p{font-size:clamp(17px,1.4vw,20px);color:var(--ink-2);max-width:42ch}
 
-/* Navegación */
-.nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);backdrop-filter:saturate(180%) blur(12px);-webkit-backdrop-filter:saturate(180%) blur(12px);transition:box-shadow .4s var(--ease)}
-.nav.scrolled{box-shadow:0 1px 0 var(--line)}
-.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
-.logo{font-weight:600;font-size:20px;letter-spacing:-.03em}
-.nav ul{display:flex;gap:36px;list-style:none;font-size:15px}
-.nav ul a{color:var(--ink-2);transition:color .3s var(--ease)}
-.nav ul a:hover{color:var(--ink)}
-.menu-btn{display:none;background:none;border:0;font:inherit;font-size:15px;cursor:pointer;color:var(--ink);padding:12px 0}
-.menu{display:none}
+/* Reel a todo lo ancho */
+.reel{position:relative;background:#FF5F14;aspect-ratio:16/8;overflow:hidden;display:grid;place-items:center}
+.reel .browser{width:min(74%,1100px);height:84%;align-self:end;border-radius:14px 14px 0 0;display:flex;flex-direction:column}
+.reel .browser .bar{flex:none}
+.reel .view{position:relative;flex:1;overflow:hidden}
+.reel .view img{width:100%;animation:reel 48s ease-in-out infinite alternate}
+@keyframes reel{0%,5%{transform:translateY(0)}95%,100%{transform:translateY(calc(-100% + var(--vh,600px)))}}
+.play{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:0;background:rgba(14,16,19,.86);cursor:pointer;display:grid;place-items:center;transition:transform .4s var(--ease),opacity .4s var(--ease);z-index:3;opacity:0}
+.reel:hover .play,.play:focus-visible,.play[data-state="play"]{opacity:1}
+.play:hover{transform:scale(1.06)}
+.play::before{content:"";width:0;height:0;border-left:20px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:5px}
+.play[data-state="pause"]::before{width:18px;height:22px;border:0;margin:0;background:linear-gradient(90deg,#fff 0 6px,transparent 6px 12px,#fff 12px 18px)}
+.reel-cap{display:flex;justify-content:space-between;gap:16px;padding-top:16px;font-size:15px;color:var(--ink-2)}
+.reel-cap b{color:var(--ink);font-weight:500}
+.live{display:inline-flex;align-items:center;gap:8px}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#1DB954;box-shadow:0 0 0 3px rgba(29,185,84,.18)}
 
-/* Enlace con subrayado animado */
-.ul{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .5s var(--ease);padding-bottom:2px}
-.ul:hover{background-size:100% 1px}
+/* Intro gris */
+.intro{background:var(--soft)}
+.intro .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,96px);align-items:start}
+.intro h2{max-width:16ch}
+.intro p{font-size:clamp(18px,1.5vw,21px);color:var(--ink);max-width:44ch;margin-bottom:36px}
 
-/* Hero */
-.hero{padding:clamp(80px,14vw,200px) 0 clamp(64px,9vw,120px)}
-h1{font-size:clamp(40px,7.2vw,116px);line-height:1;letter-spacing:-.045em;font-weight:500;max-width:14ch}
-.hero-sub{display:flex;justify-content:space-between;align-items:end;gap:32px;flex-wrap:wrap;margin-top:clamp(40px,5vw,72px)}
-.hero-sub p{font-size:clamp(17px,1.5vw,20px);color:var(--ink-2);max-width:40ch}
-.clients{display:flex;gap:28px;flex-wrap:wrap;align-items:center;font-size:15px}
-.clients span{color:var(--ink-3)}
+/* Servicios + clientes */
+.svc{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,96px)}
+.clients{display:grid;grid-template-columns:repeat(3,1fr);align-content:start;border-top:1px solid var(--line)}
+.client{aspect-ratio:3/2;display:grid;place-items:center;text-align:center;padding:16px;border-bottom:1px solid var(--line);color:var(--ink-3);font-weight:600;letter-spacing:-.02em;font-size:clamp(16px,1.4vw,20px);line-height:1.1;transition:color .4s var(--ease)}
+.client+.client{border-left:1px solid var(--line)}
+.client:hover{color:var(--ink)}
+.client small{display:block;font-weight:400;font-size:13px;letter-spacing:0;margin-top:6px}
+.client.you{color:var(--ink-2);font-weight:500}
+.client.you:hover{color:var(--ink)}
+.clients-cap{grid-column:1/-1;padding-top:20px}
 
-/* Secciones */
-.sec{padding:clamp(80px,11vw,160px) 0}
-.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:24px;margin-bottom:clamp(36px,5vw,64px);flex-wrap:wrap}
-h2{font-size:clamp(30px,3.6vw,52px);letter-spacing:-.04em;line-height:1.05;font-weight:500}
+/* Casos a todo lo ancho */
+.case{margin-bottom:clamp(72px,9vw,140px)}
+.case .stage{aspect-ratio:16/8}
+.case .stage img{transition:transform 1.4s var(--ease)}
+.case:hover .stage .browser img{transform:scale(1.02)}
+.case-info{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;padding-top:24px;align-items:start}
+.case-info h3{font-size:clamp(28px,3vw,44px);font-weight:500;letter-spacing:-.04em;line-height:1.05}
+.case-info p{font-size:clamp(17px,1.4vw,20px);margin-bottom:6px}
+.case-info .tags{color:var(--ink-2);font-size:16px;margin-bottom:18px}
+.bg-orange{background:#FF5F14}
+.bg-green{background:#1F6B3A}
+.pending{color:#fff;text-align:center}
+.pending b{display:block;font-size:clamp(32px,5vw,72px);font-weight:600;letter-spacing:-.05em;line-height:1}
+.pending small{display:block;margin-top:14px;font-size:14px;opacity:.7}
 
-/* Portafolio asimétrico */
-.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(16px,2vw,28px);row-gap:clamp(48px,6vw,88px)}
-.card{display:block;grid-column:span 7}
-.card.tall{grid-column:span 5;display:flex;flex-direction:column}
-.card.wide{grid-column:span 5}
-.card.wide2{grid-column:span 7}
-.media{position:relative;overflow:hidden;border-radius:6px;background:var(--soft);aspect-ratio:16/10}
-.card.tall .media{aspect-ratio:auto;flex:1;min-height:320px}
-.media img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform 1.2s var(--ease)}
-.card:hover .media img{transform:scale(1.025)}
-.media .phone{position:absolute;inset:0;display:grid;place-items:center;background:#F0EEEA}
-.media .phone img{width:auto;height:84%;aspect-ratio:390/844;border-radius:22px;box-shadow:0 0 0 6px #0A0A0A,0 24px 48px -16px rgba(0,0,0,.35)}
-.card:hover .media .phone img{transform:translateY(-6px)}
-.meta{display:flex;justify-content:space-between;gap:16px;margin-top:16px;font-size:15px}
-.meta b{font-weight:500}
-.meta span{color:var(--ink-2)}
-.card .result{color:var(--ink-2);font-size:15px;margin-top:4px;max-width:52ch}
-.pending{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--ink-3);font-size:14px}
-.pending b{display:block;color:var(--ink);font-size:clamp(24px,2.6vw,36px);font-weight:500;letter-spacing:-.035em;margin-bottom:6px}
+/* Banda TZANIX */
+.band{background:var(--dark);color:#fff}
+.band .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,96px)}
+.band .label{color:#8B9096}
+.band h2{margin-top:16px;max-width:14ch}
+.band p{color:#B4B9BF;margin-top:24px;max-width:44ch;font-size:clamp(17px,1.4vw,19px)}
+.band .more{color:#fff;margin-top:32px}
+.specs{list-style:none;align-self:end}
+.specs li{display:flex;justify-content:space-between;gap:24px;padding:18px 0;border-top:1px solid #2A2E33;font-size:17px}
+.specs li span{color:#8B9096;text-align:right}
 
-/* Servicios */
-.caps{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink)}
-.cap{padding:28px 28px 0 0}
-.cap+.cap{padding-left:28px;border-left:1px solid var(--line)}
-.cap h3{font-size:20px;font-weight:500;letter-spacing:-.02em;margin-bottom:10px}
-.cap p{color:var(--ink-2);font-size:15.5px}
-
-.defense{margin-top:clamp(56px,7vw,96px);background:var(--ink);color:#fff;border-radius:6px;padding:clamp(28px,5vw,72px);display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,5vw,80px)}
-.defense .label{color:#8A8A8A}
-.defense h3{font-size:clamp(28px,3.2vw,46px);font-weight:500;letter-spacing:-.04em;line-height:1.05;margin-top:14px}
-.defense p{color:#B5B5B5;margin-top:18px;max-width:44ch}
-.defense ul{list-style:none;align-self:end}
-.defense li{display:flex;justify-content:space-between;gap:24px;padding:16px 0;border-top:1px solid #2A2A2A;font-size:16px}
-.defense li span{color:#8A8A8A;text-align:right}
+/* Proceso */
+.steps{display:grid;grid-template-columns:repeat(4,1fr)}
+.step{padding:28px 28px 0 0;border-top:1px solid var(--ink)}
+.step+.step{padding-left:28px}
+.step .n{font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.step h3{font-size:22px;font-weight:500;letter-spacing:-.025em;margin:44px 0 10px}
+.step p{color:var(--ink-2);font-size:16px}
 
 /* Nosotros */
-.about{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,80px)}
-.about p{font-size:clamp(20px,2vw,28px);letter-spacing:-.025em;line-height:1.3}
-.word{font-style:normal;font-weight:600}
-.about p+p{margin-top:24px;font-size:17px;letter-spacing:0;line-height:1.55;color:var(--ink-2)}
+.about{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,96px)}
+.about .story{font-size:clamp(24px,2.6vw,38px);letter-spacing:-.035em;line-height:1.2}
+.about .story b{font-weight:600}
+.about .sub{color:var(--ink-2);margin-top:24px;max-width:48ch}
 .tools{border-top:1px solid var(--line);align-self:start}
 .tools a{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:22px 0;border-bottom:1px solid var(--line);transition:padding .5s var(--ease)}
 .tools a:hover{padding-left:10px}
-.tools b{font-weight:500;font-size:20px;letter-spacing:-.02em}
+.tools b{font-weight:500;font-size:22px;letter-spacing:-.025em}
 .tools span{color:var(--ink-2);font-size:15px;text-align:right}
+.principles{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,28px);margin-top:clamp(56px,7vw,96px)}
+.principle{background:var(--soft);border-radius:4px;padding:clamp(24px,3vw,40px);min-height:240px;display:flex;flex-direction:column;justify-content:space-between}
+.principle svg{width:28px;height:28px}
+.principle h3{font-size:clamp(22px,2vw,28px);font-weight:500;letter-spacing:-.03em;margin-top:48px}
+.principle p{color:var(--ink-2);font-size:16px;margin-top:6px}
+
+/* Preguntas */
+.faq{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,96px)}
+.faq .acc{border-top:1px solid var(--line)}
 
 /* Contacto */
-.contact{border-top:1px solid var(--line)}
-.contact h2{font-size:clamp(48px,9vw,148px);letter-spacing:-.055em;line-height:.95}
-.contact-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(32px,5vw,80px);margin-top:clamp(40px,5vw,72px)}
-.direct{display:flex;flex-direction:column;gap:14px;font-size:clamp(18px,1.6vw,22px)}
-.direct .label{margin-bottom:6px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;border-radius:999px;background:var(--ink);color:#fff;font:inherit;font-size:16px;font-weight:500;border:0;cursor:pointer;transition:opacity .3s var(--ease)}
-.btn:hover{opacity:.82}
-.btn-wa{align-self:flex-start;margin-top:8px}
+.contact-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,96px);margin-top:clamp(36px,4vw,56px)}
+.wa-btn{margin-top:28px;align-self:start}
 .field{border-bottom:1px solid var(--line);transition:border-color .3s var(--ease)}
 .field:focus-within{border-color:var(--ink)}
-.field label{display:block;font-size:13px;color:var(--ink-2);padding-top:18px}
-.field input,.field select{width:100%;border:0;outline:none;background:none;font:inherit;font-size:20px;padding:6px 0 14px;color:var(--ink);letter-spacing:-.01em;border-radius:0;-webkit-appearance:none;appearance:none}
+.field label{display:block;font-size:14px;color:var(--ink-2);padding-top:18px}
+.field input,.field select{width:100%;border:0;outline:none;background:none;font:inherit;font-size:20px;padding:6px 0 14px;color:var(--ink);border-radius:0;-webkit-appearance:none;appearance:none}
 .form-foot{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:28px;flex-wrap:wrap}
 .form-foot small{color:var(--ink-2);font-size:14px}
 
-footer{padding:40px 0 48px;font-size:14px;color:var(--ink-2);border-top:1px solid var(--line)}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-
-/* Aparición suave */
-.rv{opacity:0;transform:translateY(16px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
-.rv.in{opacity:1;transform:none}
-
 @media (max-width:960px){
-  .nav ul{display:none}.menu-btn{display:block}
-  .menu{display:block;position:fixed;inset:72px 0 0;background:var(--bg);padding:24px var(--gutter);z-index:19;opacity:0;pointer-events:none;transition:opacity .4s var(--ease)}
-  .menu.open{opacity:1;pointer-events:auto}
-  .menu a{display:block;font-size:36px;letter-spacing:-.04em;padding:10px 0;border-bottom:1px solid var(--line)}
-  .card,.card.tall,.card.wide,.card.wide2{grid-column:1/-1}
-  .card.tall .media{aspect-ratio:4/5;flex:none;min-height:0}
-  .caps{grid-template-columns:1fr 1fr}
-  .cap:nth-child(3){padding-left:0;border-left:0}
-  .cap:nth-child(n+3){padding-top:36px}
-  .defense,.about,.contact-grid{grid-template-columns:1fr}
+  .reel{aspect-ratio:4/5}
+  .reel .browser{width:min(72%,340px);height:90%;border-radius:30px 30px 0 0;box-shadow:0 0 0 7px #0A0A0A,0 40px 80px -20px rgba(0,0,0,.5)}
+  .reel .browser .bar{display:none}
+  .play{opacity:1;width:72px;height:72px;margin:-36px 0 0 -36px}
+  .intro .wrap,.svc,.band .wrap,.about,.faq,.contact-grid,.case-info{grid-template-columns:1fr}
+  .case .stage{aspect-ratio:4/5}
+  .case .stage .browser{transform:translateY(-14%)}
+  .steps{grid-template-columns:1fr 1fr;row-gap:44px}
+  .step:nth-child(3){padding-left:0}
+  .principles{grid-template-columns:1fr}.principle{min-height:0}
+  .case-wrap{padding:0}
+  .case-info{padding-left:var(--gutter);padding-right:var(--gutter)}
 }
 @media (max-width:560px){
-  .caps{grid-template-columns:1fr}
-  .cap,.cap+.cap{padding:24px 0;border-left:0;border-bottom:1px solid var(--line)}
-  .cap:nth-child(n+3){padding-top:24px}
-  .meta{flex-direction:column;gap:2px}
-  .defense li{flex-direction:column;gap:2px}.defense li span{text-align:left}
-  .tools a{flex-direction:column;gap:4px}.tools span{text-align:left}
-}
-@media (prefers-reduced-motion:reduce){
-  *{transition:none!important}.rv{opacity:1;transform:none}
+  .reel-cap{flex-direction:column;gap:2px;padding-left:var(--gutter);padding-right:var(--gutter)}
+  .reel-wrap{padding:0}
+  .steps{grid-template-columns:1fr}
+  .step,.step+.step{padding-left:0;padding-right:0}
+  .step h3{margin-top:20px}
+  .specs li,.tools a{flex-direction:column;gap:2px}.specs li span,.tools span{text-align:left}
+  .clients{grid-template-columns:1fr 1fr}
+  .client.you{grid-column:1/-1;aspect-ratio:auto;padding:28px;border-left:0}
 }
 </style>
+<link rel="preload" as="image" href="img/aliado-reel.webp" type="image/webp" media="(min-width:961px)">
+<link rel="preload" as="image" href="img/aliado-reel-movil.webp" type="image/webp" media="(max-width:960px)">
 </head>
 <body>
-
 <header class="nav" id="nav">
   <div class="wrap">
-    <a href="#top" class="logo">Tetl</a>
-    <ul>
-      <li><a href="#trabajo">Trabajo</a></li>
-      <li><a href="#servicios">Servicios</a></li>
-      <li><a href="#nosotros">Nosotros</a></li>
-      <li><a href="#contacto">Contacto</a></li>
-    </ul>
-    <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu">Menú</button>
+    <a href="#top" class="logo" aria-label="Tetl, inicio"><svg viewBox="0 0 168.8 64" aria-hidden="true"><path class="m" fill="currentColor" fill-rule="evenodd" d="M11 7 L41 3 L59 15 L61 44 L45 61 L14 59 L3 37 Z M17 19 L47 19 L43.5 26.5 L35.5 26.5 L35.5 49 L28.5 49 L28.5 26.5 L17 26.5 Z"/><path fill="currentColor" transform="translate(82 18) scale(.7)" d="M0 0 L32 0 L28 8 L20 8 L20 40 L12 40 L12 8 L0 8 Z M36 0 L62 0 L58 8 L44 8 L44 16 L56 16 L52 24 L44 24 L44 32 L62 32 L58 40 L36 40 Z M65 0 L97 0 L93 8 L85 8 L85 40 L77 40 L77 8 L65 8 Z M100 0 L108 0 L108 32 L124 32 L120 40 L100 40 Z"/></svg></a>
+    <div class="nav-r">
+      <ul><li><a href="#trabajo">Trabajo</a></li><li><a href="#servicios">Servicios</a></li><li><a href="#proceso">Proceso</a></li><li><a href="#nosotros">Nosotros</a></li></ul>
+      <a href="#contacto" class="pill">Contacto</a>
+      <button class="burger" id="burger" aria-label="Menú" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+    </div>
   </div>
 </header>
-<nav class="menu" id="menu" aria-label="Menú">
-  <a href="#trabajo">Trabajo</a><a href="#servicios">Servicios</a><a href="#nosotros">Nosotros</a><a href="#contacto">Contacto</a>
-</nav>
+<div class="menu" id="menu">
+  <nav aria-label="Menú"><a href="#trabajo">Trabajo</a><a href="#servicios">Servicios</a><a href="#proceso">Proceso</a><a href="#nosotros">Nosotros</a><a href="#contacto">Contacto</a></nav>
+  <div class="menu-foot"><a data-correo href="#"></a><a data-tel href="#"></a><span>Tijuana, B.C., México</span></div>
+</div>
 
 <main id="top">
 
 <section class="hero">
   <div class="wrap">
-    <h1 class="rv">Creamos plataformas web ultrarrápidas y blindadas contra ataques.</h1>
-    <div class="hero-sub rv">
-      <p>Diseño, desarrollo y servidores propios, protegidos 24/7 por TZANIX. Un solo equipo responsable, de la primera idea al día a día.</p>
-      <div class="clients" aria-label="Clientes"><span>Clientes</span><a class="ul" href="https://didialiadotijuana.com" target="_blank" rel="noopener">Aliado Zona Este</a><a class="ul" href="#trabajo">Big's Lawn Service</a></div>
+    <h1 class="rv">Creamos plataformas web ultrarrápidas y blindadas.</h1>
+    <div class="hero-row rv">
+      <p>Estudio de diseño y desarrollo web en Tijuana. Servidores propios y protección 24/7 con TZANIX en cada proyecto.</p>
+      <a href="#trabajo" class="more"><span>Ver nuestro trabajo</span><i>→</i></a>
     </div>
   </div>
 </section>
 
-<section id="trabajo" class="sec" style="padding-top:0">
-  <div class="wrap">
-    <div class="sec-head rv"><h2>Trabajo</h2><span class="label">Proyectos en vivo</span></div>
+<figure class="wrap reel-wrap rv">
+  <div class="reel" id="reel">
+    <a class="browser" href="https://didialiadotijuana.com" target="_blank" rel="noopener" aria-label="Abrir didialiadotijuana.com">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="view"><picture><source media="(max-width:960px)" srcset="img/aliado-reel-movil.webp" width="600" height="8000"><img src="img/aliado-reel.webp" alt="Recorrido por la página de Aliado Zona Este" width="960" height="4800" fetchpriority="high"></picture></div>
+    </a>
+    <button class="play" id="play" type="button" aria-label="Pausar recorrido"></button>
+  </div>
+  <figcaption class="reel-cap"><span><b>Aliado Zona Este</b> · didialiadotijuana.com</span><span class="live">En vivo</span></figcaption>
+</figure>
 
-    <div class="grid">
-      <a class="card rv" href="https://didialiadotijuana.com" target="_blank" rel="noopener">
-        <div class="media"><img src="img/aliado-desktop.jpg" alt="Aliado Zona Este en computadora" width="1440" height="900" loading="lazy"></div>
-        <div class="meta"><b>Aliado Zona Este</b><span>Sitio web · Desarrollo</span></div>
-        <p class="result">Sistema de registro y seguimiento de conductores, con agente de IA en WhatsApp.</p>
-      </a>
-      <a class="card tall rv" href="https://didialiadotijuana.com" target="_blank" rel="noopener" aria-label="Aliado Zona Este en celular">
-        <div class="media"><div class="phone"><img src="img/aliado-movil.jpg" alt="Aliado Zona Este en celular" width="780" height="1688" loading="lazy"></div></div>
-        <div class="meta"><b>Aliado Zona Este</b><span>Diseño móvil</span></div>
-        <p class="result">Registro y seguimiento pensados para hacerse desde el celular.</p>
-      </a>
-
-      <a class="card wide rv" id="lawn-card" href="#contacto">
-        <div class="media" id="lawn-media"><div class="pending"><div><b>Big's Lawn Service</b>Vista previa próximamente</div></div></div>
-        <div class="meta"><b>Big's Lawn Service</b><span>Sitio web · SEO local</span></div>
-        <p class="result">Presencia profesional y cotización directa para un servicio de jardinería.</p>
-      </a>
-      <div class="card wide2 rv" style="align-self:center">
-        <p style="font-size:clamp(22px,2.4vw,34px);letter-spacing:-.035em;line-height:1.2;max-width:22ch">Cada proyecto corre en nuestra infraestructura y se entrega ya protegido.</p>
-        <a href="#servicios" class="ul" style="display:inline-block;margin-top:18px;font-size:15px">Cómo trabajamos →</a>
+<section class="sec" id="servicios">
+  <div class="wrap svc">
+    <div class="rv">
+      <span class="label">Servicios</span>
+      <div class="acc" data-acc style="margin-top:20px">
+        <details><summary>Sitios web <span class="chev"></span></summary><div class="body">Páginas a la medida que abren al instante en el celular, explican qué haces en segundos y llevan al cliente directo a contactarte.<ul><li>Diseño web</li><li>Páginas de venta</li><li>SEO local</li><li>Migraciones</li></ul></div></details>
+        <details><summary>Productos digitales <span class="chev"></span></summary><div class="body">Paneles, cuentas de usuario y herramientas internas para que tu equipo deje de trabajar con mensajes sueltos y hojas de cálculo.<ul><li>Paneles</li><li>Cuentas de usuario</li><li>Reportes</li><li>Premios y rankings</li></ul></div></details>
+        <details><summary>IA y automatización <span class="chev"></span></summary><div class="body">Agentes de IA que atienden a tus clientes por WhatsApp día y noche, responden dudas y pasan a una persona cuando hace falta.<ul><li>Agentes de WhatsApp</li><li>Respuestas automáticas</li><li>Seguimiento de prospectos</li></ul></div></details>
+        <details><summary>Desarrollo <span class="chev"></span></summary><div class="body">Código propio, sin plantillas ni plugins de terceros que frenen o expongan tu sitio. Lo que necesitas, construido para ti.<ul><li>Front-end</li><li>Back-end</li><li>Integraciones</li><li>APIs</li></ul></div></details>
+        <details><summary>Infraestructura y Defensa <span class="chev"></span></summary><div class="body">Tu página corre en nuestros servidores con aether-core y TZANIX la vigila las 24 horas. Hosting, HTTPS y respaldos incluidos.<ul><li>Servidores propios</li><li>TZANIX 24/7</li><li>HTTPS</li><li>Respaldos</li></ul></div></details>
       </div>
     </div>
+    <div class="clients rv" aria-label="Clientes">
+      <a class="client" href="https://didialiadotijuana.com" target="_blank" rel="noopener">Aliado<br>Zona Este<small>Tijuana</small></a>
+      <a class="client" href="#trabajo">Big's Lawn<br>Service<small>Jardinería</small></a>
+      <a class="client you" href="#contacto">Tu negocio<small>Hablemos →</small></a>
+      <div class="clients-cap"><a href="#trabajo" class="more dim"><span>Ver todos los proyectos</span><i>→</i></a></div>
+    </div>
   </div>
 </section>
 
-<section class="sec" id="servicios" style="padding-top:0">
+<section class="intro sec">
   <div class="wrap">
-    <div class="sec-head rv"><h2>Servicios</h2><span class="label">Lo que hacemos</span></div>
-    <div class="caps rv">
-      <div class="cap"><h3>Sitios web</h3><p>Páginas a la medida, pensadas primero para el celular y que abren al instante.</p></div>
-      <div class="cap"><h3>Productos digitales</h3><p>Paneles, cuentas de usuario y herramientas internas para tu operación.</p></div>
-      <div class="cap"><h3>Automatización</h3><p>Agentes de IA que atienden a tus clientes por WhatsApp, día y noche.</p></div>
-      <div class="cap"><h3>Desarrollo</h3><p>Código propio, sin plantillas ni plugins de terceros que frenen o expongan tu sitio.</p></div>
+    <h2 class="rv">Hacemos crecer negocios con páginas que trabajan.</h2>
+    <div class="rv">
+      <p>Un estudio pequeño que diseña, programa y cuida cada proyecto de principio a fin. Sin intermediarios, sin plantillas y sin dejarte solo después del lanzamiento.</p>
+      <a href="#servicios" class="more"><span>Vea nuestros servicios</span><i>→</i></a>
     </div>
+  </div>
+</section>
 
-    <div class="defense rv">
+<section class="sec" id="trabajo">
+  <div class="wrap sec-head rv"><h2>Trabajo</h2><span class="label">Proyectos en vivo</span></div>
+
+  <article class="wrap case-wrap case">
+    <a class="stage bg-orange rv" href="casos/aliado-zona-este.html" aria-label="Estudio de caso: Aliado Zona Este">
+      <div class="browser"><div class="bar"><i></i><i></i><i></i></div><img src="img/aliado-desktop.webp" alt="Aliado Zona Este en computadora" width="1440" height="900" loading="lazy"></div>
+      <div class="phone"><img src="img/aliado-movil.webp" alt="Aliado Zona Este en celular" width="780" height="1688" loading="lazy"></div>
+    </a>
+    <div class="case-info rv">
+      <h3>Aliado Zona Este</h3>
       <div>
-        <span class="label">Infraestructura y Defensa</span>
-        <h3>TZANIX protege cada sitio que entregamos.</h3>
-        <p>Tu página no vive en un hosting compartido. Corre en nuestros servidores y TZANIX vigila el tráfico las 24 horas para frenar ataques antes de que lleguen.</p>
+        <p>Registro y seguimiento de conductores para un aliado autorizado de DiDi en Tijuana.</p>
+        <div class="tags">Sitio web · Agente de IA · Panel · Desarrollo</div>
+        <a class="more" href="casos/aliado-zona-este.html"><span>Ver estudio de caso</span><i>→</i></a>
       </div>
-      <ul>
-        <li>Servidores propios<span>aether-core</span></li>
-        <li>Protección activa<span>24/7</span></li>
-        <li>Certificado HTTPS<span>Siempre renovado</span></li>
-        <li>Respaldos<span>Incluidos</span></li>
-      </ul>
+    </div>
+  </article>
+
+  <article class="wrap case-wrap case">
+    <a class="stage bg-green rv" id="lawn-stage" href="#contacto" aria-label="Big's Lawn Service">
+      <div class="pending"><b>Big's Lawn<br>Service</b><small>Vista previa próximamente</small></div>
+    </a>
+    <div class="case-info rv">
+      <h3>Big's Lawn Service</h3>
+      <div>
+        <p>Presencia profesional y cotización directa para un servicio de jardinería.</p>
+        <div class="tags">Sitio web · SEO local · Diseño móvil</div>
+        <a class="more dim" id="lawn-link" href="#contacto"><span>Estudio de caso próximamente</span><i>→</i></a>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="band sec">
+  <div class="wrap">
+    <div class="rv">
+      <span class="label">Infraestructura y Defensa</span>
+      <h2>TZANIX protege cada sitio que entregamos.</h2>
+      <p>Tu página no vive en un hosting compartido con miles de desconocidos. Corre en nuestros servidores y TZANIX vigila el tráfico día y noche para frenar ataques antes de que lleguen.</p>
+      <a href="#" data-repo="tzanix" class="more"><span>Conoce TZANIX</span><i>→</i></a>
+    </div>
+    <ul class="specs rv">
+      <li>Servidores propios<span>aether-core</span></li>
+      <li>Protección activa<span>24/7</span></li>
+      <li>Certificado HTTPS<span>Siempre renovado</span></li>
+      <li>Respaldos<span>Incluidos</span></li>
+      <li>Soporte<span>Por WhatsApp</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="proceso">
+  <div class="wrap">
+    <div class="sec-head rv"><h2>Proceso</h2><span class="label">De la idea a en línea</span></div>
+    <div class="steps rv">
+      <div class="step"><span class="n">01</span><h3>Plática</h3><p>Entendemos tu negocio, a quién le vendes y qué debe lograr la página.</p></div>
+      <div class="step"><span class="n">02</span><h3>Diseño</h3><p>Te mostramos cómo se verá en celular y computadora antes de programar.</p></div>
+      <div class="step"><span class="n">03</span><h3>Desarrollo</h3><p>La construimos a la medida sobre aether-core y la conectamos a TZANIX.</p></div>
+      <div class="step"><span class="n">04</span><h3>Lanzamiento</h3><p>Publicamos con tu dominio y nos quedamos cuidándola contigo.</p></div>
     </div>
   </div>
 </section>
@@ -238,94 +292,76 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="sec-head rv"><h2>Nosotros</h2><span class="label">Tetl · piedra</span></div>
     <div class="about">
       <div class="rv">
-        <p><em class="word">Tetl</em> significa piedra en náhuatl. Durante siglos, lo que tenía que durar se tallaba en piedra. Hoy lo construimos en la web.</p>
-        <p>Somos un estudio pequeño que diseña, programa y cuida sus propios proyectos. Hacemos nuestras herramientas porque una página rápida y segura no se logra con plantillas, sino tallando cada detalle y controlando toda la infraestructura.</p>
+        <p class="story"><b>Tetl</b> significa piedra en náhuatl. Durante siglos, lo que tenía que durar se tallaba en piedra. Hoy lo construimos en la web.</p>
+        <p class="sub">Hacemos nuestras propias herramientas porque una página rápida y segura no se logra con plantillas, sino tallando cada detalle y controlando toda la infraestructura.</p>
       </div>
       <div class="tools rv">
         <a href="#" data-repo="aether"><b>aether-core</b><span>Núcleo de servidores</span></a>
         <a href="#" data-repo="tzanix"><b>TZANIX</b><span>Seguridad y monitoreo 24/7</span></a>
       </div>
     </div>
+    <div class="principles">
+      <div class="principle rv"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 23 L19 9 M17 5 L23 11 L19 15 L13 9 Z"/></svg><div><h3>Tallado a mano</h3><p>Sin plantillas. Cada página se diseña y se programa para un solo negocio.</p></div></div>
+      <div class="principle rv"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 22 H24 M7 22 V12 M14 22 V12 M21 22 V12 M4 12 L14 5 L24 12 Z"/></svg><div><h3>Hecho para durar</h3><p>Código limpio y ligero que no se rompe con cada actualización.</p></div></div>
+      <div class="principle rv"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M14 3 L23 7 V13 C23 19 19 23 14 25 C9 23 5 19 5 13 V7 Z M10 14 L13 17 L18 11"/></svg><div><h3>Blindado</h3><p>TZANIX vigila cada sitio desde el primer día, no como un extra.</p></div></div>
+    </div>
   </div>
 </section>
 
-<section class="sec contact" id="contacto">
+<section class="sec" style="padding-top:0">
+  <div class="wrap faq">
+    <h2 class="rv">Preguntas frecuentes</h2>
+    <div class="acc small rv" data-acc>
+      <details><summary>¿Cuánto cuesta una página con Tetl? <span class="chev"></span></summary><div class="body">Depende de lo que necesites: no cuesta lo mismo una página de presentación que una plataforma con cuentas y agente de IA. Nos cuentas tu proyecto y te mandamos una cotización clara, sin letras chiquitas.</div></details>
+      <details><summary>¿Qué incluye? <span class="chev"></span></summary><div class="body">Diseño, programación, dominio configurado, certificado HTTPS, hosting en nuestros servidores y la protección de TZANIX. No tienes que contratar nada por separado.</div></details>
+      <details><summary>¿Cuánto tarda? <span class="chev"></span></summary><div class="body">Te damos una fecha de entrega al cotizar, según el alcance. Durante el desarrollo ves avances reales, no solo promesas.</div></details>
+      <details><summary>¿Puedo cambiar textos y fotos después? <span class="chev"></span></summary><div class="body">Sí. Nos mandas el cambio por WhatsApp y lo hacemos, o te dejamos un panel para que tú lo edites.</div></details>
+      <details><summary>Ya tengo página, ¿la pueden mejorar? <span class="chev"></span></summary><div class="body">La revisamos, te decimos qué la está frenando y la rehacemos o la pasamos a nuestra infraestructura sin que pierdas tu dominio.</div></details>
+      <details><summary>¿Hacen bots y sistemas, no solo páginas? <span class="chev"></span></summary><div class="body">Sí. Como en Aliado Zona Este: agentes de IA para WhatsApp, paneles internos y lectores de reportes conectados a tu página.</div></details>
+    </div>
+  </div>
+</section>
+
+<section class="foot-cta" id="contacto">
   <div class="wrap">
-    <h2 class="rv">Hablemos.</h2>
+    <h2 class="rv">Hablemos</h2>
     <div class="contact-grid">
-      <div class="direct rv">
-        <span class="label">Directo</span>
-        <a class="ul" id="mail" href="#" hidden></a>
-        <a class="ul" id="tel" href="#" hidden></a>
-        <a class="btn btn-wa" id="wa" href="#form">Escríbenos por WhatsApp</a>
+      <div class="rv" style="display:flex;flex-direction:column">
+        <p class="lead">Cuéntanos de tu negocio y te respondemos el mismo día.</p>
+        <div class="direct"><a data-correo href="#"></a><a data-tel href="#"></a></div>
+        <a class="pill wa-btn" data-wa href="#form">Escríbenos por WhatsApp</a>
       </div>
       <form id="form" class="rv">
         <div class="field"><label for="f-nombre">Nombre</label><input id="f-nombre" name="nombre" required autocomplete="name"></div>
         <div class="field"><label for="f-negocio">Negocio</label><input id="f-negocio" name="negocio" required autocomplete="organization"></div>
         <div class="field"><label for="f-tipo">Qué necesitas</label>
-          <select id="f-tipo" name="tipo">
-            <option>Página nueva</option>
-            <option>Rehacer mi página</option>
-            <option>Página + agente de WhatsApp</option>
-            <option>Sistema o panel a la medida</option>
-          </select>
+          <select id="f-tipo" name="tipo"><option>Página nueva</option><option>Rehacer mi página</option><option>Página + agente de WhatsApp</option><option>Sistema o panel a la medida</option></select>
         </div>
-        <div class="form-foot"><small id="note">Respondemos el mismo día.</small><button class="btn" type="submit">Enviar</button></div>
+        <div class="form-foot"><small id="note">Sin compromiso.</small><button class="pill" type="submit">Enviar</button></div>
       </form>
     </div>
   </div>
 </section>
 </main>
-
 <footer>
-  <div class="wrap"><span>© <span id="yr"></span> Tetl</span><span>Protegido por TZANIX</span></div>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><h4>Estudio</h4><a href="#trabajo">Trabajo</a><a href="#servicios">Servicios</a><a href="#proceso">Proceso</a><a href="#nosotros">Nosotros</a></div>
+      <div><h4>Contacto</h4><a data-correo href="#"></a><a data-tel href="#"></a><a href="#contacto">Escríbenos</a></div>
+      <div><h4>Ubicación</h4><address>Tijuana, Baja California<br>México</address></div>
+      <div data-redes><h4>Redes</h4><a data-red="instagram" href="#">Instagram</a><a data-red="facebook" href="#">Facebook</a><a data-red="linkedin" href="#">LinkedIn</a><a data-red="github" href="#">GitHub</a></div>
+    </div>
+    <svg class="big" viewBox="0 0 124 40" aria-hidden="true"><path fill="currentColor" d="M0 0 L32 0 L28 8 L20 8 L20 40 L12 40 L12 8 L0 8 Z M36 0 L62 0 L58 8 L44 8 L44 16 L56 16 L52 24 L44 24 L44 32 L62 32 L58 40 L36 40 Z M65 0 L97 0 L93 8 L85 8 L85 40 L77 40 L77 8 L65 8 Z M100 0 L108 0 L108 32 L124 32 L120 40 L100 40 Z"/></svg>
+    <div class="legal"><span>© <span data-yr></span> Tetl · <em>tetl</em>, piedra en náhuatl</span><span>Protegido por TZANIX</span></div>
+  </div>
 </footer>
-
+<script src="tetl.js"></script>
 <script>
-/* ====== CONFIGURA AQUÍ ====== */
-const CONFIG = {
-  whatsapp: "",   // ej. "5216640000000"
-  correo: "",     // ej. "hola@tudominio.com"
-  telefono: "",   // ej. "664 000 0000"
-  lawn: { url: "", imagen: "" },           // ej. imagen: "img/lawn-desktop.jpg"
-  repos: { aether: "", tzanix: "" }        // URLs de GitHub
-};
-/* ============================ */
-
-document.getElementById("yr").textContent = new Date().getFullYear();
-const ext = (a, url) => { a.href = url; a.target = "_blank"; a.rel = "noopener"; };
-
-if (CONFIG.correo) { const m = document.getElementById("mail"); m.href = "mailto:" + CONFIG.correo; m.textContent = CONFIG.correo; m.hidden = false; }
-if (CONFIG.telefono) { const t = document.getElementById("tel"); t.href = "tel:" + CONFIG.telefono.replace(/\s/g, ""); t.textContent = CONFIG.telefono; t.hidden = false; }
-const wa = txt => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(txt)}`;
-if (CONFIG.whatsapp) ext(document.getElementById("wa"), wa("Hola, quiero hablar de un proyecto con Tetl."));
-
-if (CONFIG.lawn.url) ext(document.getElementById("lawn-card"), CONFIG.lawn.url);
-if (CONFIG.lawn.imagen) document.getElementById("lawn-media").innerHTML = `<img src="${CONFIG.lawn.imagen}" alt="Big's Lawn Service" loading="lazy">`;
-document.querySelectorAll("[data-repo]").forEach(a => {
-  const u = CONFIG.repos[a.dataset.repo];
-  if (u) ext(a, u); else a.addEventListener("click", e => e.preventDefault());
-});
-
-document.getElementById("form").addEventListener("submit", e => {
-  e.preventDefault();
-  const f = new FormData(e.target);
-  const msg = `Hola, soy ${f.get("nombre")} de ${f.get("negocio")}. Me interesa: ${f.get("tipo")}.`;
-  if (CONFIG.whatsapp) window.open(wa(msg), "_blank", "noopener");
-  else if (CONFIG.correo) location.href = `mailto:${CONFIG.correo}?subject=${encodeURIComponent("Proyecto · " + f.get("negocio"))}&body=${encodeURIComponent(msg)}`;
-  else document.getElementById("note").textContent = "El contacto se activa muy pronto. Gracias.";
-});
-
-const btn = document.getElementById("menu-btn"), menu = document.getElementById("menu");
-const setMenu = o => { menu.classList.toggle("open", o); btn.setAttribute("aria-expanded", o); btn.textContent = o ? "Cerrar" : "Menú"; };
-btn.addEventListener("click", () => setMenu(!menu.classList.contains("open")));
-menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMenu(false)));
-
-const nav = document.getElementById("nav");
-addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 8), { passive: true });
-
-const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { rootMargin: "0px 0px -6% 0px" });
-document.querySelectorAll(".rv").forEach(el => io.observe(el));
+(() => { const {CONFIG, ext} = window.TETL, L = CONFIG.lawn;
+  const st = document.getElementById("lawn-stage"), ln = document.getElementById("lawn-link");
+  if (L.url) { ext(st, L.url); ext(ln, L.url); ln.classList.remove("dim"); ln.querySelector("span").textContent = "Visitar sitio"; }
+  if (L.imagen) { st.innerHTML = `<div class="browser"><div class="bar"><i></i><i></i><i></i></div><img src="${L.imagen}" alt="Big's Lawn Service en computadora" loading="lazy"></div>` + (L.movil ? `<div class="phone"><img src="${L.movil}" alt="Big's Lawn Service en celular" loading="lazy"></div>` : ""); }
+})();
 </script>
 </body>
 </html>

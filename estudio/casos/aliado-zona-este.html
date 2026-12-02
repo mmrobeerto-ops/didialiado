@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aliado Zona Este · Estudio de caso · Tetl</title>
+<meta name="description" content="Cómo Tetl construyó el sistema de registro, agente de IA en WhatsApp y premios de Aliado Zona Este en Tijuana.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="../marca/tetl-app.svg" type="image/svg+xml">
+<link rel="icon" href="../marca/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="../marca/apple-touch-icon.png">
+<meta property="og:title" content="Aliado Zona Este · Estudio de caso · Tetl">
+<meta property="og:description" content="Cómo Tetl construyó el sistema de registro, agente de IA en WhatsApp y premios de Aliado Zona Este en Tijuana.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="../marca/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tetl.css">
+<style>
+.c-head{padding-top:clamp(64px,9vw,136px);padding-bottom:clamp(40px,5vw,72px)}
+.c-head .label a{color:var(--ink-2)}
+.c-head h1{margin-top:20px}
+.c-head .lead{margin-top:28px;max-width:40ch}
+.c-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:clamp(40px,5vw,72px);border-top:1px solid var(--line);padding-top:24px;font-size:16px}
+.c-meta h4{font-size:14px;font-weight:400;color:var(--ink-2);margin-bottom:6px}
+.c-meta a{background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;padding-bottom:2px}
+.hero-stage{aspect-ratio:16/8;background:#FF5F14}
+.split{display:grid;grid-template-columns:1fr 1.25fr;gap:clamp(32px,6vw,96px)}
+.split p{font-size:clamp(18px,1.5vw,21px);line-height:1.55;max-width:52ch}
+.split p+p{margin-top:20px}
+.split .dim{color:var(--ink-2)}
+.feature{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(28px,5vw,80px);align-items:center;margin-bottom:clamp(72px,9vw,140px)}
+.feature.rev .f-media{order:2}
+.f-media{aspect-ratio:5/4;border-radius:4px}
+.f-media.soft{background:var(--soft)}
+.f-media.dark{background:var(--dark)}
+.f-media.orange{background:#FFE7DA}
+.f-media .browser{width:86%}
+.f-text .n{font-size:14px;color:var(--ink-2)}
+.f-text h3{font-size:clamp(26px,2.6vw,40px);font-weight:500;letter-spacing:-.04em;line-height:1.08;margin:14px 0 16px}
+.f-text p{color:var(--ink-2);font-size:clamp(16px,1.3vw,18px);max-width:46ch}
+.f-text ul{list-style:none;margin-top:22px;border-top:1px solid var(--line)}
+.f-text li{padding:12px 0;border-bottom:1px solid var(--line);font-size:16px}
+.chat{width:min(78%,360px);background:#ECE5DD;border-radius:22px;padding:18px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 30px 70px -30px rgba(0,0,0,.35);font-size:14.5px;line-height:1.4}
+.chat .who{display:flex;align-items:center;gap:10px;padding:0 4px 10px;border-bottom:1px solid rgba(0,0,0,.08);margin-bottom:4px}
+.chat .who i{width:32px;height:32px;border-radius:50%;background:#0A0A0A;display:grid;place-items:center;color:#fff;font-style:normal;font-size:13px;font-weight:600}
+.chat .who b{font-weight:600;font-size:15px}.chat .who small{display:block;color:#667;font-size:12px}
+.msg{max-width:84%;padding:8px 11px;border-radius:12px;background:#fff;align-self:flex-start;opacity:0;transform:translateY(6px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.msg.me{background:#D9FDD3;align-self:flex-end}
+.in .msg{opacity:1;transform:none}
+.in .msg:nth-child(3){transition-delay:.5s}.in .msg:nth-child(4){transition-delay:1.1s}.in .msg:nth-child(5){transition-delay:1.7s}.in .msg:nth-child(6){transition-delay:2.3s}
+.illus{position:absolute;left:16px;bottom:14px;font-size:12px;color:var(--ink-2)}
+.stack{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,28px)}
+.stack div{border-top:1px solid var(--ink);padding-top:22px}
+.stack h3{font-size:20px;font-weight:500;letter-spacing:-.02em;margin-bottom:8px}
+.stack p{color:var(--ink-2);font-size:16px}
+.outcome{background:var(--soft)}
+.outcome .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,3vw,48px);margin-top:clamp(36px,5vw,64px)}
+.outcome .grid3 b{display:block;font-size:clamp(22px,2vw,28px);font-weight:500;letter-spacing:-.03em;line-height:1.15;margin-bottom:10px}
+.outcome .grid3 p{color:var(--ink-2)}
+.next{display:block;padding-top:clamp(72px,9vw,140px);padding-bottom:clamp(72px,9vw,140px);border-top:1px solid var(--line)}
+.next .label{display:block;margin-bottom:16px}
+.next b{font-size:clamp(44px,8vw,128px);font-weight:500;letter-spacing:-.055em;line-height:.95;display:inline-flex;gap:.2em;align-items:baseline}
+.next b i{font-style:normal;font-size:.5em;transition:transform .5s var(--ease)}
+.next:hover b i{transform:translateX(10px)}
+@media (max-width:960px){
+  .c-meta{grid-template-columns:1fr 1fr;row-gap:28px}
+  .hero-stage{aspect-ratio:4/5}
+  .hero-stage .browser{transform:translateY(-14%)}
+  .hero-wrap{padding:0}
+  .split,.feature,.stack,.outcome .grid3{grid-template-columns:1fr}
+  .feature.rev .f-media{order:0}
+  .f-media{aspect-ratio:4/5}
+}
+</style>
+</head>
+<body>
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a href="../index.html" class="logo" aria-label="Tetl, inicio"><svg viewBox="0 0 168.8 64" aria-hidden="true"><path class="m" fill="currentColor" fill-rule="evenodd" d="M11 7 L41 3 L59 15 L61 44 L45 61 L14 59 L3 37 Z M17 19 L47 19 L43.5 26.5 L35.5 26.5 L35.5 49 L28.5 49 L28.5 26.5 L17 26.5 Z"/><path fill="currentColor" transform="translate(82 18) scale(.7)" d="M0 0 L32 0 L28 8 L20 8 L20 40 L12 40 L12 8 L0 8 Z M36 0 L62 0 L58 8 L44 8 L44 16 L56 16 L52 24 L44 24 L44 32 L62 32 L58 40 L36 40 Z M65 0 L97 0 L93 8 L85 8 L85 40 L77 40 L77 8 L65 8 Z M100 0 L108 0 L108 32 L124 32 L120 40 L100 40 Z"/></svg></a>
+    <div class="nav-r">
+      <ul><li><a href="../index.html#trabajo">Trabajo</a></li><li><a href="../index.html#servicios">Servicios</a></li><li><a href="../index.html#proceso">Proceso</a></li><li><a href="../index.html#nosotros">Nosotros</a></li></ul>
+      <a href="../index.html#contacto" class="pill">Contacto</a>
+      <button class="burger" id="burger" aria-label="Menú" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="menu" id="menu">
+  <nav aria-label="Menú"><a href="../index.html#trabajo">Trabajo</a><a href="../index.html#servicios">Servicios</a><a href="../index.html#proceso">Proceso</a><a href="../index.html#nosotros">Nosotros</a><a href="../index.html#contacto">Contacto</a></nav>
+  <div class="menu-foot"><a data-correo href="#"></a><a data-tel href="#"></a><span>Tijuana, B.C., México</span></div>
+</div>
+
+<main id="top">
+<header class="wrap c-head">
+  <span class="label rv"><a href="../index.html#trabajo">Trabajo</a> / Estudio de caso</span>
+  <h1 class="rv">Aliado Zona Este</h1>
+  <p class="lead rv">Un sistema completo para registrar, atender y motivar a conductores de DiDi en Tijuana, Tecate y Rosarito.</p>
+  <div class="c-meta rv">
+    <div><h4>Cliente</h4>Aliado Zona Este<br><span class="dim">Aliado Autorizado de DiDi</span></div>
+    <div><h4>Servicios</h4>Sitio web · Agente de IA<br>Panel · Desarrollo</div>
+    <div><h4>Ubicación</h4>Tijuana, Tecate y Rosarito</div>
+    <div><h4>Sitio</h4><a href="https://didialiadotijuana.com" target="_blank" rel="noopener">didialiadotijuana.com ↗</a></div>
+  </div>
+</header>
+
+<div class="wrap hero-wrap rv">
+  <div class="stage hero-stage">
+    <div class="browser"><div class="bar"><i></i><i></i><i></i></div><img src="../img/aliado-desktop.webp" alt="Aliado Zona Este en computadora" width="1440" height="900"></div>
+    <div class="phone"><img src="../img/aliado-movil.webp" alt="Aliado Zona Este en celular" width="780" height="1688"></div>
+  </div>
+</div>
+
+<section class="sec">
+  <div class="wrap split">
+    <h2 class="rv">El reto</h2>
+    <div class="rv">
+      <p>Aliado Zona Este registra conductores nuevos para DiDi y los acompaña hasta su primer viaje. Todo pasaba por un solo WhatsApp: dudas repetidas a cualquier hora, prospectos que se perdían entre mensajes y un reporte semanal en Excel que había que revisar a mano para saber quién ya manejaba.</p>
+      <p class="dim">Necesitaban una página que inspirara confianza en segundos, una forma de atender sin estar pegados al celular y una manera de premiar a los conductores con datos reales.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head rv"><h2>La solución</h2><span class="label">Cuatro piezas, un solo sistema</span></div>
+
+    <div class="feature">
+      <div class="f-media soft stage rv"><div class="phone solo"><img src="../img/aliado/registro-movil.webp" alt="Formulario de registro en celular" width="780" height="1688" loading="lazy"></div></div>
+      <div class="f-text rv">
+        <span class="n">01</span>
+        <h3>Registro guiado en el celular</h3>
+        <p>Un formulario corto que avanza por pasos (contacto, documentos, registro, primer viaje, premios) para que el conductor sepa siempre dónde va.</p>
+        <ul><li>Nunca pide CURP ni documentos en la página</li><li>Los datos llegan directo a un asesor por WhatsApp</li></ul>
+      </div>
+    </div>
+
+    <div class="feature rev">
+      <div class="f-media orange stage rv">
+        <div class="chat" aria-label="Ilustración de una conversación con Zoe">
+          <div class="who"><i>Z</i><div><b>Zoe</b><small>Asistente de Aliado Zona Este</small></div></div>
+          <div class="msg me">Hola, quiero manejar con DiDi</div>
+          <div class="msg">¡Hola! Te ayudo a registrarte gratis. ¿Tienes auto 2008 o más nuevo?</div>
+          <div class="msg me">Sí, un 2015</div>
+          <div class="msg">Perfecto. Te mando la liga oficial y Jesús te acompaña hasta tu primer viaje.</div>
+        </div>
+        <span class="illus">Ilustración</span>
+      </div>
+      <div class="f-text rv">
+        <span class="n">02</span>
+        <h3>Zoe, agente de IA en WhatsApp</h3>
+        <p>Una asistente que contesta dudas de registro, requisitos y promociones a cualquier hora, registra a los interesados y le dice a cada conductor cuántos viajes lleva.</p>
+        <ul><li>Pasa la conversación al asesor cuando hace falta</li><li>Se pausa sola cuando el asesor contesta desde su celular</li><li>Nunca pide documentos ni promete ganancias</li></ul>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="f-media dark stage rv"><div class="browser"><div class="bar"><i></i><i></i><i></i></div><img src="../img/aliado/premio-desktop.webp" alt="Sección Gran premio del mes" width="1440" height="900" loading="lazy"></div></div>
+      <div class="f-text rv">
+        <span class="n">03</span>
+        <h3>Premios con datos reales</h3>
+        <p>Un lector del reporte semanal de DiDi cruza quién ya maneja y cuántos viajes lleva. Con eso se arma el gran premio del mes, las dinámicas y el top de la semana.</p>
+        <ul><li>El reporte se importa sin CURP ni datos sensibles</li><li>Cada conductor puede elegir no aparecer en el top</li></ul>
+      </div>
+    </div>
+
+    <div class="feature rev" style="margin-bottom:0">
+      <div class="f-media soft stage rv"><div class="browser"><div class="bar"><i></i><i></i><i></i></div><img src="../img/aliado/equipo-desktop.webp" alt="Muro Nuestro equipo" width="1440" height="900" loading="lazy"></div></div>
+      <div class="f-text rv">
+        <span class="n">04</span>
+        <h3>Comunidad y cuenta personal</h3>
+        <p>Un muro donde los conductores suben su foto y comentario, y una sección "Mi cuenta" con sus viajes, premios e insignias.</p>
+        <ul><li>Fotos revisadas antes de publicarse</li><li>Contador de visitas propio, sin cookies</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head rv"><h2>Cómo está hecho</h2><span class="label">Ligero y a la medida</span></div>
+    <div class="stack rv">
+      <div><h3>Página de un solo archivo</h3><p>Sin plantillas ni constructores. Abre rápido en celulares de gama media y con datos móviles.</p></div>
+      <div><h3>Servidor del agente</h3><p>Python con FastAPI y la IA de Claude, conectado a la API de WhatsApp y a una base de datos propia.</p></div>
+      <div><h3>Pruebas automáticas</h3><p>Cada cambio al agente se prueba sin gastar mensajes ni llamadas a la IA.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec outcome">
+  <div class="wrap">
+    <h2 class="rv" style="max-width:18ch">Lo que cambió para el negocio</h2>
+    <div class="grid3">
+      <div class="rv"><b>Atención a cualquier hora</b><p>Las dudas de siempre se resuelven solas y el asesor entra solo cuando aporta.</p></div>
+      <div class="rv"><b>Menos trabajo manual</b><p>El reporte semanal ya no se revisa a mano: el sistema cruza quién maneja y cuánto lleva.</p></div>
+      <div class="rv"><b>Conductores motivados</b><p>Premios, top semanal y un muro propio convierten el registro en comunidad.</p></div>
+    </div>
+  </div>
+</section>
+
+<a class="wrap next" href="../index.html#trabajo">
+  <span class="label">Siguiente proyecto</span>
+  <b>Big's Lawn Service <i>→</i></b>
+</a>
+
+<section class="foot-cta" id="contacto" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="rv">¿Tu negocio es el siguiente?</h2>
+    <p class="lead rv" style="margin-top:24px">Cuéntanos qué necesitas y te respondemos el mismo día.</p>
+    <div class="rv" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:32px"><a class="pill" data-wa href="../index.html#contacto">Escríbenos por WhatsApp</a><a class="pill light" style="box-shadow:inset 0 0 0 1px var(--line)" href="../index.html#contacto">Llenar formulario</a></div>
+    <div class="direct rv"><a data-correo href="#"></a><a data-tel href="#"></a></div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><h4>Estudio</h4><a href="../index.html#trabajo">Trabajo</a><a href="../index.html#servicios">Servicios</a><a href="../index.html#proceso">Proceso</a><a href="../index.html#nosotros">Nosotros</a></div>
+      <div><h4>Contacto</h4><a data-correo href="#"></a><a data-tel href="#"></a><a href="../index.html#contacto">Escríbenos</a></div>
+      <div><h4>Ubicación</h4><address>Tijuana, Baja California<br>México</address></div>
+      <div data-redes><h4>Redes</h4><a data-red="instagram" href="#">Instagram</a><a data-red="facebook" href="#">Facebook</a><a data-red="linkedin" href="#">LinkedIn</a><a data-red="github" href="#">GitHub</a></div>
+    </div>
+    <svg class="big" viewBox="0 0 124 40" aria-hidden="true"><path fill="currentColor" d="M0 0 L32 0 L28 8 L20 8 L20 40 L12 40 L12 8 L0 8 Z M36 0 L62 0 L58 8 L44 8 L44 16 L56 16 L52 24 L44 24 L44 32 L62 32 L58 40 L36 40 Z M65 0 L97 0 L93 8 L85 8 L85 40 L77 40 L77 8 L65 8 Z M100 0 L108 0 L108 32 L124 32 L120 40 L100 40 Z"/></svg>
+    <div class="legal"><span>© <span data-yr></span> Tetl · <em>tetl</em>, piedra en náhuatl</span><span>Protegido por TZANIX</span></div>
+  </div>
+</footer>
+<script src="../tetl.js"></script>
+</body>
+</html>
