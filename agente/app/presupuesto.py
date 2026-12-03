@@ -31,12 +31,13 @@ router = APIRouter()
 REPARTO = [("premios", "Premios para choferes", 0.20), ("jesus", "Jesús (operación)", 0.50),
            ("socio", "Tu parte", 0.20), ("publicidad", "Publicidad en redes", 0.10)]
 GASTOS = ["Renta de oficina", "Luz", "Agua", "Internet", "Volanteros", "Página web y mantenimiento"]
+GASTOS_BASE = {g: (3000 if g.startswith("Página") else 0) for g in GASTOS}  # el único fijo: la página, $3,000 al mes
 # Costo aproximado de cada premio en pesos (se ajusta en el panel)
 COSTOS = {"Meta Plata": 200, "Meta Oro": 700, "Meta Élite": 1500, "Lealtad": 1500, "Gran premio": 3000}
 SEMANAS_MES = 4.33
 
 ESQUEMA = """
-CREATE TABLE IF NOT EXISTS pagos (semana TEXT PRIMARY KEY, pago REAL, creado REAL);
+CREATE TABLE IF NOT EXISTS pagos (semana TEXT PRIMARY KEY, pago REAL, creado REAL, desglose TEXT);
 CREATE TABLE IF NOT EXISTS ajustes (clave TEXT PRIMARY KEY, valor TEXT);
 CREATE TABLE IF NOT EXISTS avances (tel TEXT, semana TEXT, creado REAL, PRIMARY KEY (tel, semana));
 CREATE TABLE IF NOT EXISTS sin_avisos (tel TEXT PRIMARY KEY, creado REAL);
@@ -46,6 +47,16 @@ CREATE TABLE IF NOT EXISTS sin_avisos (tel TEXT PRIMARY KEY, creado REAL);
 def iniciar():
     with db.conexion() as con:
         con.executescript(ESQUEMA)
+        if "desglose" not in [c["name"] for c in con.execute("PRAGMA table_info(pagos)")]:
+            con.execute("ALTER TABLE pagos ADD COLUMN desglose TEXT")
+
+
+def guardar_pago(semana: str, pago: dict) -> None:
+    """Pago de DiDi leído del "Cálculo Recompensa" (semana = lunes)."""
+    iniciar()
+    with db.conexion() as con:
+        con.execute("INSERT OR REPLACE INTO pagos(semana, pago, creado, desglose) VALUES (?,?,?,?)",
+                    (semana, round(pago["total"], 2), time.time(), json.dumps(pago)))
 
 
 def _ajuste(con, clave: str, defecto: dict) -> dict:
@@ -98,22 +109,29 @@ def ver(x_admin_key: str | None = Header(default=None)):
         semana = lunes_de(ult).isoformat() if ult else (date.today() - timedelta(days=date.today().weekday())).isoformat()
         mes = mes_de_semana(ult) if ult else date.today().strftime("%Y-%m")
         costos = _ajuste(con, "costos", COSTOS)
-        gastos = _ajuste(con, "gastos", {g: 0 for g in GASTOS})
-        pagos = {f["semana"]: f["pago"] for f in con.execute("SELECT semana, pago FROM pagos ORDER BY semana")}
+        gastos = _ajuste(con, "gastos", GASTOS_BASE)
+        filas = con.execute("SELECT semana, pago, desglose FROM pagos ORDER BY semana").fetchall()
+        pagos = {f["semana"]: f["pago"] for f in filas}
+        desgloses = {f["semana"]: json.loads(f["desglose"]) for f in filas if f["desglose"]}
         proy = proyeccion(con, mes, costos)
+    # Se muestra la semana del último reporte; si DiDi aún no la paga, la última semana pagada
+    if semana not in pagos and pagos:
+        semana = max(pagos)
     pago = pagos.get(semana)
     del_mes = [p for s, p in pagos.items() if mes_de_semana((date.fromisoformat(s) + timedelta(days=1)).isoformat()) == mes]
-    prom = sum(del_mes) / len(del_mes) if del_mes else 0
+    # Sin pagos del mes todavía: se estima con las últimas 4 semanas pagadas
+    base = del_mes or list(pagos.values())[-4:]
+    prom = sum(base) / len(base) if base else 0
     fondo_mes = round(prom * SEMANAS_MES * 0.20)
     gasto_mes = sum(gastos.values())
     reparto = [{"clave": k, "nombre": n, "porcentaje": p, "monto": round((pago or 0) * p)} for k, n, p in REPARTO]
-    return {"semana": semana, "mes": mes, "pago": pago, "reparto": reparto,
+    return {"semana": semana, "mes": mes, "pago": pago, "reparto": reparto, "desglose": desgloses.get(semana),
             "historial": [{"semana": s, "pago": p} for s, p in pagos.items()][-8:],
             "gastos": gastos, "gasto_mes": gasto_mes,
             "jesus_neto_semana": round((pago or 0) * 0.50 - gasto_mes / SEMANAS_MES) if pago else None,
             "costos": costos, "proyeccion": proy,
             "fondo_mes": fondo_mes, "semanas_capturadas_mes": len(del_mes),
-            "diferencia_mes": fondo_mes - proy["costo_mes"] if del_mes else None}
+            "fondo_estimado": not del_mes, "diferencia_mes": fondo_mes - proy["costo_mes"] if base else None}
 
 
 class Cambios(BaseModel):
@@ -131,7 +149,7 @@ def guardar(c: Cambios, x_admin_key: str | None = Header(default=None)):
         if c.pago is not None and c.semana:
             lun = lunes_de((date.fromisoformat(c.semana[:10]) + timedelta(days=1)).isoformat()).isoformat()
             con.execute("INSERT OR REPLACE INTO pagos(semana, pago, creado) VALUES (?,?,?)", (lun, max(0, c.pago), time.time()))
-        for clave, valores, base in (("gastos", c.gastos, {g: 0 for g in GASTOS}), ("costos", c.costos, COSTOS)):
+        for clave, valores, base in (("gastos", c.gastos, GASTOS_BASE), ("costos", c.costos, COSTOS)):
             if valores is not None:
                 limpio = {k: max(0, float(v)) for k, v in valores.items() if k in base}
                 actual = _ajuste(con, clave, base)

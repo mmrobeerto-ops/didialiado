@@ -126,7 +126,7 @@ async def subir_reporte(tareas: BackgroundTasks, archivo: UploadFile = File(...)
         f.write(await archivo.read())
         ruta = f.name
     try:
-        res = reporte.importar(ruta)
+        res = reporte.importar(ruta, archivo.filename or "")
         if presupuesto.AVANCE_AUTO and CFG.plantilla_avance:
             tareas.add_task(presupuesto.enviar_avances)  # Zoe manda a cada chofer su avance (1 vez por semana)
             res["avisos"] = "Zoe está mandando los avances a los choferes"

@@ -27,8 +27,8 @@ def test_reparto_y_gastos():
     d = cli.post("/admin/presupuesto", headers=H, json={"semana": "2026-11-30", "pago": 10000,
                                                          "gastos": {"Renta de oficina": 4330, "Inventado": 99}}).json()
     assert [r["monto"] for r in d["reparto"]] == [2000, 5000, 2000, 1000]
-    assert d["gasto_mes"] == 4330 and "Inventado" not in d["gastos"]
-    assert d["jesus_neto_semana"] == 4000
+    assert d["gasto_mes"] == 4330 + 3000 and "Inventado" not in d["gastos"]  # + página web (fijo)
+    assert d["jesus_neto_semana"] == round(5000 - 7330 / 4.33)
     assert d["fondo_mes"] == round(10000 * 4.33 * 0.2)
     assert d["proyeccion"]["premios"]["Meta Oro"] == 1  # 50 viajes en 2 días → 775 al mes → Oro (600)
 
@@ -46,3 +46,22 @@ def test_avances_y_baja(monkeypatch):
         assert presupuesto.es_baja(" baja ") and not presupuesto.es_baja("me di de baja ayer")
     finally:
         object.__setattr__(config.CFG, "plantilla_avance", "")
+
+
+def test_semana_del_calculo_recompensa():
+    from app.reporte import _lunes_semana
+    from datetime import date
+    assert _lunes_semana(48, [{"ultimo_viaje": "2026-11-29"}]) == date(2026, 11, 23)
+    assert _lunes_semana(None, [{"ultimo_viaje": "2026-11-29"}]) == date(2026, 11, 23)
+    assert _lunes_semana(1, [{"ultimo_viaje": "2027-01-06"}]) == date(2027, 1, 4)  # semana ISO 1 de 2027
+
+
+def test_pago_guardado_y_fondo_estimado():
+    preparar()
+    presupuesto.guardar_pago("2026-11-23", {"total": 4024.2334, "por_ganancias": 3474.2334, "bono_nuevos": 550,
+                                            "bono_por_conductor": 550, "multiplicador": 1})
+    d = cli.get("/admin/presupuesto", headers=H).json()
+    assert d["pago"] == 4024.23 and d["semana"] == "2026-11-23" and d["desglose"]["bono_nuevos"] == 550
+    assert d["fondo_estimado"] and d["fondo_mes"] == round(4024.23 * 4.33 * 0.2)
+    assert d["gastos"]["Página web y mantenimiento"] == 3000
+    assert d["jesus_neto_semana"] == round(4024.23 * 0.5 - 3000 / 4.33)

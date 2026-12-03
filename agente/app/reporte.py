@@ -78,11 +78,31 @@ def _filas(ws):
         yield dict(zip(hdr, fila))
 
 
-def leer(path: str) -> dict:
+PAGO = {"total": "ganancias totales", "bono_nuevos": "recompensa de nuevos conductores",
+        "por_ganancias": "% de ganancias como recompensas", "multiplicador": "multiplicador correspondiente",
+        "bono_por_conductor": "bono por conductor adquirido"}
+
+
+def _lunes_semana(semana: int | None, conductores: list[dict]) -> date | None:
+    ultimos = [c["ultimo_viaje"] for c in conductores if c.get("ultimo_viaje")]
+    ref = date.fromisoformat(max(ultimos)) if ultimos else date.today()
+    if semana:
+        # La semana ISO más cercana a los datos (el archivo puede llegar días después)
+        candidatos = [date.fromisocalendar(a, semana, 1) for a in (ref.year - 1, ref.year, ref.year + 1)
+                      if semana <= date(a, 12, 28).isocalendar()[1]]
+        if candidatos:
+            return min(candidatos, key=lambda d: abs((d - ref).days))
+    return ref - timedelta(days=ref.weekday()) if ultimos else None
+
+
+def leer(path: str, nombre_archivo: str = "") -> dict:
+    m = re.search(r"W\s*(\d{1,2})\b", nombre_archivo or path, re.I)
+    semana_archivo = int(m.group(1)) if m and 1 <= int(m.group(1)) <= 53 else None
     wb = openpyxl.load_workbook(path, data_only=True, read_only=True)
     hoja = lambda pref: next((wb[n] for n in wb.sheetnames if n.lower().startswith(pref.lower())), None)
     corte = None
     kpis: list[dict] = []
+    pago: dict[str, float] = {}
     g = hoja("General")
     if g is not None:
         for fila in g.iter_rows(values_only=True):
@@ -95,6 +115,11 @@ def leer(path: str) -> dict:
                              "cumplimiento": _num(vals[3]) if len(vals) > 3 else None})
             elif len(vals) == 2 and isinstance(vals[0], str) and "total cumplimiento" in vals[0].lower():
                 kpis.append({"nombre": vals[0].strip(), "actual": _num(vals[1]), "meta": 1.0, "cumplimiento": _num(vals[1])})
+            elif len(vals) == 2 and isinstance(vals[0], str) and _es_num(vals[1]):
+                etiqueta = vals[0].strip().lower()
+                for clave, texto in PAGO.items():
+                    if etiqueta.startswith(texto):
+                        pago[clave] = _num(vals[1])
     conductores = []
     for nombre_hoja, origen in (("Productividad", "Nuevo"), ("Recuperaci", "Recuperado")):
         ws = hoja(nombre_hoja)
@@ -127,15 +152,32 @@ def leer(path: str) -> dict:
                 proceso.append({"tel": t, "nombre": _nombre(r.get("nombre")), "estatus": str(_v(r.get("estatus")) or ""),
                                 "rol": str(_v(r.get("rol")) or ""), "docs": docs,
                                 "revision": str(_v(r.get("_revision")) or "")})
-    return {"corte": corte or date.today().isoformat(), "conductores": conductores, "proceso": proceso, "kpis": kpis}
+    if not corte and "total" in pago:
+        # El cálculo de recompensa es de una semana cerrada (lunes a domingo): se ubica por la semana del archivo
+        # (W48 en el nombre) o, si no, por el último viaje que trae
+        lun = _lunes_semana(semana_archivo, conductores)
+        corte = (lun + timedelta(days=7)).isoformat() if lun else None
+    return {"corte": corte or date.today().isoformat(), "conductores": conductores, "proceso": proceso, "kpis": kpis,
+            "pago": pago if "total" in pago else None}
 
 
-def importar(path: str) -> dict:
+def importar(path: str, nombre_archivo: str = "") -> dict:
     db.iniciar()
-    datos = leer(path)
+    datos = leer(path, nombre_archivo)
     lun = lunes_de(datos["corte"])
     ini, fin = lun.isoformat(), (lun + timedelta(days=7)).isoformat()  # cortes de esa semana: martes a lunes siguiente
     with db.conexion() as con:
+        mas_nuevo = con.execute("SELECT MAX(corte) AS c FROM viajes_semana").fetchone()["c"]
+        reciente = not mas_nuevo or datos["corte"] >= mas_nuevo
+        if not reciente:  # reporte de una semana pasada: solo completa sus viajes, no cambia estatus ni seguimiento
+            for c in datos["conductores"]:
+                con.execute("""INSERT OR IGNORE INTO conductores(tel,id_didi,nombre,origen,estatus,alta,ultimo_viaje,actualizado)
+                               VALUES (?,?,?,?,?,?,?,?)""", (c["tel"], c["id_didi"], c["nombre"], c["origen"], c["estatus"],
+                                                            c["alta"], c["ultimo_viaje"], datos["corte"]))
+                con.execute("DELETE FROM viajes_semana WHERE tel=? AND corte>? AND corte<=?", (c["tel"], ini, fin))
+                con.execute("INSERT INTO viajes_semana(tel, corte, viajes, horas) VALUES (?,?,?,?)",
+                            (c["tel"], datos["corte"], c["viajes"], c["horas"]))
+            datos["conductores"], datos["proceso"] = [], []
         for c in datos["conductores"]:
             con.execute(
                 """INSERT INTO conductores(tel,id_didi,nombre,origen,estatus,alta,ultimo_viaje,actualizado)
@@ -157,9 +199,15 @@ def importar(path: str) -> dict:
                         (p["estatus"], "En DiDi: " + p["estatus"], ahora, p["tel"]))
         for c in datos["conductores"]:
             con.execute("UPDATE interesados SET estatus_didi=?, etapa='Conductor', actualizado=? WHERE tel=?", (c["estatus"], ahora, c["tel"]))
-    from . import seguimiento
-    seguimiento.guardar(datos)
-    return {"corte": datos["corte"], "conductores": len(datos["conductores"]), "en_proceso": len(datos["proceso"]),
+    from . import presupuesto, seguimiento
+    if datos.get("pago"):
+        presupuesto.guardar_pago(ini, datos["pago"])
+    if reciente:
+        seguimiento.guardar(datos)
+    extra = {"pago": round(datos["pago"]["total"], 2), "semana_pago": ini} if datos.get("pago") else {}
+    if not reciente:
+        extra["nota"] = "Reporte de una semana pasada: se guardaron sus viajes" + (" y el pago" if extra else "")
+    return {**extra, "corte": datos["corte"], "conductores": len(datos["conductores"]), "en_proceso": len(datos["proceso"]),
             "viajes": sum(c["viajes"] for c in datos["conductores"])}
 
 

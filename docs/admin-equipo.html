@@ -84,7 +84,7 @@ details.gr .ay{padding:0 18px 10px;color:var(--tx2);font-size:13.5px}
     <div class="sec" id="secs"><button class="on" data-s="dia">📋 Seguimiento</button><button data-s="cuentas">🔑 Cuentas</button><button data-s="fotos">📸 Muro</button><button data-s="pres">💰 Presupuesto</button></div>
     <div class="box">
       <b>Reporte de DiDi</b>
-      <p class="sub">Sube cada día el Excel "Dashboard … TIJ.xlsx" que manda Celia. Actualiza los choferes, sus viajes y la lista de seguimiento. El archivo no se guarda en el servidor y la CURP se ignora.</p>
+      <p class="sub">Sube cada día el Excel "Dashboard … TIJ.xlsx" que manda Celia, y cada semana el "Cálculo Recompensa" (trae el pago). Actualiza los choferes, sus viajes y la lista de seguimiento. El archivo no se guarda en el servidor y la CURP se ignora.</p>
       <div class="row" style="margin-top:10px"><input type="file" id="xls" accept=".xlsx"><button id="subir">Subir reporte</button></div>
       <div class="msg" id="rMsg"></div>
     </div>
@@ -102,8 +102,10 @@ details.gr .ay{padding:0 18px 10px;color:var(--tx2);font-size:13.5px}
       <div class="box">
         <b>Pago de DiDi de la semana</b>
         <p class="sub" id="pSem"></p>
+        <p class="sub">Se llena solo al subir el Excel "Cálculo Recompensa" de DiDi. También lo puedes escribir a mano.</p>
         <div class="row" style="margin-top:10px"><input type="text" inputmode="decimal" id="pPago" placeholder="¿Cuánto pagó DiDi? (pesos)"><button id="pGuardar">Guardar</button></div>
         <div class="msg" id="pMsg"></div>
+        <p class="sub" id="pDes" style="margin-top:8px"></p>
         <div class="rp" id="pRep"></div>
         <p class="sub" id="pJesus" style="margin-top:10px"></p>
       </div>
@@ -272,12 +274,13 @@ const fSem=s=>{const [a,m,d]=s.split("-").map(Number),i=new Date(a,m-1,d),f=new 
 async function cargarPres(datos){
   let d=datos;if(!d){const r=await fetch(API+"/admin/presupuesto",{headers:H()});if(!r.ok){$("pMsg").textContent="No hay conexión con el agente.";$("pMsg").className="msg err";return}d=await r.json()}
   PRES=d;
-  $("pSem").textContent="Semana del "+fSem(d.semana)+" (la del último reporte).";
+  $("pSem").textContent="Semana del "+fSem(d.semana)+".";
   if(d.pago!=null&&document.activeElement!==$("pPago"))$("pPago").value=d.pago;
   $("pRep").innerHTML=d.reparto.map(x=>`<div><small>${esc(x.nombre)} · ${Math.round(x.porcentaje*100)}%</small><b>${d.pago!=null?$$(x.monto):"—"}</b></div>`).join("");
+  const dg=d.desglose;$("pDes").innerHTML=dg?`Cómo lo calculó DiDi: ${$$(dg.por_ganancias)} por las ganancias de los choferes + ${$$(dg.bono_nuevos)} por nuevos con primer viaje (${$$(dg.bono_por_conductor)} c/u), × ${dg.multiplicador} de multiplicador.`:"";
   $("pJesus").innerHTML=d.pago!=null?`A Jesús le quedan <b>${$$(d.jesus_neto_semana)}</b> esta semana después de gastos (${$$(d.gasto_mes)} al mes ÷ 4.33 semanas).`:"Escribe el pago de DiDi para ver el reparto.";
   const p=d.proyeccion,dif=d.diferencia_mes;
-  $("pComp").innerHTML=`<div><small>Fondo de premios del mes (${d.semanas_capturadas_mes} semana${d.semanas_capturadas_mes===1?"":"s"} capturada${d.semanas_capturadas_mes===1?"":"s"}, proyectado a 4.33)</small><b>${$$(d.fondo_mes)}</b></div>
+  $("pComp").innerHTML=`<div><small>Fondo de premios del mes (${d.fondo_estimado?"estimado con las últimas semanas pagadas":d.semanas_capturadas_mes+" semana"+(d.semanas_capturadas_mes===1?"":"s")+" pagada"+(d.semanas_capturadas_mes===1?"":"s")+", proyectado a 4.33"})</small><b>${$$(d.fondo_mes)}</b></div>
     <div><small>Costo de la dinámica si siguen a este ritmo (${p.choferes_con_viajes} choferes con viajes)</small><b>${$$(p.costo_mes)}</b></div>
     <div><small>${dif==null?"Diferencia":dif>=0?"Alcanza y sobra":"Falta dinero para premios"}</small><b style="color:${dif==null?"inherit":dif>=0?"var(--ok)":"var(--bad)"}">${dif==null?"—":$$(Math.abs(dif))}</b></div>`;
   $("pPrem").innerHTML=Object.keys(d.costos).map(k=>`<tr><td><b>${esc(k)}</b>${k==="Lealtad"?'<br><small class="sub">se reparte en 3 meses</small>':""}</td><td>${p.ganados_ya[k]??0}</td><td>${p.premios[k]??0}</td><td><input data-costo="${esc(k)}" inputmode="decimal" value="${d.costos[k]}"></td></tr>`).join("");
