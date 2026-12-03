@@ -52,6 +52,14 @@ h2{font-size:clamp(28px,4.4vw,40px)}
 .pill.wh:hover{box-shadow:0 10px 24px rgba(0,0,0,.18)}
 .pill.ol{background:transparent;color:var(--or);border:1.5px solid var(--or)}
 .pill.sm{padding:10px 20px;font-size:14px}
+.hbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hbtns .pill.ol{background:#fff}
+@media(max-width:560px){.hbtns{flex-direction:column;align-items:stretch;max-width:340px;margin:0 auto}}
+.copt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:1.5px solid #eee;border-radius:16px;padding:14px 16px;margin-top:10px;font:inherit;color:inherit;cursor:pointer;text-decoration:none;transition:border-color .15s,transform .15s}
+.copt:hover{border-color:var(--or);transform:translateY(-1px)}
+.copt .ci{font-size:26px;flex:none}
+.copt b{display:block;font-size:16px}
+.copt small{display:block;color:#777;font-size:13.5px;line-height:1.35}
 
 /* Header */
 header.top{position:sticky;top:0;z-index:50;background:#fff;border-bottom:2px solid var(--or)}
@@ -289,7 +297,7 @@ footer{background:var(--ft);color:rgba(255,255,255,.9);padding:44px 0 30px}
 .zoe b{display:block;font-size:15px;line-height:1.1}
 .zoe small{display:block;font-size:12px;font-weight:500;opacity:.92}
 @media (prefers-reduced-motion:no-preference){.zoe .zi{animation:zoeP 2.4s ease-out infinite}@keyframes zoeP{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}70%,100%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}}
-@media(max-width:900px){.zoe{bottom:78px;padding:6px 14px 6px 6px}.zoe small{display:none}}
+@media(max-width:900px){.zoe{bottom:78px;padding:6px 14px 6px 6px;transition:transform .2s,opacity .2s}.zoe small{display:none}body:not(.zoe-on) .zoe{opacity:0;pointer-events:none;transform:translateY(16px)}}
 body.menu-on .zoe{display:none!important}
 .admin-btn{position:fixed;left:16px;bottom:16px;z-index:46;background:#000000;color:#fff;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.25)}
 @media(max-width:900px){.admin-btn{bottom:78px}}
@@ -618,7 +626,7 @@ h1,h2,h3{color:var(--plum)}
   <div class="xlights" aria-hidden="true"><i style="left:18px"></i><i style="left:62px"></i><i style="left:106px"></i><i style="left:150px"></i><i style="left:194px"></i><i style="left:238px"></i><i style="left:282px"></i><i style="left:326px"></i><i style="left:370px"></i><i style="left:414px"></i><i style="left:458px"></i><i style="left:502px"></i><i style="left:546px"></i><i style="left:590px"></i><i style="left:634px"></i><i style="left:678px"></i><i style="left:722px"></i><i style="left:766px"></i><i style="left:810px"></i><i style="left:854px"></i><i style="left:898px"></i><i style="left:942px"></i><i style="left:986px"></i><i style="left:1030px"></i><i style="left:1074px"></i><i style="left:1118px"></i><i style="left:1162px"></i><i style="left:1206px"></i><i style="left:1250px"></i><i style="left:1294px"></i><i style="left:1338px"></i><i style="left:1382px"></i><i style="left:1426px"></i><i style="left:1470px"></i><i style="left:1514px"></i><i style="left:1558px"></i><i style="left:1602px"></i><i style="left:1646px"></i><i style="left:1690px"></i><i style="left:1734px"></i><i style="left:1778px"></i><i style="left:1822px"></i><i style="left:1866px"></i><i style="left:1910px"></i><i style="left:1954px"></i><i style="left:1998px"></i><i style="left:2042px"></i><i style="left:2086px"></i><i style="left:2130px"></i><i style="left:2174px"></i><i style="left:2218px"></i><i style="left:2262px"></i><i style="left:2306px"></i><i style="left:2350px"></i><i style="left:2394px"></i><i style="left:2438px"></i><i style="left:2482px"></i><i style="left:2526px"></i><i style="left:2570px"></i><i style="left:2614px"></i></div>
 </header>
 <div class="menu" id="menu">
-  <a href="#registro">Regístrate</a><a href="#metodo">El método</a><a href="#camino">Conductores</a><a href="#premio">Gran premio</a><a href="#dinamicas">Dinámicas</a><a href="#ganadores">Ganadores</a><a href="#equipo">Nuestro equipo</a><a href="#induccion">Inducción</a><a href="#requisitos">Requisitos</a><a href="#red">Seguridad 24/7</a><a href="#faq">Preguntas frecuentes</a><a href="#" data-login hidden>Mi cuenta (conductores)</a>
+  <a href="#registro">Regístrate</a><a href="#conductor" data-cond>Ya soy conductor de Zona Este</a><a href="#metodo">El método</a><a href="#camino">Conductores</a><a href="#premio">Gran premio</a><a href="#dinamicas">Dinámicas</a><a href="#ganadores">Ganadores</a><a href="#equipo">Nuestro equipo</a><a href="#induccion">Inducción</a><a href="#requisitos">Requisitos</a><a href="#red">Seguridad 24/7</a><a href="#faq">Preguntas frecuentes</a><a href="#" data-login hidden>Mi cuenta (conductores)</a>
 </div>
 
 <!-- HERO -->
@@ -628,7 +636,7 @@ h1,h2,h3{color:var(--plum)}
     <span class="xkick xonly">🎁 Temporada navideña 2026</span>
     <h1>Tu auto puede<br><span>generar ingresos</span></h1>
     <p>Te registramos gratis como conductor en Tijuana, Tecate y Rosarito, y te acompañamos hasta tu primer viaje.</p>
-    <a class="pill or" href="#registro">Regístrate gratis</a>
+    <div class="hbtns"><a class="pill or" href="#registro">Regístrate gratis</a><a class="pill ol" href="#conductor" data-cond>Ya soy conductor de Zona Este</a></div>
     <div class="hero-art">
       <svg viewBox="0 0 880 360" role="img" aria-label="Sol saliendo sobre la carretera"><rect width="880" height="360" fill="#000000"/><circle cx="740" cy="40" r="150" fill="#FF5F14" opacity=".14"/><circle cx="110" cy="300" r="120" fill="#FF5F14" opacity=".08"/><g transform="translate(176 -66) scale(4.4)"><g transform="translate(0 7)"><path d="M37.5 48.2 A22.5 22.5 0 0 1 82.5 48.2 Z" fill="#FF5F14"/><path d="M60 14.7 L60 20.9 M40.4 20 L44 25.6 M79.6 20 L76 25.6 M27.3 33.7 L33.4 36.9 M92.7 33.7 L86.6 36.9" stroke="#FF5F14" stroke-width="3.6" stroke-linecap="round" fill="none"/><path d="M17.7 50 L102.3 50" stroke="#FFFFFF" stroke-width="3.9" stroke-linecap="round"/><path d="M52.7 51.9 L67.3 51.9 L93.1 89.6 L26.8 89.6 Z" fill="#FFFFFF"/><path d="M47.8 51.9 L50.4 51.9 L20.8 89.6 Q17.4 89.4 17.6 86.2 Z M72.2 51.9 L69.6 51.9 L99.2 89.6 Q102.6 89.4 102.4 86.2 Z" fill="#FFFFFF"/><path d="M58.9 51.9 L61.1 51.9 L61.4 56.6 L58.6 56.6 Z M58.3 59.5 L61.7 59.5 L62.3 68 L57.7 68 Z M57.3 72.2 L62.7 72.2 L64.1 89.6 L55.9 89.6 Z" fill="#000000"/></g></g><g class="xg"><path d="M0 330 Q90 300 190 322 L190 360 L0 360Z M690 322 Q790 296 880 326 L880 360 L690 360Z" fill="#FFFFFF" opacity=".95"/><g fill="#14804A"><path d="M70 330 L105 250 L140 330Z"/><path d="M80 290 L105 215 L130 290Z"/><path d="M89 255 L105 190 L121 255Z"/></g><path d="M95 250 L105 228 L115 250 Q105 244 95 250Z M88 288 L105 250 L122 288 Q105 280 88 288Z" fill="#fff" opacity=".85"/><rect x="100" y="330" width="10" height="14" fill="#5A3A22"/><g fill="#14804A"><path d="M150 334 L172 284 L194 334Z"/><path d="M156 306 L172 258 L188 306Z"/></g><g fill="#14804A"><path d="M740 330 L775 246 L810 330Z"/><path d="M750 288 L775 212 L800 288Z"/><path d="M759 252 L775 186 L791 252Z"/></g><path d="M765 246 L775 224 L785 246 Q775 240 765 246Z M758 286 L775 248 L792 286 Q775 278 758 286Z" fill="#fff" opacity=".85"/><rect x="770" y="330" width="10" height="14" fill="#5A3A22"/><g fill="#14804A"><path d="M690 334 L710 288 L730 334Z"/><path d="M695 308 L710 264 L725 308Z"/></g><path d="M775 172 l4 9 10 1 -8 6 3 10 -9 -6 -9 6 3 -10 -8 -6 10 -1Z M105 176 l4 9 10 1 -8 6 3 10 -9 -6 -9 6 3 -10 -8 -6 10 -1Z" fill="#F4B731"/><g><circle cx="92" cy="300" r="5" fill="#D62828"/><circle cx="122" cy="276" r="4.5" fill="#F4B731"/><circle cx="116" cy="318" r="5" fill="#FF5F14"/><circle cx="762" cy="300" r="5" fill="#F4B731"/><circle cx="792" cy="272" r="4.5" fill="#D62828"/><circle cx="786" cy="318" r="5" fill="#FF5F14"/></g><g fill="#FFFFFF" opacity=".8"><circle cx="60" cy="60" r="3"/><circle cx="210" cy="40" r="2"/><circle cx="300" cy="110" r="2.5"/><circle cx="640" cy="70" r="2"/><circle cx="600" cy="150" r="3"/><circle cx="820" cy="110" r="2.5"/><circle cx="250" cy="200" r="2"/><circle cx="680" cy="230" r="2"/><circle cx="30" cy="180" r="2.5"/><circle cx="860" cy="30" r="2"/><circle cx="160" cy="130" r="2"/><circle cx="560" cy="30" r="2.5"/></g><g transform="translate(0 30)"><path d="M372 104 Q395 60 450 46 Q520 30 560 70 Q540 66 528 80 Q500 72 478 88 Q450 96 432 104Z" fill="#D62828"/><rect x="360" y="94" width="160" height="22" rx="11" fill="#FFFFFF"/><circle cx="560" cy="74" r="15" fill="#FFFFFF"/></g></g></svg>
       <div class="chipf cf1"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg> Registro gratis</div>
@@ -1117,6 +1125,13 @@ h1,h2,h3{color:var(--plum)}
   <p id="pinErr" style="color:#FF5F14;min-height:20px;margin:8px 0 0;font-size:14px"></p>
   <button class="pill or" id="pinOk" style="width:100%">Entrar</button>
   <p style="font-size:13px;color:#888;margin-top:12px">PIN de demostración: <b>2026</b></p>
+</div></div>
+<div class="pm" id="condM"><div class="pmc" style="max-width:420px">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">¡Qué gusto verte! 🙌</b><button class="arr" data-close aria-label="Cerrar">✕</button></div>
+  <p style="font-size:14px;color:#888;margin:6px 0 4px">Si ya manejas con Zona Este, aquí tienes todo:</p>
+  <button class="copt" type="button" id="cCuenta"><span class="ci">📊</span><span><b>Ver mi avance</b><small>Tus viajes de la semana, tu nivel y los premios que llevas.</small></span></button>
+  <button class="copt" type="button" id="cMuro"><span class="ci">📸</span><span><b>Subir mi foto al muro</b><small>Sube tu foto y un comentario para aparecer en el equipo.</small></span></button>
+  <a class="copt" id="cWa" data-wa="Hola, ya soy conductor de Zona Este y tengo una duda"><span class="ci">💬</span><span><b>Tengo una duda</b><small>Escríbenos por WhatsApp y te contestamos al momento.</small></span></a>
 </div></div>
 <div class="pm" id="loginM"><div class="pmc" style="max-width:380px">
   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">Mi cuenta</b><button class="arr" data-close aria-label="Cerrar">✕</button></div>
@@ -1702,6 +1717,20 @@ document.querySelectorAll("[data-wa]").forEach(wa);
 // Menú
 $("burger").onclick=()=>{$("menu").style.top=Math.max(0,document.querySelector("header.top").getBoundingClientRect().bottom)+"px";document.body.classList.toggle("menu-on",$("menu").classList.toggle("on"))};
 function cerrarMenu(){$("menu").classList.remove("on");document.body.classList.remove("menu-on")}
+
+// "Ya soy conductor de Zona Este": atajo para los que ya manejan (mi cuenta, muro y WhatsApp)
+function abrirConductor(){
+  cerrarMenu();
+  $("cCuenta").hidden=!document.querySelector("[data-login]:not([hidden])");
+  $("condM").classList.add("on");
+}
+document.querySelectorAll("[data-cond]").forEach(a=>a.onclick=e=>{e.preventDefault();abrirConductor()});
+$("cCuenta").onclick=()=>{$("condM").classList.remove("on");document.querySelector("[data-login]:not([hidden])").click()};
+$("cMuro").onclick=()=>{$("condM").classList.remove("on");$("tForm").scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$("tTel").focus({preventScroll:true}),600)};
+$("cWa").addEventListener("click",()=>$("condM").classList.remove("on"));
+if(location.hash==="#conductor")setTimeout(abrirConductor,400);
+// En celular, el botón de Zoe aparece al bajar, para no tapar los botones de arriba
+const zoeOn=()=>document.body.classList.toggle("zoe-on",scrollY>350);addEventListener("scroll",zoeOn,{passive:true});zoeOn();
 document.querySelectorAll("#menu a").forEach(a=>a.addEventListener("click",cerrarMenu));
 
 // Formulario
