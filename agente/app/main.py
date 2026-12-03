@@ -14,6 +14,7 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
 from . import agente, cuentas, db, equipo, reporte, whatsapp
+from . import presupuesto
 from . import seguimiento as seg_dia
 from .config import CFG
 
@@ -30,6 +31,8 @@ cuentas.iniciar()
 app.include_router(cuentas.router)
 seg_dia.iniciar()
 app.include_router(seg_dia.router)
+presupuesto.iniciar()
+app.include_router(presupuesto.router)
 ADMIN_KEY = os.getenv("ADMIN_KEY", "")
 
 
@@ -49,6 +52,14 @@ def verificar(request: Request):
 
 def _atender(ev: dict):
     try:
+        if presupuesto.es_baja(ev["texto"]):
+            presupuesto.dar_de_baja(ev["tel"])
+            whatsapp.enviar_texto(ev["tel"], "Listo, ya no te mandaremos avisos de avance. Si quieres volver a recibirlos, escribe ALTA AVISOS.")
+            return
+        if ev["texto"].strip().upper() == "ALTA AVISOS":
+            presupuesto.dar_de_alta(ev["tel"])
+            whatsapp.enviar_texto(ev["tel"], "¡Listo! Te volveremos a mandar tu avance cada semana 🚗")
+            return
         if db.en_pausa(ev["tel"]):
             log.info("Chat %s en pausa (lo atiende Jesús)", ev["tel"])
             db.guardar_mensaje(ev["tel"], "user", ev["texto"])
@@ -108,14 +119,18 @@ def _admin(key: str | None):
 
 
 @app.post("/admin/reporte")
-async def subir_reporte(archivo: UploadFile = File(...), x_admin_key: str | None = Header(default=None)):
+async def subir_reporte(tareas: BackgroundTasks, archivo: UploadFile = File(...), x_admin_key: str | None = Header(default=None)):
     """Sube el Excel de Celia: curl -H 'x-admin-key: ...' -F archivo=@reporte.xlsx https://.../admin/reporte"""
     _admin(x_admin_key)
     with tempfile.NamedTemporaryFile(suffix=".xlsx", delete=False) as f:
         f.write(await archivo.read())
         ruta = f.name
     try:
-        return reporte.importar(ruta)
+        res = reporte.importar(ruta)
+        if presupuesto.AVANCE_AUTO and CFG.plantilla_avance:
+            tareas.add_task(presupuesto.enviar_avances)  # Zoe manda a cada chofer su avance (1 vez por semana)
+            res["avisos"] = "Zoe está mandando los avances a los choferes"
+        return res
     finally:
         os.unlink(ruta)  # el archivo con datos personales no se queda en el servidor
 

@@ -34,7 +34,7 @@ button:disabled{opacity:.5}
 .msg{margin-top:10px;font-weight:600;font-size:14px}
 .msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
 .empty{color:var(--tx2);text-align:center;padding:30px}
-.sec{display:flex;gap:8px;margin-top:18px}
+.sec{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
 .sec button{background:#fff;color:#000;border:1.5px solid var(--ln);font-size:16px}
 .sec button.on{background:var(--or);color:#fff;border-color:var(--or)}
 table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
@@ -45,6 +45,12 @@ td .btn,td button{padding:6px 12px;font-size:13px}
 a.wa{display:inline-block;background:#25D366;color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
 a.wa.sent{background:#9bd8b0}
 .tw{overflow-x:auto}
+.rp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.rp div{background:var(--light);border-radius:14px;padding:12px}.rp small{display:block;color:var(--tx2);font-size:12.5px}.rp b{font-size:20px}
+.gs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
+.gs label{font-size:13px;color:var(--tx2);display:flex;flex-direction:column;gap:4px}
+.gs input,td input{border:1.5px solid var(--ln);border-radius:10px;padding:8px 10px;font:inherit;width:100%;min-width:0}
+td input{max-width:110px}
 .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}
 .kp>div{background:var(--light);border-radius:14px;padding:12px}
 .kp small{display:block;color:var(--tx2);font-size:12.5px;line-height:1.3;min-height:2.6em}
@@ -75,7 +81,7 @@ details.gr .ay{padding:0 18px 10px;color:var(--tx2);font-size:13.5px}
   </div>
 
   <div id="app" hidden>
-    <div class="sec" id="secs"><button class="on" data-s="dia">📋 Seguimiento</button><button data-s="cuentas">🔑 Cuentas</button><button data-s="fotos">📸 Muro</button></div>
+    <div class="sec" id="secs"><button class="on" data-s="dia">📋 Seguimiento</button><button data-s="cuentas">🔑 Cuentas</button><button data-s="fotos">📸 Muro</button><button data-s="pres">💰 Presupuesto</button></div>
     <div class="box">
       <b>Reporte de DiDi</b>
       <p class="sub">Sube cada día el Excel "Dashboard … TIJ.xlsx" que manda Celia. Actualiza los choferes, sus viajes y la lista de seguimiento. El archivo no se guarda en el servidor y la CURP se ignora.</p>
@@ -90,6 +96,35 @@ details.gr .ay{padding:0 18px 10px;color:var(--tx2);font-size:13.5px}
         <div class="res" id="dRes"></div>
       </div>
       <div id="dGrupos"></div>
+    </div>
+
+    <div id="vPres" hidden>
+      <div class="box">
+        <b>Pago de DiDi de la semana</b>
+        <p class="sub" id="pSem"></p>
+        <div class="row" style="margin-top:10px"><input type="text" inputmode="decimal" id="pPago" placeholder="¿Cuánto pagó DiDi? (pesos)"><button id="pGuardar">Guardar</button></div>
+        <div class="msg" id="pMsg"></div>
+        <div class="rp" id="pRep"></div>
+        <p class="sub" id="pJesus" style="margin-top:10px"></p>
+      </div>
+      <div class="box">
+        <b>Premios del mes: fondo contra dinámica</b>
+        <p class="sub">El fondo es el 20 % de los pagos del mes. El costo es lo que costarían los premios si cada chofer sigue al ritmo que lleva. Al principio de la semana la proyección cambia mucho.</p>
+        <div class="kp" id="pComp"></div>
+        <div class="tw"><table><thead><tr><th>Premio</th><th>Ya lo ganaron</th><th>Proyección del mes</th><th>Costo por premio</th></tr></thead><tbody id="pPrem"></tbody></table></div>
+        <div class="row" style="margin-top:10px"><button class="l" id="pCostos">Guardar costos</button></div>
+      </div>
+      <div class="box">
+        <b>Gastos del mes (los cubre Jesús de su 50 %)</b>
+        <div class="gs" id="pGastos"></div>
+        <div class="row" style="margin-top:10px"><button class="l" id="pGGuardar">Guardar gastos</button><span class="sub" id="pGTot"></span></div>
+      </div>
+      <div class="box">
+        <b>Avisos de avance de Zoe</b>
+        <p class="sub">Cada vez que suben el reporte, Zoe le manda a cada chofer con viajes cuánto lleva y cuánto le falta para su premio (una vez por semana). Necesita la plantilla <b>avance_premio</b> aprobada por Meta.</p>
+        <div class="row" style="margin-top:10px"><button class="l" id="pAv">Mandar avances ahora</button></div>
+        <div class="msg" id="pAvMsg"></div>
+      </div>
     </div>
 
     <div id="vCuentas" hidden>
@@ -229,9 +264,38 @@ async function cargarDia(){
 }
 $("dGrupos").onclick=e=>{const a=e.target.closest("a[data-c]");if(!a)return;a.classList.add("sent");
   fetch(API+"/admin/dia/contacto/"+a.dataset.c,{method:"POST",headers:H()}).then(()=>{$("dGrupos").querySelectorAll(`[data-h="${a.dataset.c}"]`).forEach(x=>x.textContent="✓ contactado hoy")}).catch(()=>{})};
+// ===== Presupuesto =====
+const $$=n=>"$"+Math.round(Number(n)||0).toLocaleString("es-MX");
+const num=v=>parseFloat(String(v).replace(/[^\d.]/g,""))||0;
+let PRES=null;
+const fSem=s=>{const [a,m,d]=s.split("-").map(Number),i=new Date(a,m-1,d),f=new Date(a,m-1,d+6),o={day:"numeric",month:"short"};return i.toLocaleDateString("es-MX",o)+" al "+f.toLocaleDateString("es-MX",o)};
+async function cargarPres(datos){
+  let d=datos;if(!d){const r=await fetch(API+"/admin/presupuesto",{headers:H()});if(!r.ok){$("pMsg").textContent="No hay conexión con el agente.";$("pMsg").className="msg err";return}d=await r.json()}
+  PRES=d;
+  $("pSem").textContent="Semana del "+fSem(d.semana)+" (la del último reporte).";
+  if(d.pago!=null&&document.activeElement!==$("pPago"))$("pPago").value=d.pago;
+  $("pRep").innerHTML=d.reparto.map(x=>`<div><small>${esc(x.nombre)} · ${Math.round(x.porcentaje*100)}%</small><b>${d.pago!=null?$$(x.monto):"—"}</b></div>`).join("");
+  $("pJesus").innerHTML=d.pago!=null?`A Jesús le quedan <b>${$$(d.jesus_neto_semana)}</b> esta semana después de gastos (${$$(d.gasto_mes)} al mes ÷ 4.33 semanas).`:"Escribe el pago de DiDi para ver el reparto.";
+  const p=d.proyeccion,dif=d.diferencia_mes;
+  $("pComp").innerHTML=`<div><small>Fondo de premios del mes (${d.semanas_capturadas_mes} semana${d.semanas_capturadas_mes===1?"":"s"} capturada${d.semanas_capturadas_mes===1?"":"s"}, proyectado a 4.33)</small><b>${$$(d.fondo_mes)}</b></div>
+    <div><small>Costo de la dinámica si siguen a este ritmo (${p.choferes_con_viajes} choferes con viajes)</small><b>${$$(p.costo_mes)}</b></div>
+    <div><small>${dif==null?"Diferencia":dif>=0?"Alcanza y sobra":"Falta dinero para premios"}</small><b style="color:${dif==null?"inherit":dif>=0?"var(--ok)":"var(--bad)"}">${dif==null?"—":$$(Math.abs(dif))}</b></div>`;
+  $("pPrem").innerHTML=Object.keys(d.costos).map(k=>`<tr><td><b>${esc(k)}</b>${k==="Lealtad"?'<br><small class="sub">se reparte en 3 meses</small>':""}</td><td>${p.ganados_ya[k]??0}</td><td>${p.premios[k]??0}</td><td><input data-costo="${esc(k)}" inputmode="decimal" value="${d.costos[k]}"></td></tr>`).join("");
+  $("pGastos").innerHTML=Object.entries(d.gastos).map(([k,v])=>`<label>${esc(k)}<input data-gasto="${esc(k)}" inputmode="decimal" value="${v||""}" placeholder="$ al mes"></label>`).join("");
+  $("pGTot").textContent="Total: "+$$(d.gasto_mes)+" al mes";
+}
+async function guardarPres(cuerpo,msg){
+  const r=await fetch(API+"/admin/presupuesto",{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify(cuerpo)});
+  if(r.ok){await cargarPres(await r.json());$("pMsg").textContent=msg;$("pMsg").className="msg ok"}else{$("pMsg").textContent="No se pudo guardar.";$("pMsg").className="msg err"}}
+$("pGuardar").onclick=()=>{const v=num($("pPago").value);if(!v){$("pMsg").textContent="Escribe el pago de DiDi.";$("pMsg").className="msg err";return}guardarPres({semana:PRES.semana,pago:v},"Pago guardado.")};
+$("pCostos").onclick=()=>{const c={};document.querySelectorAll("[data-costo]").forEach(i=>c[i.dataset.costo]=num(i.value));guardarPres({costos:c},"Costos guardados.")};
+$("pGGuardar").onclick=()=>{const g={};document.querySelectorAll("[data-gasto]").forEach(i=>g[i.dataset.gasto]=num(i.value));guardarPres({gastos:g},"Gastos guardados.")};
+$("pAv").onclick=async()=>{if(!confirm("Zoe le mandará su avance a cada chofer que no lo haya recibido esta semana. ¿Continuar?"))return;$("pAv").disabled=true;
+  const r=await fetch(API+"/admin/avances/enviar",{method:"POST",headers:H()}),d=await r.json().catch(()=>({}));
+  $("pAvMsg").textContent=r.ok?(d.motivo?d.motivo:`Listo: ${d.enviados} avisos enviados.`):"No se pudo enviar.";$("pAvMsg").className="msg "+(r.ok&&!d.motivo?"ok":"err");$("pAv").disabled=false};
 $("secs").onclick=e=>{const b=e.target.closest("button[data-s]");if(!b)return;[...$("secs").children].forEach(x=>x.classList.toggle("on",x===b));
-  const v=b.dataset.s;$("vDia").hidden=v!=="dia";$("vCuentas").hidden=v!=="cuentas";$("vFotos").hidden=v!=="fotos";
-  if(v==="cuentas")cargarCuentas();if(v==="dia")cargarDia()};
+  const v=b.dataset.s;$("vDia").hidden=v!=="dia";$("vCuentas").hidden=v!=="cuentas";$("vFotos").hidden=v!=="fotos";$("vPres").hidden=v!=="pres";
+  if(v==="cuentas")cargarCuentas();if(v==="dia")cargarDia();if(v==="pres")cargarPres()};
 if(KEY)cargar();
 </script>
 </body>

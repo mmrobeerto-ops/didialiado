@@ -138,6 +138,16 @@ WhatsApp solo permite escribir primero a alguien que no te ha escrito en 24 hora
 
 Cuando la aprueben, pon su nombre en `WA_PLANTILLA_SEGUIMIENTO`.
 
+### Avisos de avance (Zoe motiva a los choferes al subir el reporte)
+Plantilla **Marketing**, español (México), llamada `avance_premio`:
+
+> ¡Hola {{1}}! 🚗 Llevas {{2}}. Te faltan {{3}} para {{4}}. ¡Tú puedes! 💪 Pregúntale a Zoe por tu avance cuando quieras. Si no quieres estos avisos, responde BAJA.
+
+Ejemplo de variables: `Luis`, `250 viajes este mes`, `50 viajes`, `la Meta Plata y tu premio básico`.
+Cuando la aprueben, pon `WA_PLANTILLA_AVANCE=avance_premio` en `.env`. Al subir el reporte se manda sola a cada chofer
+con viajes, máximo una vez por semana (`AVANCE_AUTO=0` lo apaga y queda solo el botón del panel). Quien responde BAJA
+deja de recibirlos; con ALTA AVISOS vuelve.
+
 ## Costos aproximados
 
 - **Claude:** pocos centavos de dólar por conversación. Se paga en console.anthropic.com.
