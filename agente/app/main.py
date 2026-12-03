@@ -71,6 +71,22 @@ def _atender(ev: dict):
         log.exception("Error atendiendo mensaje de %s", ev.get("tel"))
 
 
+FIRMA_SEGUIMIENTO = "Soy Jesús de Zona Este, tu aliado de DiDi"
+
+
+def es_mensaje_de_seguimiento(tel: str, texto: str) -> bool:
+    """El panel abre WhatsApp con un mensaje ya escrito y marca al chofer como contactado. Ese primer mensaje no
+    significa que Jesús tomó la plática, así que no debe pausar a Zoe."""
+    if FIRMA_SEGUIMIENTO in (texto or ""):
+        return True
+    with db.conexion() as con:
+        try:
+            f = con.execute("SELECT MAX(creado) AS t FROM contactos WHERE tel=?", (tel,)).fetchone()
+        except Exception:
+            return False
+    return bool(f and f["t"] and time.time() - f["t"] < 3 * 3600 and not db.en_pausa(tel))
+
+
 @app.post("/webhook")
 async def recibir(request: Request, tareas: BackgroundTasks, x_hub_signature_256: str | None = Header(default=None)):
     cuerpo = await request.body()
@@ -81,8 +97,12 @@ async def recibir(request: Request, tareas: BackgroundTasks, x_hub_signature_256
         raise HTTPException(401, "Firma inválida")
     for ev in whatsapp.eventos(await request.json()):
         if ev["tipo"] == "eco_asesor":
-            # Jesús contestó desde su WhatsApp Business: el agente deja de responder en ese chat
-            db.pausar(ev["tel"], CFG.horas_pausa, "Jesús respondió desde la app")
+            if es_mensaje_de_seguimiento(ev["tel"], ev.get("texto", "")):
+                # Mensaje mandado desde el panel (Seguimiento): Zoe sigue atendiendo y sabe qué se le dijo
+                db.guardar_mensaje(ev["tel"], "assistant", "[Mensaje que Jesús le mandó] " + ev["texto"])
+            else:
+                # Jesús contestó desde su WhatsApp Business: el agente deja de responder en ese chat
+                db.pausar(ev["tel"], CFG.horas_pausa, "Jesús respondió desde la app")
         elif ev["tipo"] == "mensaje" and ev.get("id") and not db.ya_procesado(ev["id"]):
             tareas.add_task(_atender, ev)  # responder rápido 200 a Meta y contestar en segundo plano
     return {"ok": True}
@@ -183,8 +203,17 @@ def enviar_seguimiento(x_admin_key: str | None = Header(default=None)):
 
 
 @app.post("/admin/reanudar/{tel}")
-def reanudar(tel: str, x_admin_key: str | None = Header(default=None)):
+def reanudar(tel: str, tareas: BackgroundTasks, x_admin_key: str | None = Header(default=None)):
     """Vuelve a activar las respuestas automáticas en un chat."""
     _admin(x_admin_key)
-    db.reanudar(tel[-10:])
-    return {"ok": True}
+    tel = "".join(c for c in tel if c.isdigit())[-10:]
+    db.reanudar(tel)
+    # Si el chofer escribió mientras Zoe estaba en pausa y nadie le contestó, Zoe le contesta ahora
+    with db.conexion() as con:
+        f = con.execute("SELECT id, rol, contenido, ts FROM mensajes WHERE tel=? ORDER BY id DESC LIMIT 1", (tel,)).fetchone()
+        pendiente = f and f["rol"] == "user" and time.time() - f["ts"] < 24 * 3600
+        if pendiente:
+            con.execute("DELETE FROM mensajes WHERE id=?", (f["id"],))  # responder() lo vuelve a guardar
+    if pendiente:
+        tareas.add_task(_atender, {"tel": tel, "texto": f["contenido"]})
+    return {"ok": True, "contesta_pendiente": bool(pendiente)}

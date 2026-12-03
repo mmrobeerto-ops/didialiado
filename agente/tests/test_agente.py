@@ -149,3 +149,21 @@ def test_aviso_a_jesus_con_plantilla(monkeypatch):
     assert [p["text"] for p in m["template"]["components"][0]["parameters"]] == ["6641112222", "Quiere hablar con Jesús"]
     object.__setattr__(config.CFG, "plantilla_aviso", "")
     object.__setattr__(config.CFG, "asesor_tel", "")
+
+
+def test_mensaje_del_panel_no_pausa_y_reactivar_contesta():
+    tel = "6640000077"
+    db.reanudar(tel)
+    eco = {"entry": [{"changes": [{"field": "smb_message_echoes", "value": {"message_echoes": [
+        {"to": "521" + tel, "text": {"body": "Hola Lino 👋 Soy Jesús de Zona Este, tu aliado de DiDi. ¿Todo bien?"}}]}}]}]}
+    cli.post("/webhook", json=eco)
+    assert not db.en_pausa(tel)
+    assert db.historial(tel, 5)[-1]["role"] == "assistant"
+    # Un eco normal sí pausa; lo que escriba el chofer queda guardado sin respuesta
+    eco["entry"][0]["changes"][0]["value"]["message_echoes"][0]["text"]["body"] = "Ahorita te marco"
+    cli.post("/webhook", json=eco)
+    assert db.en_pausa(tel)
+    db.guardar_mensaje(tel, "user", "Hola Zoe, quiero mi PIN para entrar a Mi cuenta")
+    r = cli.post(f"/admin/reanudar/{tel}", headers={"x-admin-key": "clave-prueba"})
+    assert r.status_code == 200 and r.json()["contesta_pendiente"] is True and not db.en_pausa(tel)
+    assert db.historial(tel, 5)[-1]["role"] == "assistant"  # Zoe ya contestó

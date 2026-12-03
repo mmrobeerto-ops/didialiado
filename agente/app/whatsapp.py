@@ -84,7 +84,8 @@ def eventos(payload: dict):
             v = change.get("value", {})
             if campo == "smb_message_echoes" or v.get("message_echoes"):
                 for m in v.get("message_echoes", []):
-                    yield {"tipo": "eco_asesor", "tel": str(m.get("to", ""))[-10:]}
+                    yield {"tipo": "eco_asesor", "tel": str(m.get("to", ""))[-10:],
+                           "texto": (m.get("text") or {}).get("body", "")}
                 continue
             nombres = {c.get("wa_id"): c.get("profile", {}).get("name", "") for c in v.get("contacts", [])}
             for m in v.get("messages", []):
