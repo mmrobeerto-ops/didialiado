@@ -54,8 +54,12 @@ def enviar_plantilla(tel: str, plantilla: str, variables: list[str], idioma: str
     url, headers = _url_y_headers()
     try:
         r = httpx.post(url, json=cuerpo, headers=headers, timeout=20)
-        return r.status_code < 300
-    except httpx.HTTPError:
+        if r.status_code >= 300:
+            log.error("Error al enviar plantilla %s a %s: %s %s", plantilla, tel, r.status_code, r.text[:300])
+            return False
+        return True
+    except httpx.HTTPError as e:
+        log.error("Error de red al enviar plantilla: %s", e)
         return False
 
 

@@ -34,6 +34,7 @@ class Config:
     # Negocio
     registro_url: str = os.getenv("REGISTRO_URL", "https://d.didiglobal.com/jesus")
     plantilla_seguimiento: str = os.getenv("WA_PLANTILLA_SEGUIMIENTO", "")  # plantilla aprobada por Meta
+    plantilla_aviso: str = os.getenv("WA_PLANTILLA_AVISO", "")            # plantilla aprobada para avisar a Jesús fuera de 24 h
     asesor_tel: str = os.getenv("ASESOR_TEL", "")                # celular personal de Jesús para avisos (opcional)
     horas_pausa: int = int(os.getenv("HORAS_PAUSA", "12"))       # horas sin responder tras pasar con asesor
     db_path: str = os.getenv("DB_PATH", "zona_este.db")

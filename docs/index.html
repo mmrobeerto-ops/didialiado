@@ -1944,7 +1944,7 @@ async function abrirReal(){
 if(AGENTE_URL){
   document.querySelectorAll("[data-login]").forEach(a=>{a.hidden=false;a.onclick=e=>{e.preventDefault();cerrarMenu();$("lErr").textContent="";
     if(CTA.get())abrirReal();else{$("loginM").classList.add("on");setTimeout(()=>$("lTel").focus(),50)}}});
-  $("lHint").innerHTML="Tu PIN de 6 dígitos te lo manda tu asesor por WhatsApp.<br>¿No lo tienes? <a href=\"https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent("Hola, ya manejo con Zona Este y quiero mi PIN para ver mi cuenta.")+"\" target=\"_blank\" rel=\"noopener\" style=\"color:var(--or);font-weight:600\">Pídelo aquí</a>";
+  $("lHint").innerHTML="¿No tienes PIN o lo olvidaste? <a href=\"https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent("Hola Zoe, quiero mi PIN para entrar a Mi cuenta")+"\" target=\"_blank\" rel=\"noopener\" style=\"color:var(--or);font-weight:600\">Pídeselo a Zoe</a><br>Te llega al momento por WhatsApp. Escribe desde el celular con el que manejas en DiDi.";
   if(location.hash==="#cuenta")setTimeout(()=>document.querySelector("[data-login]").click(),300);
 }
 $("lPin").addEventListener("keydown",e=>{if(e.key==="Enter")$("lGo").click()});

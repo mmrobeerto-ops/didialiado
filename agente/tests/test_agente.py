@@ -133,3 +133,19 @@ def test_webhook_con_clave(monkeypatch):
     assert cli.post("/webhook", json=webhook("6640000099", "Hola", "mk1")).status_code == 401
     assert cli.post("/webhook?k=mala", json=webhook("6640000099", "Hola", "mk2")).status_code == 401
     assert cli.post("/webhook?k=secreta", json=webhook("6640000099", "Hola", "mk3")).status_code == 200
+
+
+def test_aviso_a_jesus_con_plantilla(monkeypatch):
+    from app import herramientas, whatsapp, config
+    object.__setattr__(config.CFG, "asesor_tel", "6640000000")
+    whatsapp.ENVIADOS.clear()
+    object.__setattr__(config.CFG, "plantilla_aviso", "")
+    herramientas.avisar_asesor("6641112222", "Quiere\\nhablar")
+    assert whatsapp.ENVIADOS[-1]["type"] == "text"
+    object.__setattr__(config.CFG, "plantilla_aviso", "aviso_asesor")
+    herramientas.avisar_asesor("6641112222", "Quiere\n\nhablar   con Jesús")
+    m = whatsapp.ENVIADOS[-1]
+    assert m["type"] == "template" and m["template"]["name"] == "aviso_asesor"
+    assert [p["text"] for p in m["template"]["components"][0]["parameters"]] == ["6641112222", "Quiere hablar con Jesús"]
+    object.__setattr__(config.CFG, "plantilla_aviso", "")
+    object.__setattr__(config.CFG, "asesor_tel", "")

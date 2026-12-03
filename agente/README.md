@@ -59,8 +59,13 @@ desde el celular, Zoe se pausa 12 horas en ese chat.
    **messages** y **smb_message_echoes**.
 6. Al conectarse, WhatsApp Web y las computadoras ligadas a ese número se desconectan; solo queda el celular principal.
 
-El aviso a Jesús (`ASESOR_TEL`) solo llega si Jesús le escribió al 663 148 5878 en las últimas 24 horas (regla de Meta);
-de todos modos, la conversación queda en el celular del 663 148 5878 y en `/admin/pendientes`.
+El aviso a Jesús (`ASESOR_TEL`) como texto normal solo llega si Jesús le escribió al 663 148 5878 en las últimas 24 horas
+(regla de Meta). Para que llegue siempre, crea en WhatsApp Manager una plantilla **Utilidad**, español (México), llamada
+`aviso_asesor`, con este cuerpo, y cuando la aprueben pon `WA_PLANTILLA_AVISO=aviso_asesor` en `.env`:
+
+> 🔔 Pasar con asesor. Cliente: {{1}}. Motivo: {{2}}. Contesta desde la app del 663 148 5878.
+
+De todos modos, la conversación queda en el celular del 663 148 5878 y en `/admin/pendientes`.
 
 ## 3. Publicar el servidor
 
