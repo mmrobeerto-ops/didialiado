@@ -36,6 +36,9 @@ SCHEMAS = [
          "nombre": {"type": "string"},
          "preferencia": {"type": "string", "description": "Día u horario que prefiere, si lo dijo"}},
          "required": ["nombre"]}},
+    {"name": "enviar_mi_pin",
+     "description": "Manda por este chat un PIN nuevo para entrar a 'Mi cuenta' en didialiadotijuana.com, solo al número que está escribiendo y solo si es conductor del equipo. El PIN llega en un mensaje aparte; tú nunca lo ves. No recibe parámetros.",
+     "input_schema": {"type": "object", "properties": {}}},
     {"name": "pasar_con_asesor",
      "description": "Avisa a Jesús para que continúe la conversación en persona y pausa las respuestas automáticas en este chat.",
      "input_schema": {"type": "object", "properties": {
@@ -123,6 +126,30 @@ def agendar_induccion(tel: str, nombre: str, preferencia: str = "") -> dict:
     return {"ok": True, "mensaje": "Lugar solicitado. Jesús confirmará día y hora por este chat."}
 
 
+PIN_MAX_DIA = 3
+
+
+def enviar_mi_pin(tel: str) -> dict:
+    """Crea un PIN nuevo y lo manda directo por WhatsApp. El PIN no regresa al modelo ni se guarda en el historial."""
+    from . import cuentas  # import local para evitar ciclos
+    tel = cuentas._tel(tel)
+    ahora = time.time()
+    with db.conexion() as con:
+        if not con.execute("SELECT 1 FROM conductores WHERE tel=?", (tel,)).fetchone():
+            return {"enviado": False,
+                    "mensaje": "Este número no aparece en el reporte de DiDi del equipo. Puede estar registrado con otro número o aún no hace su primer viaje. Si cree que es un error, pásalo con Jesús."}
+        con.execute("CREATE TABLE IF NOT EXISTS pin_envios (tel TEXT, creado REAL)")
+        n = con.execute("SELECT COUNT(*) n FROM pin_envios WHERE tel=? AND creado>?", (tel, ahora - 86400)).fetchone()["n"]
+        if n >= PIN_MAX_DIA:
+            return {"enviado": False, "mensaje": "Ya se le mandaron 3 PIN hoy. Que use el último que recibió o que lo intente mañana."}
+        con.execute("INSERT INTO pin_envios(tel, creado) VALUES (?,?)", (tel, ahora))
+    pin = cuentas.nuevo_pin(tel)
+    ok = whatsapp.enviar_texto(tel, f"🔐 Tu PIN para Mi cuenta es: *{pin}*\n\nEntra en didialiadotijuana.com → Mi cuenta, con tu celular y este PIN. No se lo compartas a nadie.")
+    if not ok:
+        return {"enviado": False, "mensaje": "No se pudo mandar el PIN. Pásalo con Jesús."}
+    return {"enviado": True, "mensaje": "El PIN ya le llegó en un mensaje aparte. Los PIN anteriores dejaron de servir. No repitas ni inventes el PIN."}
+
+
 def pasar_con_asesor(tel: str, motivo: str) -> dict:
     with db.conexion() as con:
         con.execute("INSERT INTO escalamientos(tel,motivo,creado) VALUES (?,?,?)", (tel, motivo, time.time()))
@@ -139,6 +166,7 @@ FUNCIONES = {
     "liga_enviada": liga_enviada,
     "registro_llenado": registro_llenado,
     "agendar_induccion": agendar_induccion,
+    "enviar_mi_pin": enviar_mi_pin,
     "pasar_con_asesor": pasar_con_asesor,
 }
 
