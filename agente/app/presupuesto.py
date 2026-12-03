@@ -32,8 +32,9 @@ REPARTO = [("premios", "Premios para choferes", 0.20), ("jesus", "Jesús (operac
            ("socio", "Tu parte", 0.20), ("publicidad", "Publicidad en redes", 0.10)]
 GASTOS = ["Renta de oficina", "Luz", "Agua", "Internet", "Volanteros", "Página web y mantenimiento"]
 GASTOS_BASE = {g: (3000 if g.startswith("Página") else 0) for g in GASTOS}  # el único fijo: la página, $3,000 al mes
-# Costo aproximado de cada premio en pesos (se ajusta en el panel)
-COSTOS = {"Meta Plata": 200, "Meta Oro": 700, "Meta Élite": 1500, "Lealtad": 1500, "Gran premio": 3000}
+# Costo real estimado de cada premio en pesos (tope de la tabla de metas; se ajusta en el panel)
+COSTOS = {"Bienvenida": 200, "Plata · Etapa 1": 250, "Oro · Etapa 1": 850, "Plata · Etapa 2": 200,
+          "Oro · Etapa 2": 450, "Lealtad": 200, "Premio mayor": 3000}
 SEMANAS_MES = 4.33
 
 ESQUEMA = """
@@ -71,6 +72,7 @@ def _ajuste(con, clave: str, defecto: dict) -> dict:
 def proyeccion(con, mes: str, costos: dict) -> dict:
     a, m = map(int, mes.split("-"))
     dias_mes = calendar.monthrange(a, m)[1]
+    fin_mes = date(a, m, dias_mes)
     viajes, dias = defaultdict(int), defaultdict(int)
     for f in con.execute("SELECT tel, corte, viajes FROM viajes_semana"):
         if mes_de_semana(f["corte"]) != mes:
@@ -82,20 +84,30 @@ def proyeccion(con, mes: str, costos: dict) -> dict:
     ya = {k: 0 for k in costos}
     mejor = 0
     for tel, v in viajes.items():
-        proy = round(v / dias[tel] * dias_mes) if dias[tel] else v
+        ritmo = v / dias[tel] if dias[tel] else 0
+        proy = round(ritmo * dias_mes) if dias[tel] else v
         mejor = max(mejor, proy)
-        et = herramientas.etapa(altas.get(tel))
+        et = herramientas.etapa(altas.get(tel), fin_mes)
         metas = herramientas.METAS.get(et)
-        if metas:
+        if metas:  # solo el nivel más alto del mes
             for cuenta, total in ((conteo, proy), (ya, v)):
-                nivel = next((n for umbral, n, _ in reversed(metas) if total >= umbral), None)
+                nivel = next((clave for umbral, _, _, clave in reversed(metas) if total >= umbral), None)
                 if nivel in cuenta:
                     cuenta[nivel] += 1
-        elif et == "Mes 7 en adelante" and dias[tel] and v / dias[tel] * 91 >= 2400:
-            conteo["Lealtad"] += 1  # 2,400 viajes en 3 meses: se reparte en 3 meses
-    if mejor >= 900:
-        conteo["Gran premio"] = 1
-    costo = sum(conteo[k] * costos[k] / (3 if k == "Lealtad" else 1) for k in conteo)
+        elif et == "e3" and proy >= herramientas.LEALTAD_MES:
+            conteo["Lealtad"] += 1  # se gana cada 3 meses seguidos: su costo se reparte en 3
+        alta = herramientas._fecha_alta(altas.get(tel))
+        vence = alta + timedelta(days=herramientas.BIENVENIDA_DIAS) if alta else None
+        b = herramientas.bienvenida(con, tel, altas.get(tel), vence) if vence else None
+        if b and vence.strftime("%Y-%m") == mes:
+            dias_b = herramientas.BIENVENIDA_DIAS
+            if b["ganado"]:
+                ya["Bienvenida"] += 1
+            if b["ganado"] or ritmo * dias_b >= herramientas.BIENVENIDA_VIAJES:
+                conteo["Bienvenida"] += 1
+    if mejor >= herramientas.PREMIO_MAYOR_MIN:
+        conteo["Premio mayor"] = 1
+    costo = sum(conteo[k] * costos[k] / (herramientas.LEALTAD_MESES if k == "Lealtad" else 1) for k in conteo)
     return {"mes": mes, "dias_mes": dias_mes, "premios": conteo, "ganados_ya": ya, "costo_mes": round(costo),
             "choferes_con_viajes": len([t for t in viajes if viajes[t] > 0])}
 
@@ -160,23 +172,36 @@ def guardar(c: Cambios, x_admin_key: str | None = Header(default=None)):
 
 # ---------- avisos de avance ----------
 def variables_avance(tel: str) -> list[str] | None:
-    """[nombre, lo que lleva, cuánto le falta, para qué] o None si no conviene mandarle aviso."""
+    """[nombre, lo que lleva, cuánto le falta, para qué] o None si no conviene mandarle aviso.
+
+    El "para qué" depende de su etapa (antigüedad con nosotros), así cada chofer ve lo que puede ganar."""
     r = herramientas.consultar_mis_viajes(tel)
     if not r.get("encontrado"):
         return None
     nombre = (r.get("nombre") or "").capitalize() or "conductor"
+    etapa = r["etapa"].split(" (")[0]
+    bien = r.get("bienvenida")
+    if bien and not bien["ganado"] and bien["dias_restantes"] > 0:
+        return [nombre, f"{bien['viajes']:,} viajes desde tu alta", f"{bien['faltan']:,} viajes en {bien['dias_restantes']} días",
+                f"tu premio de Bienvenida ({_corto(bien['premio'])})"]
+    mes = r["viajes_mes"]
     sig = r.get("siguiente_meta")
-    if isinstance(sig, dict) and r["viajes_mes"] > 0:
-        return [nombre, f"{r['viajes_mes']:,} viajes este mes", f"{sig['faltan']:,} viajes",
-                f"la {sig['nombre']} y tu {sig['premio']}"]
-    if isinstance(sig, str) and r["viajes_mes"] > 0:
-        return [nombre, f"{r['viajes_mes']:,} viajes este mes", f"{max(0, 900 - r['viajes_mes']):,} viajes",
-                "entrar al Gran premio del mes (1.er lugar, mínimo 900)"] if r["viajes_mes"] < 900 else None
+    if isinstance(sig, dict) and mes > 0:
+        return [nombre, f"{mes:,} viajes este mes", f"{sig['faltan']:,} viajes",
+                f"la {sig['nombre']} de tu {etapa} ({_corto(sig['premio'])})"]
+    if isinstance(sig, str) and 0 < mes < herramientas.PREMIO_MAYOR_MIN:
+        return [nombre, f"{mes:,} viajes este mes", f"{herramientas.PREMIO_MAYOR_MIN - mes:,} viajes",
+                f"entrar al Premio Mayor del mes (1.er lugar, mínimo {herramientas.PREMIO_MAYOR_MIN} viajes)"]
     lea = r.get("lealtad")
-    if lea and lea["viajes_ultimos_3_meses"] > 0 and lea["faltan"] > 0:
-        return [nombre, f"{lea['viajes_ultimos_3_meses']:,} viajes en los últimos 3 meses", f"{lea['faltan']:,} viajes",
-                "el premio Lealtad"]
+    if lea and mes > 0 and lea["faltan_este_mes"] > 0:
+        return [nombre, f"{mes:,} viajes este mes", f"{lea['faltan_este_mes']:,} viajes",
+                f"cumplir el mes {lea['mes_en_curso']} de {lea['de']} de tu premio Lealtad ({_corto(lea['premio'])})"]
     return None
+
+
+def _corto(premio: str) -> str:
+    """'Premio Oro: cambio de aceite…' → 'cambio de aceite…'"""
+    return premio.split(": ", 1)[-1]
 
 
 def enviar_avances(forzar_semana: str | None = None) -> dict:

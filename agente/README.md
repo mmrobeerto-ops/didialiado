@@ -143,7 +143,12 @@ Plantilla **Marketing**, español (México), llamada `avance_premio`:
 
 > ¡Hola {{1}}! 🚗 Llevas {{2}}. Te faltan {{3}} para {{4}}. ¡Tú puedes! 💪 Pregúntale a Zoe por tu avance cuando quieras. Si no quieres estos avisos, responde BAJA.
 
-Ejemplo de variables: `Luis`, `250 viajes este mes`, `50 viajes`, `la Meta Plata y tu premio básico`.
+Ejemplos de variables (cambian según la etapa del chofer, contada desde su alta con nosotros):
+- Etapa 1, primeros 30 días: `Luis`, `50 viajes desde tu alta`, `70 viajes en 10 días`, `tu premio de Bienvenida (lavado general, corte de pelo o recarga de celular de $150)`.
+- Etapa 2: `Ana`, `500 viajes este mes`, `250 viajes`, `la Meta Oro de tu Etapa 2 · Intermedios (fundas de asientos, tapetes de uso rudo o vale de gasolina de $400)`.
+- Etapa 3: `Pedro`, `200 viajes este mes`, `250 viajes`, `cumplir el mes 1 de 3 de tu premio Lealtad (lavado o servicio con descuento en un negocio aliado)`.
+
+Las metas y premios de cada etapa están en `app/herramientas.py` (`METAS`, `PREMIOS`); sus costos para el presupuesto, en `app/presupuesto.py` (`COSTOS`).
 Cuando la aprueben, pon `WA_PLANTILLA_AVANCE=avance_premio` en `.env`. Al subir el reporte se manda sola a cada chofer
 con viajes, máximo una vez por semana (`AVANCE_AUTO=0` lo apaga y queda solo el botón del panel). Quien responde BAJA
 deja de recibirlos; con ALTA AVISOS vuelve.

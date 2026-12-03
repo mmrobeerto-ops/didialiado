@@ -1,16 +1,37 @@
 """Herramientas que el agente puede usar. Cada una recibe el teléfono de quien escribe,
 así un conductor solo puede consultar SU información."""
+import calendar
 import time
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from . import db, whatsapp
 from .config import CFG
 
-# Metas mensuales por etapa (meses desde el alta con Aliado Zona Este)
-METAS = {
-    "Meses 1 a 3": [(300, "Meta Plata", "premio básico"), (600, "Meta Oro", "premio Oro"), (900, "Meta Élite", "premio Élite")],
-    "Meses 4 a 6": [(600, "Meta Plata", "premio básico"), (900, "Meta Oro", "premio Oro")],
+# ---------- Dinámicas por etapa (antigüedad desde el alta con Aliado Zona Este) ----------
+# Catálogo que Zoe puede decir a los choferes (sin costos internos).
+PREMIOS = {
+    "basico": "Premio Básico: lavado general, corte de pelo o recarga de celular de $150",
+    "basico_plus": "Premio Básico Plus: soporte para celular, cargador o cables, kit de limpieza o cubrevolante",
+    "oro": "Premio Oro: cambio de aceite mineral, tapetes de uso rudo o cámara de tablero",
+    "intermedio": "Premio Intermedio: fundas de asientos, tapetes de uso rudo o vale de gasolina de $400",
+    "cupon": "Cupón Aliado QR: lavado o servicio con descuento en un negocio aliado",
+    "mayor": "Premio Mayor: hasta $3,000 en afinación completa, servicio mecánico mayor o detallado completo",
 }
+ETAPAS = {
+    "e1": {"nombre": "Etapa 1 · Nuevos", "meses": "meses 1 a 3", "hasta_mes": 3},
+    "e2": {"nombre": "Etapa 2 · Intermedios", "meses": "meses 4 y 5", "hasta_mes": 5},
+    "e3": {"nombre": "Etapa 3 · Veteranos", "meses": "mes 6 en adelante", "hasta_mes": None},
+}
+# (viajes en el mes, nivel, premio, clave de costo en el presupuesto)
+METAS = {
+    "e1": [(350, "Meta Plata", "basico_plus", "Plata · Etapa 1"), (650, "Meta Oro", "oro", "Oro · Etapa 1")],
+    "e2": [(400, "Meta Plata", "basico", "Plata · Etapa 2"), (750, "Meta Oro", "intermedio", "Oro · Etapa 2")],
+}
+BIENVENIDA_VIAJES, BIENVENIDA_DIAS = 120, 30
+LEALTAD_MES, LEALTAD_MESES = 450, 3
+PREMIO_MAYOR_MIN = 950
+RECOMENDADO_VIAJES = 100
+
 
 SCHEMAS = [
     {"name": "registrar_interesado",
@@ -47,21 +68,96 @@ SCHEMAS = [
 ]
 
 
-def _meses_desde(alta: str | None) -> float | None:
-    if not alta:
-        return None
+def _fecha_alta(alta: str | None) -> date | None:
     try:
-        d = datetime.strptime(alta, "%Y-%m-%d").date()
+        return datetime.strptime((alta or "")[:10], "%Y-%m-%d").date()
     except ValueError:
         return None
-    return (date.today() - d).days / 30.44
 
 
-def etapa(alta: str | None) -> str:
-    m = _meses_desde(alta)
-    if m is None:
-        return "Sin fecha de alta"
-    return "Meses 1 a 3" if m < 3 else "Meses 4 a 6" if m < 6 else "Mes 7 en adelante"
+def _mas_meses(d: date, n: int) -> date:
+    a, m = divmod(d.month - 1 + n, 12)
+    a, m = d.year + a, m + 1
+    return date(a, m, min(d.day, calendar.monthrange(a, m)[1]))
+
+
+def etapa(alta: str | None, hoy: date | None = None) -> str | None:
+    """'e1' (meses 1 a 3), 'e2' (meses 4 y 5), 'e3' (mes 6 en adelante) o None sin fecha de alta."""
+    d = _fecha_alta(alta)
+    if not d:
+        return None
+    hoy = hoy or date.today()
+    if hoy < _mas_meses(d, ETAPAS["e1"]["hasta_mes"]):
+        return "e1"
+    return "e2" if hoy < _mas_meses(d, ETAPAS["e2"]["hasta_mes"]) else "e3"
+
+
+def cambio_de_etapa(alta: str | None, hoy: date | None = None) -> dict | None:
+    """Fecha en que el chofer pasa a la siguiente etapa y qué metas tendrá (None si ya es veterano)."""
+    d, et = _fecha_alta(alta), etapa(alta, hoy)
+    if not d or et == "e3":
+        return None
+    sig = "e2" if et == "e1" else "e3"
+    return {"fecha": _mas_meses(d, ETAPAS[et]["hasta_mes"]).isoformat(), "pasa_a": ETAPAS[sig]["nombre"],
+            "dinamicas": dinamicas_de(sig)}
+
+
+def dinamicas_de(et: str | None) -> list[str]:
+    """Lo que un chofer puede ganar en su etapa, en frases cortas para Zoe."""
+    lista = []
+    if et == "e1":
+        lista.append(f"Bienvenida: {BIENVENIDA_VIAJES} viajes en tus primeros {BIENVENIDA_DIAS} días → {PREMIOS['basico']}")
+    for viajes, nivel, premio, _ in METAS.get(et or "", []):
+        lista.append(f"{nivel}: {viajes:,} viajes en el mes → {PREMIOS[premio]}")
+    if et == "e3":
+        lista.append(f"Lealtad: mínimo {LEALTAD_MES} viajes cada mes durante {LEALTAD_MESES} meses seguidos → {PREMIOS['cupon']}")
+    lista.append(f"Premio Mayor del mes (todas las etapas): 1.er lugar con mínimo {PREMIO_MAYOR_MIN} viajes y la mejor tasa de "
+                 f"aceptación → {PREMIOS['mayor']}")
+    lista.append(f"Recomienda y gana: cupón de {PREMIOS['basico'].split(':')[0]} cuando tu recomendado complete "
+                 f"{RECOMENDADO_VIAJES} viajes")
+    return lista
+
+
+def viajes_por_mes(con, tel: str) -> dict[str, int]:
+    from .cuentas import mes_de_semana
+    meses: dict[str, int] = {}
+    for f in con.execute("SELECT corte, viajes FROM viajes_semana WHERE tel=?", (tel,)):
+        k = mes_de_semana(f["corte"])
+        meses[k] = meses.get(k, 0) + (f["viajes"] or 0)
+    return meses
+
+
+def bienvenida(con, tel: str, alta: str | None, hoy: date | None = None) -> dict | None:
+    """Avance de la Bienvenida (120 viajes en los primeros 30 días). None si ya no aplica."""
+    d = _fecha_alta(alta)
+    hoy = hoy or date.today()
+    if not d or (hoy - d).days > BIENVENIDA_DIAS + 7:  # 7 días de margen por el atraso del reporte
+        return None
+    fin = d + timedelta(days=BIENVENIDA_DIAS)
+    v = 0
+    for f in con.execute("SELECT corte, viajes FROM viajes_semana WHERE tel=?", (tel,)):
+        corte = date.fromisoformat(f["corte"][:10])
+        if corte >= d and corte - timedelta(days=6) < fin:  # semanas que tocan los primeros 30 días
+            v += f["viajes"] or 0
+    return {"viajes": v, "meta": BIENVENIDA_VIAJES, "faltan": max(0, BIENVENIDA_VIAJES - v),
+            "vence": fin.isoformat(), "dias_restantes": max(0, (fin - hoy).days), "ganado": v >= BIENVENIDA_VIAJES,
+            "premio": PREMIOS["basico"]}
+
+
+def lealtad(meses: dict[str, int], hoy: date | None = None) -> dict:
+    """Meses seguidos (antes del actual) con 450+ viajes y avance del mes en curso."""
+    hoy = hoy or date.today()
+    actual = hoy.strftime("%Y-%m")
+    seguidos, d = 0, hoy.replace(day=1)
+    while seguidos < LEALTAD_MESES - 1:
+        d = (d - timedelta(days=1)).replace(day=1)
+        if meses.get(d.strftime("%Y-%m"), 0) < LEALTAD_MES:
+            break
+        seguidos += 1
+    v = meses.get(actual, 0)
+    return {"meses_seguidos_cumplidos": seguidos, "mes_en_curso": seguidos + 1, "de": LEALTAD_MESES,
+            "viajes_este_mes": v, "meta_mes": LEALTAD_MES, "faltan_este_mes": max(0, LEALTAD_MES - v),
+            "premio": PREMIOS["cupon"]}
 
 
 def registrar_interesado(tel: str, nombre: str, zona: str, tiene_auto: str, notas: str = "") -> dict:
@@ -82,25 +178,33 @@ def consultar_mis_viajes(tel: str) -> dict:
             return {"encontrado": False,
                     "mensaje": "Este número no aparece en el último reporte de DiDi. Puede ser que esté registrado con otro número o que aún no haga su primer viaje."}
         hoy = date.today()
-        from .cuentas import mes_de_semana
-        mes = sum(f["viajes"] or 0 for f in con.execute("SELECT corte, viajes FROM viajes_semana WHERE tel=?", (tel,))
-                  if mes_de_semana(f["corte"]) == hoy.strftime("%Y-%m"))
+        meses = viajes_por_mes(con, tel)
         ultima = con.execute("SELECT corte, viajes FROM viajes_semana WHERE tel=? ORDER BY corte DESC LIMIT 1", (tel,)).fetchone()
-        tres = con.execute("SELECT COALESCE(SUM(viajes),0) v FROM viajes_semana WHERE tel=? AND corte >= date('now','-3 months')",
-                           (tel,)).fetchone()["v"]
-    et = etapa(c["alta"])
-    res = {"encontrado": True, "nombre": c["nombre"].split(" ")[0], "etapa": et,
-           "viajes_mes": mes, "viajes_ultima_semana": ultima["viajes"] if ultima else 0,
+        bien = bienvenida(con, tel, c["alta"], hoy)
+    et = etapa(c["alta"], hoy)
+    mes = meses.get(hoy.strftime("%Y-%m"), 0)
+    res = {"encontrado": True, "nombre": c["nombre"].split(" ")[0],
+           "etapa": f"{ETAPAS[et]['nombre']} ({ETAPAS[et]['meses']} con nosotros)" if et else "Sin fecha de alta",
+           "alta_con_nosotros": c["alta"], "viajes_mes": mes, "viajes_ultima_semana": ultima["viajes"] if ultima else 0,
            "datos_al": ultima["corte"] if ultima else c["actualizado"],
+           "lo_que_puede_ganar": dinamicas_de(et),
+           "regla": "Cada mes se entrega solo el premio del nivel más alto alcanzado; los niveles no se suman.",
            "nota": "Los viajes del mes suman los reportes semanales recibidos; pueden tener algunos días de atraso."}
+    if bien:
+        res["bienvenida"] = bien
     if et in METAS:
         siguiente = next((m for m in METAS[et] if m[0] > mes), None)
         logrado = next((m for m in reversed(METAS[et]) if m[0] <= mes), None)
-        res["nivel_logrado"] = logrado[1] if logrado else None
-        res["siguiente_meta"] = ({"nombre": siguiente[1], "viajes": siguiente[0], "faltan": siguiente[0] - mes, "premio": siguiente[2]}
-                                 if siguiente else "Ya alcanzó la meta más alta de su etapa; puede ir por el Gran premio (1.er lugar, mínimo 900 viajes).")
-    elif et == "Mes 7 en adelante":
-        res["lealtad"] = {"viajes_ultimos_3_meses": tres, "meta": 2400, "faltan": max(0, 2400 - tres)}
+        res["nivel_logrado"] = f"{logrado[1]} ({PREMIOS[logrado[2]]})" if logrado else None
+        res["siguiente_meta"] = ({"nombre": siguiente[1], "viajes": siguiente[0], "faltan": siguiente[0] - mes,
+                                  "premio": PREMIOS[siguiente[2]]} if siguiente
+                                 else f"Ya alcanzó la meta más alta de su etapa; puede ir por el Premio Mayor (1.er lugar, mínimo {PREMIO_MAYOR_MIN} viajes).")
+    elif et == "e3":
+        res["lealtad"] = lealtad(meses, hoy)
+    res["premio_mayor"] = {"minimo": PREMIO_MAYOR_MIN, "faltan_para_el_minimo": max(0, PREMIO_MAYOR_MIN - mes)}
+    cambio = cambio_de_etapa(c["alta"], hoy)
+    if cambio and (date.fromisoformat(cambio["fecha"]) - hoy).days <= 31:
+        res["cambio_de_etapa_pronto"] = cambio
     return res
 
 
