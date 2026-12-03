@@ -43,7 +43,7 @@ def test_pin_y_perfil_completo():
     assert p["corto"] == "Ana M." and p["semana"]["viajes"] == 70 and p["total"] == 193
     assert [s["viajes"] for s in p["semanas"]] == [40, 83, 70]
     meses = {m["mes"]: m["viajes"] for m in p["meses"]}
-    assert meses == {"2026-11": 123, "2026-12": 70}
+    assert meses == {"2026-11": 40, "2026-12": 153}
     g = p["grupo"]
     assert g["viajes"] == 190 and g["activos"] == 2 and g["conductores"] == 3 and g["lugar"] == 2
     assert g["ranking"] == [{"nombre": "Beto R.", "viajes": 120, "yo": False}, {"nombre": "Ana M.", "viajes": 70, "yo": True}]
@@ -87,8 +87,11 @@ def test_faltantes_y_lista_admin():
 
 
 def test_mes_de_semana():
-    assert cuentas.mes_de_semana("2026-12-01") == "2026-11"
-    assert cuentas.mes_de_semana("2026-12-08") == "2026-12"
+    # 'Data hasta' es el día siguiente al último con datos; la semana va de lunes a domingo
+    assert cuentas.mes_de_semana("2026-11-30") == "2026-11"   # semana completa del 23 al 29 de nov
+    assert cuentas.mes_de_semana("2026-12-01") == "2026-12"   # solo el lunes 30 de nov: semana del 30 nov al 6 dic
+    assert cuentas.mes_de_semana("2026-12-02") == "2026-12"
+    assert cuentas.mes_de_semana("2026-12-07") == "2026-12"   # semana completa del 30 nov al 6 dic
 
 
 def test_podio_publico_y_ocultarse():

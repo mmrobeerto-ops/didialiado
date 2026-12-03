@@ -5,11 +5,12 @@ Uso:  python -m app.reporte "Dashboard ___ Jesus W46 ___ TIJ.xlsx"
 """
 import re
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 import openpyxl
 
 from . import db
+from .cuentas import lunes_de
 
 
 def _v(x):
@@ -42,6 +43,24 @@ def _nombre(x) -> str:
     return " ".join(p.capitalize() for p in str(_v(x) or "").split())
 
 
+DOCS = {"INE": "status ine", "Licencia": "status licencia", "Tarjeta de circulación": "status tarjeta de circ.",
+        "Foto de perfil": "foto de perfil"}
+
+
+def _es_num(x) -> bool:
+    try:
+        float(x)
+        return True
+    except (TypeError, ValueError):
+        return False
+
+
+def _promo(x) -> str:
+    """Texto de la promoción de DiDi, sin las variables sin llenar ({{max}})."""
+    t = str(_v(x) or "").strip()
+    return "" if "{{" in t else t[:120]
+
+
 def _filas(ws):
     hdr = None
     for fila in ws.iter_rows(values_only=True):
@@ -49,6 +68,10 @@ def _filas(ws):
         if hdr is None:
             if "id conductor" in celdas:
                 hdr = celdas
+                if "foto de perfil" in hdr:  # columna sin título con Approved / Rejected
+                    i = hdr.index("foto de perfil") + 1
+                    if i < len(hdr) and not hdr[i]:
+                        hdr[i] = "_revision"
             continue
         if not any(_v(c) is not None for c in fila):
             continue
@@ -59,12 +82,19 @@ def leer(path: str) -> dict:
     wb = openpyxl.load_workbook(path, data_only=True, read_only=True)
     hoja = lambda pref: next((wb[n] for n in wb.sheetnames if n.lower().startswith(pref.lower())), None)
     corte = None
+    kpis: list[dict] = []
     g = hoja("General")
     if g is not None:
         for fila in g.iter_rows(values_only=True):
             for i, c in enumerate(fila):
                 if isinstance(c, str) and "data hasta" in c.lower() and i + 1 < len(fila):
                     corte = _fecha(fila[i + 1])
+            vals = [c for c in fila if c is not None and str(c).strip() != ""]
+            if len(vals) >= 3 and isinstance(vals[0], str) and _es_num(vals[1]) and _es_num(vals[2]):
+                kpis.append({"nombre": vals[0].strip(), "actual": _num(vals[1]), "meta": _num(vals[2]),
+                             "cumplimiento": _num(vals[3]) if len(vals) > 3 else None})
+            elif len(vals) == 2 and isinstance(vals[0], str) and "total cumplimiento" in vals[0].lower():
+                kpis.append({"nombre": vals[0].strip(), "actual": _num(vals[1]), "meta": 1.0, "cumplimiento": _num(vals[1])})
     conductores = []
     for nombre_hoja, origen in (("Productividad", "Nuevo"), ("Recuperaci", "Recuperado")):
         ws = hoja(nombre_hoja)
@@ -84,6 +114,8 @@ def leer(path: str) -> dict:
                 "ultimo_viaje": _fecha(r.get("fecha de ultimo viaje")),
                 "viajes": int(_num(r.get("viajes totales de la semana"))),
                 "horas": round(_num(r.get("tiempo de conexión")), 2),
+                "ingreso": round(_num(r.get("ingreso por viajes")), 2),
+                "promo": _promo(r.get("promoción activa") or r.get("recompensa activa")),
             })
     proceso = []
     ws = hoja("Conversi")
@@ -91,13 +123,18 @@ def leer(path: str) -> dict:
         for r in _filas(ws):
             t = tel10(r.get("celular"))
             if t:
-                proceso.append({"tel": t, "nombre": _nombre(r.get("nombre")), "estatus": str(_v(r.get("estatus")) or "")})
-    return {"corte": corte or date.today().isoformat(), "conductores": conductores, "proceso": proceso}
+                docs = {k: str(_v(r.get(c)) or "") for k, c in DOCS.items()}
+                proceso.append({"tel": t, "nombre": _nombre(r.get("nombre")), "estatus": str(_v(r.get("estatus")) or ""),
+                                "rol": str(_v(r.get("rol")) or ""), "docs": docs,
+                                "revision": str(_v(r.get("_revision")) or "")})
+    return {"corte": corte or date.today().isoformat(), "conductores": conductores, "proceso": proceso, "kpis": kpis}
 
 
 def importar(path: str) -> dict:
     db.iniciar()
     datos = leer(path)
+    lun = lunes_de(datos["corte"])
+    ini, fin = lun.isoformat(), (lun + timedelta(days=7)).isoformat()  # cortes de esa semana: martes a lunes siguiente
     with db.conexion() as con:
         for c in datos["conductores"]:
             con.execute(
@@ -107,9 +144,8 @@ def importar(path: str) -> dict:
                    estatus=excluded.estatus, alta=COALESCE(excluded.alta, conductores.alta),
                    ultimo_viaje=excluded.ultimo_viaje, actualizado=excluded.actualizado""",
                 (c["tel"], c["id_didi"], c["nombre"], c["origen"], c["estatus"], c["alta"], c["ultimo_viaje"], datos["corte"]))
-            # Un reporte por semana: si llega otro corte de la misma semana, reemplaza al anterior
-            con.execute("DELETE FROM viajes_semana WHERE tel=? AND strftime('%Y-%W', corte)=strftime('%Y-%W', ?)",
-                        (c["tel"], datos["corte"]))
+            # El reporte llega diario y acumula la semana (lunes a domingo): el más nuevo reemplaza al anterior
+            con.execute("DELETE FROM viajes_semana WHERE tel=? AND corte>? AND corte<=?", (c["tel"], ini, fin))
             con.execute("INSERT INTO viajes_semana(tel, corte, viajes, horas) VALUES (?,?,?,?)",
                         (c["tel"], datos["corte"], c["viajes"], c["horas"]))
         # Cruza el registro oficial: quién ya aparece en DiDi como en proceso, listo o con primer viaje
@@ -121,6 +157,8 @@ def importar(path: str) -> dict:
                         (p["estatus"], "En DiDi: " + p["estatus"], ahora, p["tel"]))
         for c in datos["conductores"]:
             con.execute("UPDATE interesados SET estatus_didi=?, etapa='Conductor', actualizado=? WHERE tel=?", (c["estatus"], ahora, c["tel"]))
+    from . import seguimiento
+    seguimiento.guardar(datos)
     return {"corte": datos["corte"], "conductores": len(datos["conductores"]), "en_proceso": len(datos["proceso"]),
             "viajes": sum(c["viajes"] for c in datos["conductores"])}
 

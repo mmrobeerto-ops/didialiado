@@ -82,8 +82,9 @@ def consultar_mis_viajes(tel: str) -> dict:
             return {"encontrado": False,
                     "mensaje": "Este número no aparece en el último reporte de DiDi. Puede ser que esté registrado con otro número o que aún no haga su primer viaje."}
         hoy = date.today()
-        mes = con.execute("SELECT COALESCE(SUM(viajes),0) v FROM viajes_semana WHERE tel=? AND strftime('%Y-%m', corte)=?",
-                          (tel, hoy.strftime("%Y-%m"))).fetchone()["v"]
+        from .cuentas import mes_de_semana
+        mes = sum(f["viajes"] or 0 for f in con.execute("SELECT corte, viajes FROM viajes_semana WHERE tel=?", (tel,))
+                  if mes_de_semana(f["corte"]) == hoy.strftime("%Y-%m"))
         ultima = con.execute("SELECT corte, viajes FROM viajes_semana WHERE tel=? ORDER BY corte DESC LIMIT 1", (tel,)).fetchone()
         tres = con.execute("SELECT COALESCE(SUM(viajes),0) v FROM viajes_semana WHERE tel=? AND corte >= date('now','-3 months')",
                            (tel,)).fetchone()["v"]

@@ -14,6 +14,7 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
 from . import agente, cuentas, db, equipo, reporte, whatsapp
+from . import seguimiento as seg_dia
 from .config import CFG
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
@@ -27,6 +28,8 @@ equipo.iniciar()
 app.include_router(equipo.router)
 cuentas.iniciar()
 app.include_router(cuentas.router)
+seg_dia.iniciar()
+app.include_router(seg_dia.router)
 ADMIN_KEY = os.getenv("ADMIN_KEY", "")
 
 
