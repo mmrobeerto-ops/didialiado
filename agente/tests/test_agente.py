@@ -72,9 +72,11 @@ def test_consulta_de_viajes_con_datos_de_prueba():
         con.execute("INSERT OR REPLACE INTO conductores(tel,nombre,origen,estatus,alta,actualizado) VALUES ('6640000004','Brandon Rios','Nuevo','Conductor activo',date('now','-20 days'),date('now'))")
         con.execute("INSERT OR REPLACE INTO viajes_semana VALUES ('6640000004', date('now','start of month','+6 days'), 140, 30)")
     d = herramientas.consultar_mis_viajes("6640000004")
-    assert d["etapa"] == "Meses 1 a 3" and d["viajes_mes"] == 140 and d["siguiente_meta"]["faltan"] == 160
+    assert d["etapa"].startswith("Etapa 1 · Nuevos") and d["viajes_mes"] == 140
+    assert d["siguiente_meta"]["nombre"] == "Meta Plata" and d["siguiente_meta"]["faltan"] == 210  # Plata: 350
+    assert d["bienvenida"]["ganado"]  # 140 viajes en sus primeros 30 días (meta 120)
     cli.post("/webhook", json=webhook("6640000004", "¿cuántos viajes llevo?", "m5"))
-    assert "140" in ultimo() and "160" in ultimo()
+    assert "140" in ultimo() and "210" in ultimo() and "soporte para celular" in ultimo()
 
 
 def test_otro_numero_no_ve_datos_ajenos():

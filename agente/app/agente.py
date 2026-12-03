@@ -18,7 +18,18 @@ def _sistema(tel: str, nombre_wa: str) -> str:
     extra = f"\n\nEl número de quien escribe termina en {tel[-4:]}."
     if nombre_wa:
         extra += f" Su nombre en WhatsApp es «{nombre_wa}» (confírmalo antes de usarlo)."
+    if _es_conductor(tel):
+        extra += (" Este número es de un conductor del equipo: usa `consultar_mis_viajes` y recuérdale lo que puede ganar"
+                  " en su etapa (ver «Recordarle a cada chofer lo que puede ganar»).")
     return PROMPT.replace("{fecha_hoy}", hoy).replace("{registro_url}", CFG.registro_url) + extra
+
+
+def _es_conductor(tel: str) -> bool:
+    try:
+        with db.conexion() as con:
+            return con.execute("SELECT 1 FROM conductores WHERE tel=?", (tel,)).fetchone() is not None
+    except Exception:  # sin tabla todavía (antes del primer reporte)
+        return False
 
 
 def _cliente():
@@ -70,7 +81,7 @@ def _simulado(tel: str, texto: str) -> str:
         if not d["encontrado"]:
             return d["mensaje"]
         s = d.get("siguiente_meta")
-        falta = f" Te faltan {s['faltan']} para tu {s['nombre']}." if isinstance(s, dict) else ""
+        falta = f" Te faltan {s['faltan']} para tu {s['nombre']} ({s['premio'].split(': ', 1)[-1]})." if isinstance(s, dict) else ""
         return f"Hola {d['nombre']}, este mes llevas {d['viajes_mes']} viajes (datos al {d['datos_al']}).{falta}"
     if "persona" in t or "jesús" in t or "jesus" in t or "asesor" in t:
         herramientas.pasar_con_asesor(tel, "Pidió hablar con una persona")

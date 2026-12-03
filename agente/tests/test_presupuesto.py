@@ -30,7 +30,10 @@ def test_reparto_y_gastos():
     assert d["gasto_mes"] == 4330 + 3000 and "Inventado" not in d["gastos"]  # + página web (fijo)
     assert d["jesus_neto_semana"] == round(5000 - 7330 / 4.33)
     assert d["fondo_mes"] == round(10000 * 4.33 * 0.2)
-    assert d["proyeccion"]["premios"]["Meta Oro"] == 1  # 50 viajes en 2 días → 775 al mes → Oro (600)
+    assert d["proyeccion"]["premios"]["Oro · Etapa 1"] == 1  # 50 viajes en 2 días → 775 al mes → Oro (650)
+    assert d["proyeccion"]["premios"]["Plata · Etapa 1"] == 0  # solo el nivel más alto
+    assert d["proyeccion"]["premios"]["Bienvenida"] == 1  # a ese ritmo llega a 120 en sus primeros 30 días
+    assert d["proyeccion"]["premios"]["Premio mayor"] == 0  # 775 < 950
 
 def test_avances_y_baja(monkeypatch):
     preparar()
@@ -40,7 +43,9 @@ def test_avances_y_baja(monkeypatch):
         assert presupuesto.enviar_avances()["enviados"] == 1
         assert presupuesto.enviar_avances()["enviados"] == 0  # una vez por semana
         v = [p["text"] for p in whatsapp.ENVIADOS[-1]["template"]["components"][0]["parameters"]]
-        assert v[0] == "Luis" and v[1] == "50 viajes este mes"
+        # Lleva 20 días con nosotros: el aviso le recuerda su Bienvenida (120 viajes en 30 días)
+        assert v[0] == "Luis" and v[1] == "50 viajes desde tu alta" and v[2] == "70 viajes en 10 días"
+        assert "Bienvenida" in v[3] and "lavado" in v[3]
         presupuesto.dar_de_baja("6642220001")
         assert presupuesto.enviar_avances(forzar_semana="2026-12-07")["enviados"] == 0
         assert presupuesto.es_baja(" baja ") and not presupuesto.es_baja("me di de baja ayer")
