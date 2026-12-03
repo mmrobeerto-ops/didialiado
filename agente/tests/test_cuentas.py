@@ -117,3 +117,27 @@ def test_podio_publico_y_ocultarse():
     assert cli.get("/api/podio").json()["top"][0]["nombre"] == "Beto R."
     oc = {c["tel"]: c["podio_oculto"] for c in cli.get("/admin/cuentas", headers=ADM).json()["conductores"]}
     assert oc["6641110004"] == 1 and oc["6641110002"] == 0
+
+
+def test_zoe_manda_pin_solo_al_que_escribe():
+    import re
+    from app import herramientas, whatsapp
+    preparar()
+    whatsapp.ENVIADOS.clear()
+    with db.conexion() as con:
+        con.execute("CREATE TABLE IF NOT EXISTS pin_envios (tel TEXT, creado REAL)")
+        con.execute("DELETE FROM pin_envios")
+    # No conductor: no se manda nada
+    r = herramientas.ejecutar("enviar_mi_pin", "5216649990000", {})
+    assert r["enviado"] is False and not whatsapp.ENVIADOS
+    # Conductor: el PIN llega por WhatsApp y no regresa al modelo
+    r = herramientas.ejecutar("enviar_mi_pin", "5216641110001", {})
+    assert r["enviado"] is True and not re.search(r"\d{6}", str(r))
+    msg = whatsapp.ENVIADOS[-1]
+    assert msg["to"] == "526641110001"
+    pin = re.search(r"\*(\d{6})\*", msg["text"]["body"]).group(1)
+    assert cli.post("/api/cuenta/entrar", json={"tel": "6641110001", "pin": pin}).status_code == 200
+    # Límite de 3 al día
+    herramientas.ejecutar("enviar_mi_pin", "6641110001", {})
+    herramientas.ejecutar("enviar_mi_pin", "6641110001", {})
+    assert herramientas.ejecutar("enviar_mi_pin", "6641110001", {})["enviado"] is False
