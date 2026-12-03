@@ -45,13 +45,28 @@ td .btn,td button{padding:6px 12px;font-size:13px}
 a.wa{display:inline-block;background:#25D366;color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
 a.wa.sent{background:#9bd8b0}
 .tw{overflow-x:auto}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}
+.kp>div{background:var(--light);border-radius:14px;padding:12px}
+.kp small{display:block;color:var(--tx2);font-size:12.5px;line-height:1.3;min-height:2.6em}
+.kp b{font-size:22px}.kp b span{font-size:14px;color:var(--tx2);font-weight:500}
+.bar{height:8px;border-radius:9px;background:#fff;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px}
+.res{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--tx2)}.res b{color:#000}
+details.gr{background:#fff;border-radius:20px;margin-top:12px;overflow:hidden}
+details.gr summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;gap:10px;align-items:center;font-weight:700}
+details.gr summary::-webkit-details-marker{display:none}
+details.gr summary .n{margin-left:auto;background:var(--or);color:#fff;border-radius:999px;padding:2px 11px;font-size:14px}
+details.gr summary .n.cero{background:#ddd;color:#555}
+details.gr .ay{padding:0 18px 10px;color:var(--tx2);font-size:13.5px}
+.it{display:flex;gap:10px;align-items:center;padding:11px 18px;border-top:1px solid var(--ln)}
+.it .q{flex:1;min-width:0}.it .q small{display:block;color:var(--tx2);font-size:13px}
+.it .ok{font-size:12px;color:var(--ok);font-weight:600}
 @media(max-width:640px){.hide-m{display:none}}
 </style>
 </head>
 <body>
 <div class="w">
   <h1>Panel del equipo</h1>
-  <p class="sub">Sube el reporte semanal de DiDi, crea los PIN de "Mi cuenta" y aprueba las fotos del muro.</p>
+  <p class="sub">Sube el reporte diario de DiDi, ve a quién escribirle hoy, crea los PIN de "Mi cuenta" y aprueba las fotos del muro.</p>
 
   <div class="box" id="login">
     <b>Clave de administrador</b>
@@ -60,12 +75,21 @@ a.wa.sent{background:#9bd8b0}
   </div>
 
   <div id="app" hidden>
-    <div class="sec" id="secs"><button class="on" data-s="fotos">📸 Fotos del muro</button><button data-s="cuentas">🔑 Cuentas de choferes</button></div>
+    <div class="sec" id="secs"><button class="on" data-s="dia">📋 Seguimiento</button><button data-s="cuentas">🔑 Cuentas</button><button data-s="fotos">📸 Muro</button></div>
     <div class="box">
-      <b>Reporte semanal de DiDi</b>
-      <p class="sub">Sube el Excel "Dashboard … TIJ.xlsx". Actualiza los choferes del equipo y sus viajes. El archivo no se guarda en el servidor y la CURP se ignora.</p>
+      <b>Reporte de DiDi</b>
+      <p class="sub">Sube cada día el Excel "Dashboard … TIJ.xlsx" que manda Celia. Actualiza los choferes, sus viajes y la lista de seguimiento. El archivo no se guarda en el servidor y la CURP se ignora.</p>
       <div class="row" style="margin-top:10px"><input type="file" id="xls" accept=".xlsx"><button id="subir">Subir reporte</button></div>
       <div class="msg" id="rMsg"></div>
+    </div>
+
+    <div id="vDia">
+      <div class="box">
+        <div class="row" style="justify-content:space-between"><b>Cómo vamos esta semana</b><span class="sub" id="dCorte"></span></div>
+        <div class="kp" id="dKpis"></div>
+        <div class="res" id="dRes"></div>
+      </div>
+      <div id="dGrupos"></div>
     </div>
 
     <div id="vCuentas" hidden>
@@ -77,7 +101,7 @@ a.wa.sent{background:#9bd8b0}
         <div class="tw"><table><thead><tr><th>Chofer</th><th class="hide-m">Celular</th><th>Viajes semana</th><th>Top 3</th><th>PIN</th><th></th></tr></thead><tbody id="cBody"></tbody></table></div>
       </div>
     </div>
-    <div id="vFotos">
+    <div id="vFotos" hidden>
     <div class="tabs" id="tabs">
       <button data-f="pendiente" class="on">Pendientes</button><button data-f="aprobado">Publicadas</button><button data-f="rechazado">Rechazadas</button><button data-f="">Todas</button>
       <button class="l" id="recargar" style="margin-left:auto">↻ Recargar</button><button class="l" id="salir">Salir</button>
@@ -97,7 +121,7 @@ async function cargar(){
   const r=await fetch(API+"/admin/equipo",{headers:H()});
   if(r.status===401){salir();$("lMsg").textContent="Clave incorrecta.";$("lMsg").className="msg err";return}
   if(!r.ok){$("grid").innerHTML=`<div class="empty">No hay conexión con el agente (error ${r.status}).</div>`;return}
-  LISTA=await r.json();$("login").hidden=true;$("app").hidden=false;pintar();
+  LISTA=await r.json();$("login").hidden=true;$("app").hidden=false;pintar();if(!$("vDia").hidden)cargarDia();
 }
 function pintar(){
   const l=LISTA.filter(x=>!FILTRO||x.estado===FILTRO);
@@ -168,8 +192,46 @@ $("faltantes").onclick=async()=>{
   if(r.ok){const l=await r.json();l.forEach(x=>PINES[x.tel]=x.pin);$("cMsg").textContent=l.length?`Se crearon ${l.length} PIN. Mándalos ahora con los botones verdes: no se vuelven a mostrar.`:"Todos ya tienen PIN.";$("cMsg").className="msg ok"}
   $("faltantes").disabled=false;cargarCuentas()};
 window.addEventListener("beforeunload",e=>{if(Object.keys(PINES).length){e.preventDefault();e.returnValue=""}});
+// ===== Seguimiento del día =====
+const AYUDA={listo:"Ya pueden manejar. Su primer viaje cuenta para la meta semanal de DiDi: es lo más importante.",
+  rechazado:"DiDi rechazó su registro o un documento. Pídeles foto para corregirlo.",
+  registro:"Empezaron el registro y no lo terminan. Ayúdales con lo que les falta.",
+  sin_viajes:"Están en el equipo y no han hecho viajes esta semana.",
+  pocos:"Manejan, pero van abajo del promedio que pide DiDi para esta semana.",
+  recuperar:"Conductores antiguos que DiDi te cuenta si regresan a manejar."};
+const ICO={listo:"🚦",rechazado:"⛔",registro:"📝",sin_viajes:"😴",pocos:"🐢",recuperar:"🔄"};
+function msgDia(x){const n=nom(x.nombre).split(" ")[0]||"",h=`Hola ${n} 👋 Soy Jesús de Zona Este, tu aliado de DiDi.`;
+  const det=x.detalle||"",p=x.promo?` (${x.promo})`:"";
+  switch(x.grupo){
+  case "listo":return /sin coche/i.test(det)?`${h} Vi que tu registro quedó listo pero sin auto. ¿Ya tienes con qué manejar? Te ayudo a darlo de alta para que hagas tu primer viaje.`:`${h} ¡Ya estás listo para manejar! 🎉 ¿Qué día te conectas para tu primer viaje? Te acompaño paso a paso.`;
+  case "rechazado":return `${h} Vi que DiDi rechazó ${/Documento/.test(det)?det.replace("Documento rechazado: ","tu "):"tu registro"}. Mándame una foto por aquí y te digo cómo corregirlo para que quedes activo.`;
+  case "registro":return `${h} Tu registro en DiDi quedó a la mitad${/Falta subir/.test(det)?" (te falta: "+det.replace("Falta subir: ","")+")":""}. ¿Te ayudo a terminarlo? Es rápido.`;
+  case "sin_viajes":return `${h} Esta semana no te hemos visto en DiDi, ¿todo bien?${p?" DiDi tiene esta promoción para ti"+p+".":""} Si quieres te paso los retos de 4 horas de hoy.`;
+  case "pocos":return `${h} Llevas ${x.viajes} viajes esta semana, ¡vas bien! 💪 Con los retos de 4 horas subes rápido para el premio del mes. ¿Te paso los horarios?`;
+  case "recuperar":return `${h} DiDi tiene una promoción para que regreses a manejar${p}. ¿Te interesa? Te ayudo a reactivar tu cuenta.`;}
+  return h}
+const hace=t=>{if(!t)return"";const d=Math.floor((Date.now()/1000-t)/86400);return d<1?"✓ contactado hoy":d===1?"✓ contactado ayer":`✓ contactado hace ${d} días`};
+const pct=x=>Math.round(x*100)+"%";
+async function cargarDia(){
+  const r=await fetch(API+"/admin/dia",{headers:H()});if(!r.ok){$("dGrupos").innerHTML=`<div class="box empty">No hay conexión con el agente.</div>`;return}
+  const d=await r.json();
+  if(!d.corte){$("dKpis").innerHTML="";$("dRes").innerHTML="";$("dCorte").textContent="";$("dGrupos").innerHTML=`<div class="box empty">Sube el reporte de DiDi para ver el seguimiento.</div>`;return}
+  const [a,m,dd]=d.corte.split("-"),f=new Date(+a,+m-1,+dd-1);
+  $("dCorte").textContent="Datos hasta el "+f.toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"long"});
+  $("dKpis").innerHTML=d.kpis.map(k=>{const tot=/total/i.test(k.nombre),porc=/al menos/i.test(k.nombre)||tot,c=Math.min(1,k.cumplimiento??(k.meta?k.actual/k.meta:0)),col=c>=1?"var(--ok)":c>=.6?"#E6A700":"var(--bad)";
+    const nm=tot?"Cumplimiento semanal DiDi":k.nombre.replace(/ \(de lunes a domingo\)/i,"");
+    const val=porc?pct(k.actual):(Math.round(k.actual*10)/10);
+    return `<div><small>${esc(nm)}</small><b>${val}${tot?"":` <span>de ${porc?pct(k.meta):k.meta}</span>`}</b><div class="bar"><i style="width:${Math.max(3,c*100)}%;background:${col}"></i></div></div>`}).join("");
+  const s=d.resumen;$("dRes").innerHTML=`<span><b>${s.viajes}</b> viajes</span><span><b>$${Number(s.ingreso||0).toLocaleString("es-MX",{maximumFractionDigits:0})}</b> en ganancias</span><span><b>${s.con_viajes}</b> de <b>${s.conductores}</b> choferes con viajes</span>`;
+  $("dGrupos").innerHTML=Object.entries(d.grupos).map(([g,v],i)=>`<details class="gr"${i===0&&v.lista.length?" open":""}><summary>${ICO[g]} ${esc(v.titulo)}<span class="n${v.lista.length?"":" cero"}">${v.lista.length}</span></summary>
+    <p class="ay">${AYUDA[g]}</p>${v.lista.map(x=>`<div class="it"><div class="q"><b>${esc(nom(x.nombre))}</b><small>${esc(x.detalle)}${x.promo&&g!=="pocos"?" · 🎁 "+esc(x.promo):""}</small>${x.con_jesus?`<span class="ok">💬 hablando con Jesús</span> `:""}<span class="ok" data-h="${esc(x.tel)}">${hace(x.contactado)}</span></div>
+    <a class="wa" target="_blank" rel="noopener" data-c="${esc(x.tel)}" href="https://wa.me/52${esc(x.tel)}?text=${encodeURIComponent(msgDia(x))}">WhatsApp</a></div>`).join("")||`<p class="ay">Nadie en este grupo 🎉</p>`}</details>`).join("");
+}
+$("dGrupos").onclick=e=>{const a=e.target.closest("a[data-c]");if(!a)return;a.classList.add("sent");
+  fetch(API+"/admin/dia/contacto/"+a.dataset.c,{method:"POST",headers:H()}).then(()=>{$("dGrupos").querySelectorAll(`[data-h="${a.dataset.c}"]`).forEach(x=>x.textContent="✓ contactado hoy")}).catch(()=>{})};
 $("secs").onclick=e=>{const b=e.target.closest("button[data-s]");if(!b)return;[...$("secs").children].forEach(x=>x.classList.toggle("on",x===b));
-  const c=b.dataset.s==="cuentas";$("vCuentas").hidden=!c;$("vFotos").hidden=c;if(c)cargarCuentas()};
+  const v=b.dataset.s;$("vDia").hidden=v!=="dia";$("vCuentas").hidden=v!=="cuentas";$("vFotos").hidden=v!=="fotos";
+  if(v==="cuentas")cargarCuentas();if(v==="dia")cargarDia()};
 if(KEY)cargar();
 </script>
 </body>

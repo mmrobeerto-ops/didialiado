@@ -84,9 +84,15 @@ def _tel_de_sesion(authorization: str | None) -> str:
 
 
 # ---------- semanas y meses ----------
+def lunes_de(corte: str) -> date:
+    """'Data hasta' D cubre hasta el día anterior; la semana de DiDi va de lunes a domingo."""
+    d = date.fromisoformat(corte[:10]) - timedelta(days=1)
+    return d - timedelta(days=d.weekday())
+
+
 def mes_de_semana(corte: str) -> str:
-    """El reporte con 'data hasta' D cubre los 7 días anteriores; la semana cuenta para el mes de su día central."""
-    d = date.fromisoformat(corte[:10]) - timedelta(days=4)
+    """La semana cuenta para el mes de su jueves (día central), aunque el reporte sea diario o parcial."""
+    d = lunes_de(corte) + timedelta(days=3)
     return f"{d.year}-{d.month:02d}"
 
 
