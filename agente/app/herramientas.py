@@ -150,13 +150,24 @@ def enviar_mi_pin(tel: str) -> dict:
     return {"enviado": True, "mensaje": "El PIN ya le llegó en un mensaje aparte. Los PIN anteriores dejaron de servir. No repitas ni inventes el PIN."}
 
 
+def avisar_asesor(tel: str, motivo: str) -> bool:
+    """Avisa al celular de Jesús. Un texto normal solo le llega si Jesús le escribió al número de Zoe en las
+    últimas 24 h (regla de Meta, y Meta lo rechaza después, no al enviarlo). Por eso, si hay plantilla aprobada,
+    se usa siempre: llega a cualquier hora y dentro de las 24 h no se cobra."""
+    if CFG.plantilla_aviso:
+        # Las variables de plantilla no aceptan saltos de línea ni tabuladores
+        limpio = " ".join(motivo.split())[:500] or "Sin motivo"
+        if whatsapp.enviar_plantilla(CFG.asesor_tel, CFG.plantilla_aviso, [tel, limpio]):
+            return True
+    return whatsapp.enviar_texto(CFG.asesor_tel, f"🔔 Pasar con asesor\nCliente: {tel}\nMotivo: {motivo}")
+
+
 def pasar_con_asesor(tel: str, motivo: str) -> dict:
     with db.conexion() as con:
         con.execute("INSERT INTO escalamientos(tel,motivo,creado) VALUES (?,?,?)", (tel, motivo, time.time()))
     db.pausar(tel, CFG.horas_pausa, motivo)
     if CFG.asesor_tel:
-        # Aviso opcional al celular personal de Jesús. Fuera de la ventana de 24 h, Meta exige plantilla aprobada.
-        whatsapp.enviar_texto(CFG.asesor_tel, f"🔔 Pasar con asesor\nCliente: {tel}\nMotivo: {motivo}")
+        avisar_asesor(tel, motivo)
     return {"ok": True, "mensaje": f"Jesús fue avisado. Las respuestas automáticas quedan en pausa {CFG.horas_pausa} h en este chat."}
 
 
