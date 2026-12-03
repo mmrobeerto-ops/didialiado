@@ -575,16 +575,16 @@ h1,h2,h3{color:var(--plum)}
 
 /* ===== Rediseño: portada, beneficios, bloques con foto redonda ===== */
 .hero2{background:var(--or);color:#fff;padding:44px 0 56px}
-.h2g{display:grid;grid-template-columns:1.12fr 1fr;gap:56px;align-items:center}
+.h2g{display:grid;grid-template-columns:.8fr 1fr;gap:64px;align-items:center}
 .h2k{display:block;text-transform:uppercase;letter-spacing:.02em;font-size:19px;font-weight:400;margin-bottom:16px;color:rgba(255,255,255,.95)}
-.h2ph{position:relative;border-radius:28px;overflow:visible;aspect-ratio:16/11;background:#E9561A;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
-.h2ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:28px;opacity:0;transition:opacity 1.2s ease}
+.h2ph{position:relative;border-radius:28px;overflow:visible;aspect-ratio:4/5;max-height:560px;background:#E9561A;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
+.h2ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;border-radius:28px;opacity:0;transition:opacity 1.2s ease}
 .h2ph img.on{opacity:1}
 .h2bd{position:absolute;left:-14px;bottom:-34px;background:#fff;color:#000;border-radius:20px;padding:12px 20px 12px;box-shadow:0 12px 30px rgba(0,0,0,.18);line-height:1.15}
 .h2bd small{display:block;font-size:15px;color:rgba(0,0,0,.8)}
 .h2bd b{display:block;color:var(--or);font-size:clamp(30px,4vw,44px);font-weight:700;letter-spacing:-.02em;margin:2px 0}
 .h2bd i{font-style:normal;font-size:.55em}
-.h2fn{font-size:12.5px;color:rgba(255,255,255,.85);margin:12px 0 0 auto;text-align:right;max-width:56%}
+.h2fn{font-size:12.5px;color:rgba(255,255,255,.85);margin:48px 0 0;max-width:none}
 .hreg{max-width:none;margin:0}
 .hreg h1{color:#fff;font-size:clamp(32px,4.2vw,50px);font-weight:700;line-height:1.08;margin:22px 0 10px}
 .hreg .h2s{color:rgba(255,255,255,.95);font-size:17px}
@@ -619,7 +619,7 @@ h1,h2,h3{color:var(--plum)}
 .hreg .fn{justify-content:center}
 .hreg a:not(.pill){color:#fff}
 .hreg .paso a{color:var(--or)}
-@media(max-width:900px){.h2g{grid-template-columns:1fr;gap:56px}.h2fn{max-width:none;margin-top:44px}.hero2{padding-top:28px}}
+@media(max-width:900px){.h2g{grid-template-columns:1fr;gap:56px}.h2ph{aspect-ratio:4/3;max-height:none}.h2fn{margin-top:44px}.hero2{padding-top:28px}}
 @media(max-width:480px){.h2row{grid-template-columns:1fr}.hreg .pill.wh{width:100%;min-width:0}.h2bd{left:-6px;bottom:-30px;padding:8px 16px;border-radius:16px}.h2bd small{font-size:12.5px}.h2k{font-size:16px}}
 
 .bens{padding:76px 0 64px}
@@ -685,8 +685,8 @@ section.alt{background:#E9E9E9}
     <div class="h2l">
       <span class="h2k">Hola, futuro socio</span>
       <div class="h2ph">
-        <img class="on" src="img/conductora.jpg" width="1075" height="550" alt="Conductora sonriendo al volante de su auto" fetchpriority="high">
-        <img src="img/conductor-app.jpg" width="1065" height="545" alt="Conductor revisando sus ganancias en la app" loading="lazy">
+        <img class="on" src="img/zona-entrega.jpg" width="392" height="570" alt="Conductor de Zona Este recibiendo las llaves de su auto" fetchpriority="high">
+        <img src="img/zona-conductor.jpg" width="284" height="355" alt="Joven conductor sonriendo junto a su auto en Tijuana" loading="lazy">
         <div class="h2bd"><small>Genera hasta</small><b>$11,000<i> m.n.</i></b><small>a la semana*</small></div>
       </div>
       <p class="h2fn">*Aproximado con bonos de DiDi, de 8 a 10 horas en horarios de reto. Varía según la demanda; no es un sueldo garantizado.</p>
@@ -1037,7 +1037,7 @@ section.alt{background:#E9E9E9}
 <!-- POR QUÉ -->
 <section>
   <div class="w why">
-    <div class="ill rv"><img src="img/conductor.jpg" width="584" height="586" loading="lazy" alt="Conductor sonriendo desde la ventana de su auto"></div>
+    <div class="ill rv"><img src="img/zona-asesor.jpg" width="488" height="488" loading="lazy" alt="Asesor de Zona Este con el Arco de Tijuana al fondo"></div>
     <div class="rv">
       <h2>Maneja con Zona Este</h2>
       <p class="sub">Te registramos con DiDi y te acompañamos hasta que empiezas a manejar, normalmente en 24 a 48 horas.</p>
@@ -1060,7 +1060,7 @@ section.alt{background:#E9E9E9}
       <p class="sub" style="margin-top:14px">¿Tienes un amigo o familiar con auto? Recomiéndalo con nosotros y recibe un cupón de premio cuando complete sus primeros 100 viajes.</p>
       <a class="pill or" href="#" data-wa="Hola, quiero recomendar a un amigo" style="margin-top:26px">Quiero recomendar</a>
     </div>
-    <div class="ill rv"><img src="img/recomienda.jpg" width="588" height="588" loading="lazy" alt="Mujer sonriendo mientras revisa su celular"></div>
+    <div class="ill rv"><img src="img/zona-companeros.jpg" width="280" height="280" loading="lazy" alt="Dos conductores de Zona Este platicando"></div>
   </div>
 </section>
 
