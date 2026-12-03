@@ -261,10 +261,13 @@ async function cargarDia(){
     return `<div><small>${esc(nm)}</small><b>${val}${tot?"":` <span>de ${porc?pct(k.meta):k.meta}</span>`}</b><div class="bar"><i style="width:${Math.max(3,c*100)}%;background:${col}"></i></div></div>`}).join("");
   const s=d.resumen;$("dRes").innerHTML=`<span><b>${s.viajes}</b> viajes</span><span><b>$${Number(s.ingreso||0).toLocaleString("es-MX",{maximumFractionDigits:0})}</b> en ganancias</span><span><b>${s.con_viajes}</b> de <b>${s.conductores}</b> choferes con viajes</span>`;
   $("dGrupos").innerHTML=Object.entries(d.grupos).map(([g,v],i)=>`<details class="gr"${i===0&&v.lista.length?" open":""}><summary>${ICO[g]} ${esc(v.titulo)}<span class="n${v.lista.length?"":" cero"}">${v.lista.length}</span></summary>
-    <p class="ay">${AYUDA[g]}</p>${v.lista.map(x=>`<div class="it"><div class="q"><b>${esc(nom(x.nombre))}</b><small>${esc(x.detalle)}${x.promo&&g!=="pocos"?" · 🎁 "+esc(x.promo):""}</small>${x.con_jesus?`<span class="ok">💬 hablando con Jesús</span> `:""}<span class="ok" data-h="${esc(x.tel)}">${hace(x.contactado)}</span></div>
+    <p class="ay">${AYUDA[g]}</p>${v.lista.map(x=>`<div class="it"><div class="q"><b>${esc(nom(x.nombre))}</b><small>${esc(x.detalle)}${x.promo&&g!=="pocos"?" · 🎁 "+esc(x.promo):""}</small>${x.con_jesus?`<span class="ok">⏸ Zoe en pausa (lo atiende Jesús)</span> <button class="l" data-re="${esc(x.tel)}" style="padding:3px 10px;font-size:12px">Reactivar Zoe</button> `:""}<span class="ok" data-h="${esc(x.tel)}">${hace(x.contactado)}</span></div>
     <a class="wa" target="_blank" rel="noopener" data-c="${esc(x.tel)}" href="https://wa.me/52${esc(x.tel)}?text=${encodeURIComponent(msgDia(x))}">WhatsApp</a></div>`).join("")||`<p class="ay">Nadie en este grupo 🎉</p>`}</details>`).join("");
 }
-$("dGrupos").onclick=e=>{const a=e.target.closest("a[data-c]");if(!a)return;a.classList.add("sent");
+$("dGrupos").onclick=async e=>{const re=e.target.closest("button[data-re]");
+  if(re){re.disabled=true;const r=await fetch(API+"/admin/reanudar/"+re.dataset.re,{method:"POST",headers:H()});const d=await r.json().catch(()=>({}));
+    re.parentElement.querySelector(".ok").textContent=r.ok?(d.contesta_pendiente?"▶ Zoe activa: ya le está contestando":"▶ Zoe activa"):"No se pudo";re.remove();return}
+  const a=e.target.closest("a[data-c]");if(!a)return;a.classList.add("sent");
   fetch(API+"/admin/dia/contacto/"+a.dataset.c,{method:"POST",headers:H()}).then(()=>{$("dGrupos").querySelectorAll(`[data-h="${a.dataset.c}"]`).forEach(x=>x.textContent="✓ contactado hoy")}).catch(()=>{})};
 // ===== Presupuesto =====
 const $$=n=>"$"+Math.round(Number(n)||0).toLocaleString("es-MX");
