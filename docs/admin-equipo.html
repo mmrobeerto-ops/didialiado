@@ -66,13 +66,36 @@ details.gr .ay{padding:0 18px 10px;color:var(--tx2);font-size:13.5px}
 .it{display:flex;gap:10px;align-items:center;padding:11px 18px;border-top:1px solid var(--ln)}
 .it .q{flex:1;min-width:0}.it .q small{display:block;color:var(--tx2);font-size:13px}
 .it .ok{font-size:12px;color:var(--ok);font-weight:600}
+
+/* Recordatorios */
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pills button{background:#fff;color:#000;border:1.5px solid var(--ln);display:flex;gap:8px;align-items:center}
+.pills button.on{background:#000;color:#fff;border-color:#000}
+.pills button i{font-style:normal;background:var(--or);color:#fff;border-radius:999px;padding:0 8px;font-size:13px}
+.pills button i.cero{background:#ddd;color:#555}
+.tips{margin-top:12px;background:var(--light);border-radius:14px;padding:4px 14px}
+.tips summary{cursor:pointer;font-weight:700;padding:8px 0}
+.tips ul{padding:0 0 10px 18px;font-size:14px;color:var(--tx2)}.tips li{margin:4px 0}.tips b{color:#000}
+.toq{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.toq button{background:#fff;color:#000;border:1.5px solid var(--ln);font-size:14px;padding:7px 14px}
+.toq button.on{border-color:var(--or);background:var(--or-s);color:var(--or)}
+textarea.tpl{width:100%;min-height:150px;margin-top:10px;border:1.5px solid var(--ln);border-radius:14px;padding:12px;font:inherit;font-size:14.5px;line-height:1.45;resize:vertical}
+.vars{font-size:12.5px;color:var(--tx2);margin-top:6px}.vars code{background:var(--light);border-radius:6px;padding:1px 6px;color:#000}
+.rp2{display:flex;gap:12px;align-items:center;padding:13px 18px;border-top:1px solid var(--ln);flex-wrap:wrap}
+.rp2 .q{flex:1;min-width:200px}.rp2 .q small{display:block;color:var(--tx2);font-size:13px}
+.ch{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;margin:4px 4px 0 0;background:#f1f1f1;color:#444}
+.ch.v{background:rgba(20,128,74,.12);color:var(--ok)}.ch.o{background:var(--or-s);color:var(--or)}.ch.g{background:#eee;color:#777}
+.rp2 .ac{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.rp2 .x{background:none;color:var(--tx2);padding:6px 8px;font-size:13px;font-weight:500;text-decoration:underline}
+a.wa.ol{background:#fff;color:#128C4A;border:1.5px solid #25D366}
+a.tel{display:inline-block;background:#000;color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
 @media(max-width:640px){.hide-m{display:none}}
 </style>
 </head>
 <body>
 <div class="w">
   <h1>Panel del equipo</h1>
-  <p class="sub">Sube el reporte diario de DiDi, ve a quién escribirle hoy, crea los PIN de "Mi cuenta" y aprueba las fotos del muro.</p>
+  <p class="sub">Sube el reporte diario de DiDi, ve a quién escribirle hoy, manda recordatorios a quien no termina su registro, crea los PIN de "Mi cuenta" y aprueba las fotos del muro.</p>
 
   <div class="box" id="login">
     <b>Clave de administrador</b>
@@ -81,7 +104,7 @@ details.gr .ay{padding:0 18px 10px;color:var(--tx2);font-size:13.5px}
   </div>
 
   <div id="app" hidden>
-    <div class="sec" id="secs"><button class="on" data-s="dia">📋 Seguimiento</button><button data-s="cuentas">🔑 Cuentas</button><button data-s="fotos">📸 Muro</button><button data-s="pres">💰 Presupuesto</button></div>
+    <div class="sec" id="secs"><button class="on" data-s="dia">📋 Seguimiento</button><button data-s="rec">📣 Recordatorios</button><button data-s="cuentas">🔑 Cuentas</button><button data-s="fotos">📸 Muro</button><button data-s="pres">💰 Presupuesto</button></div>
     <div class="box">
       <b>Reporte de DiDi</b>
       <p class="sub">Sube cada día el Excel "Dashboard … TIJ.xlsx" que manda Celia, y cada semana el "Cálculo Recompensa" (trae el pago). Actualiza los choferes, sus viajes y la lista de seguimiento. El archivo no se guarda en el servidor y la CURP se ignora.</p>
@@ -96,6 +119,31 @@ details.gr .ay{padding:0 18px 10px;color:var(--tx2);font-size:13.5px}
         <div class="res" id="dRes"></div>
       </div>
       <div id="dGrupos"></div>
+    </div>
+
+    <div id="vRec" hidden>
+      <div class="box">
+        <div class="row" style="justify-content:space-between"><b>Recordatorios de registro</b><span class="sub" id="rHoy"></span></div>
+        <p class="sub" style="margin-top:4px">Para los que no terminan su registro. Cada persona recibe máximo <b>3 mensajes, uno cada 2 días</b>, y cada uno usa un gancho distinto: el panel elige solo cuál le toca. Al tocar el botón verde se abre WhatsApp con el mensaje listo; tú solo le das enviar.</p>
+        <details class="tips"><summary>💡 Cómo llamar su atención</summary><ul>
+          <li><b>Escribe de 12 a 2 pm o de 7 a 9 pm.</b> Es cuando más contestan; temprano en la mañana casi nadie lee.</li>
+          <li><b>Su nombre y una sola pregunta al final.</b> "¿Te ayudo a llenarlo ahorita?" se contesta con un "sí".</li>
+          <li><b>Un gancho distinto en cada mensaje:</b> 1) le apartaste su lugar, 2) lo que gana si empieza ya (0% de comisión y Bienvenida), 3) ayuda en persona y la opción de decir NO.</li>
+          <li><b>No más de 3 mensajes.</b> Si escribes más, se siente spam y te pueden reportar, y WhatsApp limita tu número.</li>
+          <li><b>Si contestó, tú sigues o lo deja a Zoe.</b> Zoe ve el mensaje que mandaste y sigue la plática.</li>
+          <li><b>Después de 3 sin respuesta, llámale.</b> Una llamada de un minuto convence más que otro mensaje.</li>
+        </ul></details>
+      </div>
+      <div class="pills" id="rGr"></div>
+      <div class="box">
+        <div class="row" style="justify-content:space-between"><b id="rTplT">Mensajes</b><button class="l" id="rRest" style="padding:6px 12px;font-size:13px">Restaurar texto</button></div>
+        <div class="toq" id="rToq"></div>
+        <textarea class="tpl" id="rTpl" aria-label="Texto del mensaje"></textarea>
+        <p class="vars">Puedes cambiar el texto; se guarda en este navegador. Se reemplazan solos: <code>{nombre}</code> <code>{liga}</code> <code>{falta}</code> <code>{documento}</code></p>
+        <div class="row" id="rZoe" style="margin-top:10px" hidden><button class="l" id="rZoeBtn">Mandar recordatorio con Zoe a todos</button><span class="sub">Usa la plantilla aprobada por Meta (máximo 2 por persona).</span></div>
+        <div class="msg" id="rMsg2"></div>
+      </div>
+      <div class="box" style="padding:0;overflow:hidden" id="rLista"></div>
     </div>
 
     <div id="vPres" hidden>
@@ -269,6 +317,79 @@ $("dGrupos").onclick=async e=>{const re=e.target.closest("button[data-re]");
     re.parentElement.querySelector(".ok").textContent=r.ok?(d.contesta_pendiente?"▶ Zoe activa: ya le está contestando":"▶ Zoe activa"):"No se pudo";re.remove();return}
   const a=e.target.closest("a[data-c]");if(!a)return;a.classList.add("sent");
   fetch(API+"/admin/dia/contacto/"+a.dataset.c,{method:"POST",headers:H()}).then(()=>{$("dGrupos").querySelectorAll(`[data-h="${a.dataset.c}"]`).forEach(x=>x.textContent="✓ contactado hoy")}).catch(()=>{})};
+// ===== Recordatorios de registro =====
+const FIRMA="Soy Jesús de Zona Este, tu aliado de DiDi.";
+const R_GR={listo:{ico:"🚦",ay:"Ya pueden manejar y no han hecho su primer viaje. Son los más fáciles: su primer viaje te paga el bono de DiDi."},
+  registro:{ico:"📝",ay:"Empezaron el registro en DiDi y les faltan documentos."},
+  rechazado:{ico:"⛔",ay:"DiDi les rechazó un documento. Casi siempre se arregla con una foto nueva."},
+  sin_empezar:{ico:"🙋",ay:"Hablaron con Zoe o dejaron sus datos en la página, pero todavía no aparecen en el reporte de DiDi."}};
+const R_TOQ=["1 · Te aparté tu lugar","2 · Lo que ganas","3 · ¿Te ayudo?"];
+const R_TPL={
+ sin_empezar:[
+  `Hola {nombre} 👋 ${FIRMA} Te aparté tu lugar para que empieces a manejar 🚗\n\nEl registro es gratis y lo haces en 5 minutos desde tu celular:\n{liga}\n\n¿Te ayudo a llenarlo ahorita?`,
+  `Hola {nombre} 👋 ${FIRMA} Si te registras esta semana:\n\n✅ 28 días con 0% de comisión (promoción de DiDi, sujeta a vigencia)\n🎁 Premio de Bienvenida si haces 120 viajes en tus primeros 30 días\n\nTu registro: {liga}\n¿Lo llenamos juntos?`,
+  `Hola {nombre} 👋 ${FIRMA} ¿Se te complicó el registro? 🤔 Ven a la oficina en la Zona Este o hacemos videollamada y lo terminamos juntos en 10 minutos.\n\nSi ya no te interesa, respóndeme NO y no te vuelvo a escribir 🙏`],
+ registro:[
+  `Hola {nombre} 👋 ${FIRMA} Tu registro en DiDi va a la mitad{falta}. ¡Ya casi! ¿Te ayudo a terminarlo? Si tienes duda con algún documento, mándame foto por aquí.`,
+  `Hola {nombre} 👋 ${FIRMA} Estás a un paso de empezar a ganar 🚗{falta}. En cuanto lo subas, DiDi te activa en 24 a 48 horas y arrancas con 28 días de 0% de comisión (promoción de DiDi, sujeta a vigencia). ¿Lo subimos hoy?`,
+  `Hola {nombre} 👋 ${FIRMA} ¿Se te complicó subir tus documentos? Ven a la oficina en la Zona Este y los subimos juntos en 10 minutos.\n\nSi ya no te interesa, respóndeme NO y no te vuelvo a escribir 🙏`],
+ rechazado:[
+  `Hola {nombre} 👋 ${FIRMA} DiDi rechazó {documento}, pero pasa seguido y se arregla fácil. Mándame una foto clara por aquí y te digo cómo corregirlo para que quedes activo.`,
+  `Hola {nombre} 👋 ${FIRMA} Tu registro sigue detenido por {documento}. Con una foto nueva lo corregimos hoy mismo 📸 Tip: con buena luz, sin reflejos y que se vean las 4 esquinas. ¿Me la mandas?`,
+  `Hola {nombre} 👋 ${FIRMA} ¿Quieres que lo corrijamos en persona? Ven a la oficina en la Zona Este y en 10 minutos queda.\n\nSi ya no te interesa, respóndeme NO y no te vuelvo a escribir 🙏`],
+ listo:[
+  `Hola {nombre} 👋 ${FIRMA} ¡Ya estás listo para manejar! 🎉 ¿Qué día haces tu primer viaje? Te paso los horarios con más viajes en la Zona Este.`,
+  `Hola {nombre} 👋 ${FIRMA} Con tu primer viaje arrancan tus 28 días con 0% de comisión (promoción de DiDi, sujeta a vigencia) y empieza a contar tu premio de Bienvenida: 120 viajes en 30 días 🎁 ¿Te conectas hoy?`,
+  `Hola {nombre} 👋 ${FIRMA} ¿Algo te detiene para tu primer viaje? ¿El auto, el horario, la app? Dime y lo resolvemos.\n\nSi ya no te interesa, respóndeme NO y no te vuelvo a escribir 🙏`]};
+let RD=null,R_G=null,R_T=0;
+const rKey=(g,t)=>`zeRec:${g}:${t}`;
+function rTpl(g,t){try{return localStorage.getItem(rKey(g,t))||R_TPL[g][t]}catch(e){return R_TPL[g][t]}}
+function rTexto(x,t){const n=nom(x.nombre).split(" ")[0]||"",det=x.detalle||"";
+  const falta=/Falta subir/.test(det)?" — solo te falta: "+det.replace("Falta subir: ",""):"";
+  const doc=/Documento rechazado/.test(det)?"tu "+det.replace("Documento rechazado: ",""):"tu registro";
+  return rTpl(x.grupo,t).replaceAll("{nombre}",n).replaceAll("{liga}",RD.liga).replaceAll("{falta}",falta).replaceAll("{documento}",doc)}
+const rHace=t=>{const d=Math.floor((Date.now()/1000-t)/86400);return d<1?"hoy":d===1?"ayer":`hace ${d} días`};
+async function cargarRec(){
+  const r=await fetch(API+"/admin/recordatorios",{headers:H()});if(!r.ok){$("rLista").innerHTML=`<div class="empty">No hay conexión con el agente.</div>`;return}
+  RD=await r.json();
+  $("rHoy").textContent=RD.pendientes_hoy?`Hoy te tocan ${RD.pendientes_hoy} mensaje${RD.pendientes_hoy===1?"":"s"}`:"Hoy no te toca escribirle a nadie 🎉";
+  if(!R_G)R_G=Object.keys(RD.grupos).find(g=>RD.grupos[g].lista.some(p=>p.toca_hoy))||"listo";
+  pintarRec()}
+function pintarRec(){
+  $("rGr").innerHTML=Object.entries(RD.grupos).map(([g,v])=>{const n=v.lista.filter(p=>p.toca_hoy).length;
+    return `<button data-g="${g}" class="${g===R_G?"on":""}">${R_GR[g].ico} ${esc(v.titulo)} <i class="${n?"":"cero"}" title="Les toca mensaje hoy">${n}</i></button>`}).join("");
+  $("rTplT").textContent="Mensajes para: "+RD.grupos[R_G].titulo;
+  $("rToq").innerHTML=R_TOQ.map((t,i)=>`<button data-t="${i}" class="${i===R_T?"on":""}">${t}</button>`).join("");
+  $("rTpl").value=rTpl(R_G,R_T);
+  $("rZoe").hidden=!(R_G==="sin_empezar"&&RD.plantilla_zoe);
+  const l=RD.grupos[R_G].lista,max=RD.max_toques;
+  $("rLista").innerHTML=`<p class="ay" style="padding:14px 18px 10px">${R_GR[R_G].ay}</p>`+(l.map(p=>{
+    const t=Math.min(p.toques,max-1),chips=[];
+    chips.push(p.toques?`<span class="ch">${p.toques} de ${max} mensajes · último ${rHace(p.ultimo)}</span>`:`<span class="ch o">Sin mensajes todavía</span>`);
+    if(p.respondio)chips.push(`<span class="ch v">💬 Ya contestó</span>`);
+    if(p.con_jesus)chips.push(`<span class="ch">⏸ Lo atiendes tú (Zoe en pausa)</span>`);
+    if(p.desde)chips.push(`<span class="ch g">Interesado ${rHace(p.desde)}</span>`);
+    let acc;
+    if(p.toques>=max)acc=`<a class="tel" href="tel:+52${esc(p.tel)}">📞 Llámale</a>`;
+    else{const espera=!p.toca_hoy&&p.ultimo?Math.max(1,Math.ceil(RD.dias_entre_toques-(Date.now()/1000-p.ultimo)/86400)):0;
+      acc=(espera?`<span class="sub" style="font-size:12.5px">Espera ${espera} día${espera===1?"":"s"}</span> `:"")+
+        `<a class="wa${espera?" ol":""}" target="_blank" rel="noopener" data-rt="${esc(p.tel)}" href="https://wa.me/52${esc(p.tel)}?text=${encodeURIComponent(rTexto(p,t))}">WhatsApp · mensaje ${t+1}</a>`}
+    return `<div class="rp2"><div class="q"><b>${esc(nom(p.nombre)||"(sin nombre)")}</b><small>${esc(p.detalle||"")}</small>${chips.join("")}</div>
+      <div class="ac">${acc}<button class="x" data-q="${esc(p.tel)}" title="Ya no le interesa: no se le vuelve a escribir">Quitar</button></div></div>`}).join("")||`<p class="ay" style="padding:0 18px 18px">Nadie en este grupo 🎉</p>`)}
+$("rGr").onclick=e=>{const b=e.target.closest("button[data-g]");if(!b)return;R_G=b.dataset.g;R_T=0;pintarRec()};
+$("rToq").onclick=e=>{const b=e.target.closest("button[data-t]");if(!b)return;R_T=+b.dataset.t;pintarRec()};
+$("rTpl").oninput=()=>{try{localStorage.setItem(rKey(R_G,R_T),$("rTpl").value)}catch(e){}};
+$("rTpl").onchange=()=>pintarRec();
+$("rRest").onclick=()=>{try{localStorage.removeItem(rKey(R_G,R_T))}catch(e){};pintarRec()};
+$("rLista").onclick=async e=>{
+  const q=e.target.closest("button[data-q]");
+  if(q){if(!confirm("¿Quitarlo de los recordatorios? Ya no le aparecerá para escribirle."))return;q.disabled=true;
+    await fetch(API+`/admin/recordatorios/${q.dataset.q}/quitar`,{method:"POST",headers:H()});return cargarRec()}
+  const a=e.target.closest("a[data-rt]");if(!a)return;a.classList.add("sent");a.textContent="Enviado ✓";
+  fetch(API+`/admin/recordatorios/${a.dataset.rt}/enviado?grupo=${R_G}`,{method:"POST",headers:H()}).then(()=>setTimeout(cargarRec,1500)).catch(()=>{})};
+$("rZoeBtn").onclick=async()=>{if(!confirm("Zoe le mandará el recordatorio con la plantilla de Meta a quienes ya tienen la liga y no aparecen en DiDi. ¿Continuar?"))return;
+  $("rZoeBtn").disabled=true;const r=await fetch(API+"/admin/seguimiento/enviar",{method:"POST",headers:H()}),d=await r.json().catch(()=>({}));
+  $("rMsg2").textContent=r.ok?`Listo: ${d.enviados} recordatorios enviados por Zoe.`:(d.detail||"No se pudo enviar.");$("rMsg2").className="msg "+(r.ok?"ok":"err");$("rZoeBtn").disabled=false;cargarRec()};
 // ===== Presupuesto =====
 const $$=n=>"$"+Math.round(Number(n)||0).toLocaleString("es-MX");
 const num=v=>parseFloat(String(v).replace(/[^\d.]/g,""))||0;
@@ -300,8 +421,8 @@ $("pAv").onclick=async()=>{if(!confirm("Zoe le mandará su avance a cada chofer 
   const r=await fetch(API+"/admin/avances/enviar",{method:"POST",headers:H()}),d=await r.json().catch(()=>({}));
   $("pAvMsg").textContent=r.ok?(d.motivo?d.motivo:`Listo: ${d.enviados} avisos enviados.`):"No se pudo enviar.";$("pAvMsg").className="msg "+(r.ok&&!d.motivo?"ok":"err");$("pAv").disabled=false};
 $("secs").onclick=e=>{const b=e.target.closest("button[data-s]");if(!b)return;[...$("secs").children].forEach(x=>x.classList.toggle("on",x===b));
-  const v=b.dataset.s;$("vDia").hidden=v!=="dia";$("vCuentas").hidden=v!=="cuentas";$("vFotos").hidden=v!=="fotos";$("vPres").hidden=v!=="pres";
-  if(v==="cuentas")cargarCuentas();if(v==="dia")cargarDia();if(v==="pres")cargarPres()};
+  const v=b.dataset.s;$("vDia").hidden=v!=="dia";$("vCuentas").hidden=v!=="cuentas";$("vFotos").hidden=v!=="fotos";$("vPres").hidden=v!=="pres";$("vRec").hidden=v!=="rec";
+  if(v==="cuentas")cargarCuentas();if(v==="dia")cargarDia();if(v==="pres")cargarPres();if(v==="rec")cargarRec()};
 if(KEY)cargar();
 </script>
 </body>

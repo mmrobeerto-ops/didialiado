@@ -14,7 +14,7 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
 from . import agente, cuentas, db, equipo, reporte, whatsapp
-from . import presupuesto
+from . import presupuesto, recordatorios
 from . import seguimiento as seg_dia
 from .config import CFG
 
@@ -33,6 +33,8 @@ seg_dia.iniciar()
 app.include_router(seg_dia.router)
 presupuesto.iniciar()
 app.include_router(presupuesto.router)
+recordatorios.iniciar()
+app.include_router(recordatorios.router)
 ADMIN_KEY = os.getenv("ADMIN_KEY", "")
 
 
@@ -59,6 +61,13 @@ def _atender(ev: dict):
         if ev["texto"].strip().upper() == "ALTA AVISOS":
             presupuesto.dar_de_alta(ev["tel"])
             whatsapp.enviar_texto(ev["tel"], "¡Listo! Te volveremos a mandar tu avance cada semana 🚗")
+            return
+        if recordatorios.contesto_no(ev["tel"], ev["texto"]):
+            recordatorios.no_recordar(ev["tel"])
+            resp = "Entendido, ya no te escribiremos para el registro. Gracias por avisarnos 🙏 Si cambias de opinión, aquí estamos."
+            db.guardar_mensaje(ev["tel"], "user", ev["texto"])
+            db.guardar_mensaje(ev["tel"], "assistant", resp)
+            whatsapp.enviar_texto(ev["tel"], resp)
             return
         if db.en_pausa(ev["tel"]):
             log.info("Chat %s en pausa (lo atiende Jesús)", ev["tel"])
@@ -192,7 +201,8 @@ def enviar_seguimiento(x_admin_key: str | None = Header(default=None)):
     with db.conexion() as con:
         filas = con.execute(
             """SELECT tel, nombre FROM interesados WHERE liga_enviada IS NOT NULL AND estatus_didi IS NULL
-               AND liga_enviada < ? AND recordatorios < 2 AND (ultimo_recordatorio IS NULL OR ultimo_recordatorio < ?)""",
+               AND liga_enviada < ? AND recordatorios < 2 AND (ultimo_recordatorio IS NULL OR ultimo_recordatorio < ?)
+               AND tel NOT IN (SELECT tel FROM no_recordar) AND tel NOT IN (SELECT tel FROM conductores)""",
             (time.time() - 86400, time.time() - 2 * 86400)).fetchall()
         for f in filas:
             nombre = (f["nombre"] or "").split(" ")[0] or "hola"
