@@ -120,6 +120,9 @@ button.nm{background:none;color:#000;padding:0;font-weight:700;font-size:inherit
 .cv{font-size:13.5px;padding:6px 10px;border-radius:12px;margin:4px 0;max-width:88%;white-space:pre-wrap}
 .cv.user{background:#f1f1f1}.cv.assistant{background:var(--or-s);margin-left:auto}
 .cv small{display:block;color:var(--tx2);font-size:11px}
+.cmp td,.cmp th{white-space:nowrap;text-align:right}.cmp td:first-child,.cmp th:first-child{text-align:left}
+.cmp .up{color:var(--ok);font-size:11.5px;font-weight:700}.cmp .dn{color:var(--bad);font-size:11.5px;font-weight:700}.cmp .eq{color:var(--tx2);font-size:11.5px}
+.cmp tr.cur td{background:var(--light)}
 @media(max-width:640px){.hide-m{display:none}}
 </style>
 </head>
@@ -151,6 +154,15 @@ button.nm{background:none;color:#000;padding:0;font-weight:700;font-size:inherit
         <div class="row" id="mSave" style="margin-top:10px" hidden><button id="mGuardar">Guardar metas</button><button class="l" id="mCancel">Cancelar</button></div>
         <p class="sub" style="margin-top:14px">Viajes por semana (últimas 8)</p>
         <div class="hist" id="mHist"></div>
+      </div>
+      <div class="box">
+        <div class="row" style="justify-content:space-between"><b>📊 Comparativo semana contra semana</b><span class="sub">Con todos los reportes que has subido</span></div>
+        <p class="sub" style="margin-top:4px">Cada semana va de lunes a domingo. La flecha compara contra la semana anterior; la semana en curso se compara en proporción a los días con datos.</p>
+        <div class="tw"><table class="cmp"><thead><tr><th>Semana</th><th>Con viaje</th><th>Viajes</th><th>Viajes por chofer</th><th>Nuevos</th><th>Volvieron</th><th>Dejaron</th><th>Pago DiDi</th></tr></thead><tbody id="cmpBody"></tbody></table></div>
+        <p style="margin-top:14px"><b>🎯 Estrategia de esta semana</b></p>
+        <p class="sub">Se arma sola con las alertas y los grupos de hoy. Puedes cambiarla; se guarda en este navegador.</p>
+        <textarea class="tpl" id="estr" aria-label="Estrategia de esta semana"></textarea>
+        <div class="row" style="margin-top:10px"><button id="copRep">📋 Copiar reporte para DiDi</button><button class="l" id="estrRest">Rehacer estrategia</button><span class="msg" id="copMsg" style="margin:0"></span></div>
       </div>
       <div class="box">
         <div class="row" style="justify-content:space-between"><b>🤖 ¿A quién llamo hoy?</b><button id="iaBtn">✨ Pedirle a la IA</button></div>
@@ -381,7 +393,7 @@ const hace=t=>{if(!t)return"";const d=Math.floor((Date.now()/1000-t)/86400);retu
 const pct=x=>Math.round(x*100)+"%";
 async function cargarDia(){
   const r=await fetch(API+"/admin/dia",{headers:H()});if(!r.ok){$("dGrupos").innerHTML=`<div class="box empty">No hay conexión con el agente.</div>`;return}
-  const d=await r.json();
+  const d=await r.json();DIA=d;if(CTL)pintarComp();
   if(!d.corte){$("dKpis").innerHTML="";$("dRes").innerHTML="";$("dCorte").textContent="";$("dGrupos").innerHTML=`<div class="box empty">Sube el reporte de DiDi para ver el seguimiento.</div>`;return}
   const [a,m,dd]=d.corte.split("-"),f=new Date(+a,+m-1,+dd-1);
   $("dCorte").textContent="Datos hasta el "+f.toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"long"});
@@ -473,14 +485,14 @@ $("rZoeBtn").onclick=async()=>{if(!confirm("Zoe le mandará el recordatorio con 
   $("rZoeBtn").disabled=true;const r=await fetch(API+"/admin/seguimiento/enviar",{method:"POST",headers:H()}),d=await r.json().catch(()=>({}));
   $("rMsg2").textContent=r.ok?`Listo: ${d.enviados} recordatorios enviados por Zoe.`:(d.detail||"No se pudo enviar.");$("rMsg2").className="msg "+(r.ok?"ok":"err");$("rZoeBtn").disabled=false;cargarRec()};
 // ===== Centro de mando: meta, prioridad, alertas y ficha =====
-let CTL=null,PRI=null,EDIT=false;
+let CTL=null,PRI=null,EDIT=false,DIA=null;
 const miles=n=>Math.round(Number(n)||0).toLocaleString("es-MX");
 const fCorta=s=>{const [a,m,d]=s.split("-").map(Number);return new Date(a,m-1,d).toLocaleDateString("es-MX",{day:"numeric",month:"short"})};
 const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 async function cargarControl(){
   const [a,b]=await Promise.all([fetch(API+"/admin/control",{headers:H()}),fetch(API+"/admin/control/prioridad",{headers:H()})]);
   if(!a.ok||!b.ok){$("mInd").innerHTML=`<div class="empty">No hay conexión con el agente.</div>`;return}
-  CTL=await a.json();PRI=await b.json();pintarMeta();pintarAlertas();pintarPri(PRI.lista,false)}
+  CTL=await a.json();PRI=await b.json();pintarMeta();pintarAlertas();pintarPri(PRI.lista,false);pintarComp()}
 function pintarMeta(){
   const av=CTL.avance;$("mEdit").textContent=EDIT?"Cerrar":"Editar metas";$("mSave").hidden=!EDIT;
   if(!av.mes){$("mMes").textContent="";$("mInd").innerHTML=`<div class="empty" style="grid-column:1/-1">Sube el reporte de DiDi para ver el avance del mes.</div>`;$("mHist").innerHTML="";return}
@@ -524,6 +536,55 @@ function pintarAlertas(){const a=CTL.alertas;
     <a class="wa" target="_blank" rel="noopener" data-pc="${esc(x.tel)}" href="https://wa.me/52${esc(x.tel)}?text=${encodeURIComponent(AL[k].m(nom(x.nombre).split(" ")[0]||""))}">WhatsApp</a></div>`).join("")).join("");
   $("aLista").innerHTML=html||`<p class="empty">Sin alertas esta semana 🎉${a.dias<3?" (con menos de 3 días de datos todavía no se comparan)":""}</p>`}
 $("aLista").onclick=$("pLista").onclick;
+// Comparativo semanal y reporte para DiDi
+const fRango=s=>{const [a,m,d]=s.split("-").map(Number),i=new Date(a,m-1,d),f=new Date(a,m-1,d+6),o={day:"numeric",month:"short"};return i.toLocaleDateString("es-MX",o)+" al "+f.toLocaleDateString("es-MX",o)};
+function dif(a,b,tipo){if(b==null||a==null)return {t:"",c:"eq",txt:""};
+  let v=tipo==="pts"?Math.round((a-b)*100):tipo==="pct"?(b?Math.round((a-b)/b*100):null):Math.round((a-b)*10)/10;
+  if(v==null)return {t:"",c:"eq",txt:""};
+  const u=tipo==="pts"?" pts":tipo==="pct"?"%":"";
+  return v>0?{t:`↑${v}${u}`,c:"up",txt:`↑ ${v}${u}`}:v<0?{t:`↓${Math.abs(v)}${u}`,c:"dn",txt:`↓ ${Math.abs(v)}${u}`}:{t:"=",c:"eq",txt:"igual"}}
+function semanasComp(){return (CTL&&CTL.comparativo&&CTL.comparativo.semanas)||[]}
+function pintarComp(){const l=semanasComp();
+  if(!l.length){$("cmpBody").innerHTML=`<tr><td colspan="8" class="empty">Sube los reportes de DiDi para comparar semanas.</td></tr>`}
+  else $("cmpBody").innerHTML=l.map((x,i)=>{const p=l[i-1],f=x.en_curso?x.dias/7:1;
+    const c=(a,b,t)=>{const d=dif(a,b,t);return d.t?` <span class="${d.c}">${d.t}</span>`:""};
+    return `<tr class="${x.en_curso?"cur":""}"><td><b>${fRango(x.semana)}</b>${x.en_curso?`<br><small class="sub">en curso · ${x.dias} día${x.dias===1?"":"s"}</small>`:""}</td>
+      <td>${Math.round(x.pct_activos*100)}%${c(x.pct_activos,p?.pct_activos,"pts")}<br><small class="sub">${x.activos} de ${x.conductores}</small></td>
+      <td>${miles(x.viajes)}${c(x.viajes,p?p.viajes*f:null,"pct")}</td>
+      <td>${x.por_conductor}${x.en_curso?"":c(x.por_conductor,p?.por_conductor,"n")}</td>
+      <td>${x.nuevos}${c(x.nuevos,p?.nuevos,"n")}</td><td>${x.volvieron}</td><td>${x.dejaron}</td>
+      <td>${x.pago!=null?$$(x.pago)+c(x.pago,p?.pago,"pct"):"—"}</td></tr>`}).join("");
+  const k=estrKey();let t=null;try{t=localStorage.getItem(k)}catch(e){}
+  if(document.activeElement!==$("estr"))$("estr").value=t||estrategia()}
+const estrKey=()=>"zeEstr:"+((semanasComp().slice(-1)[0]||{}).semana||"");
+function estrategia(){const a=CTL?.alertas||{},g=DIA?.grupos||{},n=k=>(a[k]||[]).length,m=k=>(g[k]?.lista||[]).length,L=[];
+  const q=(k,a1,an)=>k===1?a1:an;
+  if(n("dejo"))L.push(`${q(n("dejo"),"El que dejó","Los "+n("dejo")+" que dejaron")} de manejar: llamada personal en 48 horas para saber el motivo (auto, horario, app) y registrarlo en su ficha.`);
+  if(n("bajo"))L.push(`${q(n("bajo"),"El que bajó","Los "+n("bajo")+" que bajaron")} sus viajes: retos de 4 horas y recordatorio de cuánto le falta para su premio del mes.`);
+  if(m("listo"))L.push(`${q(m("listo"),"El listo","Los "+m("listo")+" listos")} sin primer viaje: acompañamiento a su primer viaje con horario acordado y seguimiento ese día.`);
+  if(m("sin_viajes"))L.push(`${q(m("sin_viajes"),"El que no ha tenido","Los "+m("sin_viajes")+" sin")} viajes esta semana: mensaje con la promoción activa de DiDi y los horarios de más demanda.`);
+  if(m("rechazado")||m("registro"))L.push(`${m("rechazado")} ${q(m("rechazado"),"rechazado","rechazados")} y ${m("registro")} con registro incompleto: ayuda para corregir documentos en oficina o por WhatsApp.`);
+  if(m("recuperar"))L.push(`${q(m("recuperar"),"El conductor antiguo","Los "+m("recuperar")+" conductores antiguos")} para recuperar: invitación con la promoción de regreso de DiDi.`);
+  if(n("primero"))L.push(`${q(n("primero"),"El que hizo","Los "+n("primero")+" que hicieron")} su primer viaje: felicitación y recordatorio del premio de Bienvenida para que se quede${q(n("primero"),"","n")}.`);
+  const NUM=["1️⃣","2️⃣","3️⃣","4️⃣","5️⃣","6️⃣","7️⃣"];
+  return L.map((x,i)=>NUM[i]+" "+x).join("\n")||"Seguimiento normal: sin alertas esta semana."}
+function reporte(){const l=semanasComp().filter(x=>!x.en_curso),cur=semanasComp().find(x=>x.en_curso),x=l[l.length-1],p=l[l.length-2];
+  const R=["📊 *Zona Este · Comparativo semanal*"];
+  if(x){R.push(`Semana del ${fRango(x.semana)}${p?" vs semana anterior":""}:`);
+    const d=(a,b,t)=>{const z=dif(a,b,t);return p&&z.txt?` · ${z.txt}`:""};
+    R.push(`• Conductores con al menos 1 viaje: ${Math.round(x.pct_activos*100)}% (${x.activos} de ${x.conductores})${d(x.pct_activos,p?.pct_activos,"pts")}`);
+    R.push(`• Viajes: ${miles(x.viajes)}${d(x.viajes,p?.viajes,"pct")}`);
+    R.push(`• Viajes por conductor activo: ${x.por_conductor}${d(x.por_conductor,p?.por_conductor,"n")}`);
+    R.push(`• Nuevos con primer viaje: ${x.nuevos}${d(x.nuevos,p?.nuevos,"n")}`);
+    R.push(`• Volvieron a manejar: ${x.volvieron} · Dejaron de manejar: ${x.dejaron}`)}
+  if(cur)R.push("",`Semana en curso (${cur.dias} día${cur.dias===1?"":"s"} con datos): ${miles(cur.viajes)} viajes, ${Math.round(cur.pct_activos*100)}% de conductores con viaje, ${cur.nuevos} nuevo${cur.nuevos===1?"":"s"} con primer viaje.`);
+  const e=$("estr").value.trim();if(e)R.push("","🎯 *Estrategia de esta semana*",e);
+  return R.join("\n")}
+$("estr").oninput=()=>{try{localStorage.setItem(estrKey(),$("estr").value)}catch(e){}};
+$("estrRest").onclick=()=>{try{localStorage.removeItem(estrKey())}catch(e){};$("estr").value=estrategia()};
+$("copRep").onclick=async()=>{const t=reporte(),m=$("copMsg");
+  try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){};a.remove()}
+  m.textContent="✓ Copiado. Pégalo en el grupo de DiDi.";m.className="msg ok";setTimeout(()=>m.textContent="",4000)};
 // Ficha del chofer
 function abrirFicha(e){const b=e.target.closest("button[data-f]");if(!b)return false;ficha(b.dataset.f);return true}
 async function ficha(tel){$("fMd").hidden=false;$("fC").innerHTML=`<p class="empty">Cargando…</p>`;

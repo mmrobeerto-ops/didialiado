@@ -99,6 +99,7 @@ El Excel se borra del servidor en cuanto se importa, y la CURP nunca se guarda.
 - **🎯 Meta del mes:** primeros viajes, choferes con viajes y viajes del mes contra la meta que pongas ("Editar metas"), con la proyección al ritmo actual. El mes es el de DiDi: las semanas cuyo jueves cae en ese mes.
 - **🤖 ¿A quién llamo hoy?:** lista ordenada por el dinero en juego (bono por nuevo con primer viaje y lo que dejan los viajes de quien deja de manejar, tomados del último "Cálculo Recompensa"). "Pedirle a la IA" usa Claude para leer las notas, explicar cada caso y proponer el mensaje. Nada se envía solo.
 - **🚨 Alertas de la semana:** quién dejó de manejar, quién bajó a menos de la mitad, quién volvió y quién hizo su primer viaje (desde el 3.er día con datos).
+- **📊 Comparativo semana contra semana:** % de choferes con viaje, viajes, viajes por chofer, nuevos, volvieron, dejaron y pago de DiDi de cada semana. Debajo, la estrategia de la semana (se arma sola con las alertas y se puede editar) y el botón "Copiar reporte para DiDi" para pegarlo en el grupo.
 - **Ficha del chofer:** toca cualquier nombre para ver sus viajes por semana, contactos, mensajes con Zoe y **notas**. Zoe lee las notas como contexto.
 - **Demo:** `didialiadotijuana.com/admin-equipo.html?demo` muestra el panel con datos ficticios (`docs/demo/datos.json`), sin clave y sin abrir WhatsApp.
 
