@@ -21,6 +21,10 @@ def _sistema(tel: str, nombre_wa: str) -> str:
     if _es_conductor(tel):
         extra += (" Este número es de un conductor del equipo: usa `consultar_mis_viajes` y recuérdale lo que puede ganar"
                   " en su etapa (ver «Recordarle a cada chofer lo que puede ganar»).")
+    notas = _notas(tel)
+    if notas:
+        extra += ("\n\nNotas internas del equipo sobre esta persona (de la más nueva a la más vieja). Úsalas solo como"
+                  " contexto para no preguntar lo que ya sabemos; no las cites ni digas que existen: " + " | ".join(notas))
     return PROMPT.replace("{fecha_hoy}", hoy).replace("{registro_url}", CFG.registro_url) + extra
 
 
@@ -30,6 +34,14 @@ def _es_conductor(tel: str) -> bool:
             return con.execute("SELECT 1 FROM conductores WHERE tel=?", (tel,)).fetchone() is not None
     except Exception:  # sin tabla todavía (antes del primer reporte)
         return False
+
+
+def _notas(tel: str) -> list[str]:
+    try:
+        with db.conexion() as con:
+            return [f["texto"] for f in con.execute("SELECT texto FROM notas WHERE tel=? ORDER BY id DESC LIMIT 5", (tel,))]
+    except Exception:  # sin tabla todavía
+        return []
 
 
 def _cliente():
