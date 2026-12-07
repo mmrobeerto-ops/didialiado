@@ -9,6 +9,7 @@
 <style>
 :root{--or:#FF5F14;--or-s:rgba(255,95,20,.1);--light:#FFF3EC;--tx2:rgba(0,0,0,.65);--ln:rgba(0,0,0,.1);--ok:#14804A;--bad:#C0392B}
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
 body{font-family:"Outfit",system-ui,sans-serif;background:var(--light);color:#000;line-height:1.5}
 .w{max-width:960px;margin:0 auto;padding:18px 16px 60px}
 h1{font-size:24px;margin-bottom:4px}
@@ -89,11 +90,42 @@ textarea.tpl{width:100%;min-height:150px;margin-top:10px;border:1.5px solid var(
 .rp2 .x{background:none;color:var(--tx2);padding:6px 8px;font-size:13px;font-weight:500;text-decoration:underline}
 a.wa.ol{background:#fff;color:#128C4A;border:1.5px solid #25D366}
 a.tel{display:inline-block;background:#000;color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
+/* Centro de mando */
+.mt{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.mt>div{background:var(--light);border-radius:14px;padding:12px}
+.mt small{display:block;color:var(--tx2);font-size:12.5px}.mt b{font-size:22px}.mt b span{font-size:14px;color:var(--tx2);font-weight:500}
+.mt p{font-size:12.5px;margin-top:6px;font-weight:600}
+.mt input{width:100%;border:1.5px solid var(--ln);border-radius:10px;padding:7px 10px;font:inherit;margin-top:6px}
+.hist{display:flex;gap:6px;align-items:flex-end;height:90px;margin-top:14px;padding-top:4px}
+.hist div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--tx2)}
+.hist i{display:block;width:100%;max-width:38px;background:var(--or);border-radius:6px 6px 2px 2px;min-height:3px}
+.hist b{font-size:11px;color:#000}
+.ia{background:#111;color:#fff;border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14.5px}
+.ia small{display:block;color:#bbb;font-size:12px;margin-bottom:4px}
+.pr{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--ln);flex-wrap:wrap}
+.pr .k{width:28px;height:28px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.pr .q{flex:1;min-width:200px}.pr .q small{display:block;color:var(--tx2);font-size:13px}
+.pr .v{font-size:12px;font-weight:700;color:var(--ok);background:rgba(20,128,74,.1);border-radius:999px;padding:2px 9px;white-space:nowrap}
+button.nm{background:none;color:#000;padding:0;font-weight:700;font-size:inherit;text-align:left;text-decoration:underline;text-decoration-color:rgba(0,0,0,.25);text-underline-offset:3px;border-radius:0}
+.al{margin-top:12px}.al h4{font-size:14px;margin:10px 0 2px}
+.md{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;justify-content:center;align-items:flex-start;padding:24px 12px;overflow-y:auto;z-index:50}
+.md[hidden]{display:none}
+.mdc{background:#fff;border-radius:22px;padding:20px;width:100%;max-width:620px}
+.mdc h3{font-size:22px;line-height:1.2}
+.mdc h4{font-size:14px;margin:16px 0 6px}
+.nt{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--ln);font-size:14px}
+.nt p{flex:1}.nt small{display:block;color:var(--tx2);font-size:12px}
+.nt button{background:none;color:var(--tx2);padding:0 6px;font-weight:500}
+.mdc textarea{width:100%;border:1.5px solid var(--ln);border-radius:12px;padding:10px;font:inherit;font-size:14.5px;min-height:70px}
+.cv{font-size:13.5px;padding:6px 10px;border-radius:12px;margin:4px 0;max-width:88%;white-space:pre-wrap}
+.cv.user{background:#f1f1f1}.cv.assistant{background:var(--or-s);margin-left:auto}
+.cv small{display:block;color:var(--tx2);font-size:11px}
 @media(max-width:640px){.hide-m{display:none}}
 </style>
 </head>
 <body>
 <div class="w">
+  <div id="demoBar" hidden style="background:#000;color:#fff;border-radius:16px;padding:12px 16px;margin-bottom:14px;font-size:14px"><b>Demo con datos de ejemplo.</b> Los nombres, números y cifras son ficticios; el panel real funciona igual con el reporte de DiDi. Los botones de WhatsApp solo muestran el mensaje.</div>
   <h1>Panel del equipo</h1>
   <p class="sub">Sube el reporte diario de DiDi, ve a quién escribirle hoy, manda recordatorios a quien no termina su registro, crea los PIN de "Mi cuenta" y aprueba las fotos del muro.</p>
 
@@ -113,6 +145,23 @@ a.tel{display:inline-block;background:#000;color:#fff;border-radius:999px;paddin
     </div>
 
     <div id="vDia">
+      <div class="box">
+        <div class="row" style="justify-content:space-between"><b>🎯 Meta del mes</b><span class="row" style="gap:8px"><span class="sub" id="mMes"></span><button class="l" id="mEdit" style="padding:6px 12px;font-size:13px">Editar metas</button></span></div>
+        <div class="mt" id="mInd"></div>
+        <div class="row" id="mSave" style="margin-top:10px" hidden><button id="mGuardar">Guardar metas</button><button class="l" id="mCancel">Cancelar</button></div>
+        <p class="sub" style="margin-top:14px">Viajes por semana (últimas 8)</p>
+        <div class="hist" id="mHist"></div>
+      </div>
+      <div class="box">
+        <div class="row" style="justify-content:space-between"><b>🤖 ¿A quién llamo hoy?</b><button id="iaBtn">✨ Pedirle a la IA</button></div>
+        <p class="sub" style="margin-top:4px">Ordenados por el dinero que está en juego: el bono de DiDi por cada nuevo con primer viaje y lo que dejan los viajes de quien deja de manejar. La IA además lee tus notas, te dice por qué y te propone el mensaje. Nada se envía solo: tú revisas y mandas.</p>
+        <div id="iaRes"></div>
+        <div id="pLista"></div>
+      </div>
+      <div class="box">
+        <div class="row" style="justify-content:space-between"><b>🚨 Alertas de la semana</b><span class="sub" id="aSem"></span></div>
+        <div class="al" id="aLista"></div>
+      </div>
       <div class="box">
         <div class="row" style="justify-content:space-between"><b>Cómo vamos esta semana</b><span class="sub" id="dCorte"></span></div>
         <div class="kp" id="dKpis"></div>
@@ -177,6 +226,8 @@ a.tel{display:inline-block;background:#000;color:#fff;border-radius:999px;paddin
       </div>
     </div>
 
+    <div class="md" id="fMd" hidden><div class="mdc" id="fC"></div></div>
+
     <div id="vCuentas" hidden>
       <div class="box">
         <b>Perfiles "Mi cuenta"</b>
@@ -196,17 +247,48 @@ a.tel{display:inline-block;background:#000;color:#fff;border-radius:999px;paddin
   </div>
 </div>
 <script>
+// Modo demo (?demo): responde con datos de ejemplo de demo/datos.json, sin servidor ni clave
+if(new URLSearchParams(location.search).has("demo")){(()=>{
+  const real=window.fetch.bind(window);let D=null,nid=1000;
+  const ok=(b,st=200)=>new Response(JSON.stringify(b),{status:st,headers:{"Content-Type":"application/json"}});
+  window.fetch=async(u,o={})=>{
+    if(!D)D=await (await real("demo/datos.json")).json();
+    const p=new URL(u,location.href).pathname,m=(o.method||"GET").toUpperCase();let x;
+    if(p.endsWith("/admin/equipo")&&m==="GET")return ok(D.equipo);
+    if(p.endsWith("/admin/dia"))return ok(D.dia);
+    if(p.endsWith("/admin/control")&&m==="GET")return ok(D.control);
+    if(p.endsWith("/admin/control/metas")){const mt=JSON.parse(o.body);D.control.metas=mt;D.control.avance.indicadores.forEach(i=>i.meta=mt[i.clave]);return ok(D.control)}
+    if(p.endsWith("/admin/control/prioridad"))return ok(D.prioridad);
+    if(p.endsWith("/admin/control/ia")){await new Promise(r=>setTimeout(r,1800));return ok(D.ia)}
+    if((x=p.match(/\/admin\/conductor\/nota\/(\d+)$/))){for(const f of Object.values(D.fichas))f.notas=f.notas.filter(n=>n.id!=x[1]);return ok({ok:true})}
+    if((x=p.match(/\/admin\/conductor\/(\d+)\/nota$/))){const f=D.fichas[x[1]];if(f)f.notas.unshift({id:++nid,texto:JSON.parse(o.body).texto,creado:Date.now()/1000});return ok({id:nid})}
+    if((x=p.match(/\/admin\/conductor\/(\d+)$/)))return D.fichas[x[1]]?ok(D.fichas[x[1]]):ok({detail:"No encontrado"},404);
+    if(p.endsWith("/admin/recordatorios"))return ok(D.rec);
+    if(p.endsWith("/admin/cuentas"))return ok(D.cuentas);
+    if(p.endsWith("/admin/presupuesto")&&m==="GET")return ok(D.pres);
+    if(p.endsWith("/admin/reporte"))return ok({detail:"En la demo no se suben archivos: en el panel real aquí subes el Excel de DiDi."},400);
+    if(m!=="GET")return ok({ok:true,enviados:0});
+    return ok({detail:"No disponible en la demo"},404)};
+  try{sessionStorage.setItem("zeAdmin","demo")}catch(e){}
+  document.addEventListener("DOMContentLoaded",()=>{document.getElementById("demoBar").hidden=false;document.title="Demo · Panel del equipo · Zona Este"});
+  // En la demo no se abre WhatsApp ni se llama a números de ejemplo: se muestra el mensaje
+  document.addEventListener("click",e=>{const a=e.target.closest("a.wa,a.tel");if(!a)return;e.preventDefault();
+    const t=new URL(a.href).searchParams.get("text");alert(t?"Mensaje que se abriría en WhatsApp:\n\n"+t:"En el panel real este botón abre la llamada.")},true);
+})()}
+</script>
+<script>
 const API=location.origin, $=id=>document.getElementById(id);
 let KEY="", FILTRO="pendiente", LISTA=[];
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 try{KEY=sessionStorage.getItem("zeAdmin")||""}catch(e){}
+if(new URLSearchParams(location.search).has("demo"))KEY="demo";
 const H=()=>({"x-admin-key":KEY});
 
 async function cargar(){
   const r=await fetch(API+"/admin/equipo",{headers:H()});
   if(r.status===401){salir();$("lMsg").textContent="Clave incorrecta.";$("lMsg").className="msg err";return}
   if(!r.ok){$("grid").innerHTML=`<div class="empty">No hay conexión con el agente (error ${r.status}).</div>`;return}
-  LISTA=await r.json();$("login").hidden=true;$("app").hidden=false;pintar();if(!$("vDia").hidden)cargarDia();
+  LISTA=await r.json();$("login").hidden=true;$("app").hidden=false;pintar();if(!$("vDia").hidden){cargarDia();cargarControl()}
 }
 function pintar(){
   const l=LISTA.filter(x=>!FILTRO||x.estado===FILTRO);
@@ -309,10 +391,10 @@ async function cargarDia(){
     return `<div><small>${esc(nm)}</small><b>${val}${tot?"":` <span>de ${porc?pct(k.meta):k.meta}</span>`}</b><div class="bar"><i style="width:${Math.max(3,c*100)}%;background:${col}"></i></div></div>`}).join("");
   const s=d.resumen;$("dRes").innerHTML=`<span><b>${s.viajes}</b> viajes</span><span><b>$${Number(s.ingreso||0).toLocaleString("es-MX",{maximumFractionDigits:0})}</b> en ganancias</span><span><b>${s.con_viajes}</b> de <b>${s.conductores}</b> choferes con viajes</span>`;
   $("dGrupos").innerHTML=Object.entries(d.grupos).map(([g,v],i)=>`<details class="gr"${i===0&&v.lista.length?" open":""}><summary>${ICO[g]} ${esc(v.titulo)}<span class="n${v.lista.length?"":" cero"}">${v.lista.length}</span></summary>
-    <p class="ay">${AYUDA[g]}</p>${v.lista.map(x=>`<div class="it"><div class="q"><b>${esc(nom(x.nombre))}</b><small>${esc(x.detalle)}${x.promo&&g!=="pocos"?" · 🎁 "+esc(x.promo):""}</small>${x.con_jesus?`<span class="ok">⏸ Zoe en pausa (lo atiende Jesús)</span> <button class="l" data-re="${esc(x.tel)}" style="padding:3px 10px;font-size:12px">Reactivar Zoe</button> `:""}<span class="ok" data-h="${esc(x.tel)}">${hace(x.contactado)}</span></div>
+    <p class="ay">${AYUDA[g]}</p>${v.lista.map(x=>`<div class="it"><div class="q"><button class="nm" data-f="${esc(x.tel)}">${esc(nom(x.nombre))}</button><small>${esc(x.detalle)}${x.promo&&g!=="pocos"?" · 🎁 "+esc(x.promo):""}</small>${x.con_jesus?`<span class="ok">⏸ Zoe en pausa (lo atiende Jesús)</span> <button class="l" data-re="${esc(x.tel)}" style="padding:3px 10px;font-size:12px">Reactivar Zoe</button> `:""}<span class="ok" data-h="${esc(x.tel)}">${hace(x.contactado)}</span></div>
     <a class="wa" target="_blank" rel="noopener" data-c="${esc(x.tel)}" href="https://wa.me/52${esc(x.tel)}?text=${encodeURIComponent(msgDia(x))}">WhatsApp</a></div>`).join("")||`<p class="ay">Nadie en este grupo 🎉</p>`}</details>`).join("");
 }
-$("dGrupos").onclick=async e=>{const re=e.target.closest("button[data-re]");
+$("dGrupos").onclick=async e=>{if(abrirFicha(e))return;const re=e.target.closest("button[data-re]");
   if(re){re.disabled=true;const r=await fetch(API+"/admin/reanudar/"+re.dataset.re,{method:"POST",headers:H()});const d=await r.json().catch(()=>({}));
     re.parentElement.querySelector(".ok").textContent=r.ok?(d.contesta_pendiente?"▶ Zoe activa: ya le está contestando":"▶ Zoe activa"):"No se pudo";re.remove();return}
   const a=e.target.closest("a[data-c]");if(!a)return;a.classList.add("sent");
@@ -374,14 +456,14 @@ function pintarRec(){
     else{const espera=!p.toca_hoy&&p.ultimo?Math.max(1,Math.ceil(RD.dias_entre_toques-(Date.now()/1000-p.ultimo)/86400)):0;
       acc=(espera?`<span class="sub" style="font-size:12.5px">Espera ${espera} día${espera===1?"":"s"}</span> `:"")+
         `<a class="wa${espera?" ol":""}" target="_blank" rel="noopener" data-rt="${esc(p.tel)}" href="https://wa.me/52${esc(p.tel)}?text=${encodeURIComponent(rTexto(p,t))}">WhatsApp · mensaje ${t+1}</a>`}
-    return `<div class="rp2"><div class="q"><b>${esc(nom(p.nombre)||"(sin nombre)")}</b><small>${esc(p.detalle||"")}</small>${chips.join("")}</div>
+    return `<div class="rp2"><div class="q"><button class="nm" data-f="${esc(p.tel)}">${esc(nom(p.nombre)||"(sin nombre)")}</button><small>${esc(p.detalle||"")}</small>${chips.join("")}</div>
       <div class="ac">${acc}<button class="x" data-q="${esc(p.tel)}" title="Ya no le interesa: no se le vuelve a escribir">Quitar</button></div></div>`}).join("")||`<p class="ay" style="padding:0 18px 18px">Nadie en este grupo 🎉</p>`)}
 $("rGr").onclick=e=>{const b=e.target.closest("button[data-g]");if(!b)return;R_G=b.dataset.g;R_T=0;pintarRec()};
 $("rToq").onclick=e=>{const b=e.target.closest("button[data-t]");if(!b)return;R_T=+b.dataset.t;pintarRec()};
 $("rTpl").oninput=()=>{try{localStorage.setItem(rKey(R_G,R_T),$("rTpl").value)}catch(e){}};
 $("rTpl").onchange=()=>pintarRec();
 $("rRest").onclick=()=>{try{localStorage.removeItem(rKey(R_G,R_T))}catch(e){};pintarRec()};
-$("rLista").onclick=async e=>{
+$("rLista").onclick=async e=>{if(abrirFicha(e))return;
   const q=e.target.closest("button[data-q]");
   if(q){if(!confirm("¿Quitarlo de los recordatorios? Ya no le aparecerá para escribirle."))return;q.disabled=true;
     await fetch(API+`/admin/recordatorios/${q.dataset.q}/quitar`,{method:"POST",headers:H()});return cargarRec()}
@@ -390,6 +472,82 @@ $("rLista").onclick=async e=>{
 $("rZoeBtn").onclick=async()=>{if(!confirm("Zoe le mandará el recordatorio con la plantilla de Meta a quienes ya tienen la liga y no aparecen en DiDi. ¿Continuar?"))return;
   $("rZoeBtn").disabled=true;const r=await fetch(API+"/admin/seguimiento/enviar",{method:"POST",headers:H()}),d=await r.json().catch(()=>({}));
   $("rMsg2").textContent=r.ok?`Listo: ${d.enviados} recordatorios enviados por Zoe.`:(d.detail||"No se pudo enviar.");$("rMsg2").className="msg "+(r.ok?"ok":"err");$("rZoeBtn").disabled=false;cargarRec()};
+// ===== Centro de mando: meta, prioridad, alertas y ficha =====
+let CTL=null,PRI=null,EDIT=false;
+const miles=n=>Math.round(Number(n)||0).toLocaleString("es-MX");
+const fCorta=s=>{const [a,m,d]=s.split("-").map(Number);return new Date(a,m-1,d).toLocaleDateString("es-MX",{day:"numeric",month:"short"})};
+const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+async function cargarControl(){
+  const [a,b]=await Promise.all([fetch(API+"/admin/control",{headers:H()}),fetch(API+"/admin/control/prioridad",{headers:H()})]);
+  if(!a.ok||!b.ok){$("mInd").innerHTML=`<div class="empty">No hay conexión con el agente.</div>`;return}
+  CTL=await a.json();PRI=await b.json();pintarMeta();pintarAlertas();pintarPri(PRI.lista,false)}
+function pintarMeta(){
+  const av=CTL.avance;$("mEdit").textContent=EDIT?"Cerrar":"Editar metas";$("mSave").hidden=!EDIT;
+  if(!av.mes){$("mMes").textContent="";$("mInd").innerHTML=`<div class="empty" style="grid-column:1/-1">Sube el reporte de DiDi para ver el avance del mes.</div>`;$("mHist").innerHTML="";return}
+  const [y,m]=av.mes.split("-");$("mMes").textContent=`${MESES[+m-1][0].toUpperCase()+MESES[+m-1].slice(1)} de DiDi (${fCorta(av.desde)} al ${fCorta(av.hasta)}) · día ${av.dias_corridos} de ${av.dias_mes}`;
+  $("mInd").innerHTML=av.indicadores.map(i=>{const c=i.meta?i.actual/i.meta:0,pr=i.meta?i.proyeccion/i.meta:0,col=pr>=1?"var(--ok)":pr>=.8?"#B7791F":"var(--bad)";
+    const txt=i.clave==="activos"?(i.actual>=i.meta?"✅ Meta cumplida":`Te faltan ${miles(i.meta-i.actual)} choferes con viajes`):(pr>=1?`✅ Al ritmo actual cierras en ${miles(i.proyeccion)}`:`⚠️ Al ritmo actual cierras en ${miles(i.proyeccion)} (${Math.round(pr*100)}%)`);
+    return `<div><small>${esc(i.titulo)}</small><b>${miles(i.actual)} <span>de ${miles(i.meta)}</span></b><div class="bar"><i style="width:${Math.max(3,Math.min(1,c)*100)}%;background:${col}"></i></div>
+      <p style="color:${col}">${txt}</p>${EDIT?`<input data-meta="${i.clave}" inputmode="numeric" value="${i.meta}" aria-label="Meta de ${esc(i.titulo)}">`:""}</div>`}).join("");
+  const h=CTL.historial,mx=Math.max(1,...h.map(x=>x.viajes));
+  $("mHist").innerHTML=h.map(x=>`<div><b>${miles(x.viajes)}</b><i style="height:${Math.max(3,x.viajes/mx*60)}px"></i>${fCorta(x.semana)}</div>`).join("")}
+$("mEdit").onclick=()=>{EDIT=!EDIT;pintarMeta()};
+$("mCancel").onclick=()=>{EDIT=false;pintarMeta()};
+$("mGuardar").onclick=async()=>{const m={...CTL.metas};document.querySelectorAll("[data-meta]").forEach(i=>m[i.dataset.meta]=parseInt(i.value.replace(/\D/g,""))||0);
+  const r=await fetch(API+"/admin/control/metas",{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify(m)});
+  if(r.ok){CTL=await r.json();EDIT=false;pintarMeta()}};
+function msgPri(x){if(x.mensaje)return x.mensaje.replaceAll("{nombre}",nom(x.nombre).split(" ")[0]||"");
+  if(x.grupo==="sin_empezar")return `Hola ${nom(x.nombre).split(" ")[0]||""} 👋 ${FIRMA} Te aparté tu lugar para que empieces a manejar 🚗 El registro es gratis y lo haces desde tu celular: ${PRI?.liga||""}\n\n¿Te ayudo a llenarlo ahorita?`;
+  return msgDia(x)}
+const G_TXT={listo:"Listo sin primer viaje",registro:"Registro a la mitad",rechazado:"Rechazado por DiDi",sin_empezar:"No ha empezado su registro",sin_viajes:"Sin viajes esta semana",pocos:"Pocos viajes",recuperar:"Para recuperar"};
+function pintarPri(l,ia){
+  $("pLista").innerHTML=l.length?l.map((x,i)=>`<div class="pr"><span class="k">${i+1}</span><div class="q"><button class="nm" data-f="${esc(x.tel)}">${esc(nom(x.nombre)||"(sin nombre)")}</button> <span class="v" title="Estimado de lo que está en juego">$${miles(x.valor)} en juego</span>
+    <small>${esc(x.razon)}</small>${x.notas&&x.notas.length?`<small>📝 ${esc(x.notas[0])}</small>`:""}${x.contactado?`<span class="ok" style="font-size:12px">${hace(x.contactado)}</span>`:""}</div>
+    <a class="wa" target="_blank" rel="noopener" data-pc="${esc(x.tel)}" href="https://wa.me/52${esc(x.tel)}?text=${encodeURIComponent(msgPri(x))}">WhatsApp${ia&&x.mensaje?" · mensaje IA":""}</a></div>`).join("")
+    :`<p class="empty">Nadie pendiente con los datos de hoy 🎉</p>`}
+$("iaBtn").onclick=async()=>{const b=$("iaBtn");b.disabled=true;b.textContent="Pensando…";$("iaRes").innerHTML="";
+  try{const r=await fetch(API+"/admin/control/ia",{method:"POST",headers:H()});const d=await r.json();
+    if(!r.ok)throw 0;
+    $("iaRes").innerHTML=d.resumen?`<div class="ia"><small>${d.ia?"✨ Resumen de la IA":"Resumen"}</small>${esc(d.resumen)}</div>`:"";pintarPri(d.lista,d.ia)}
+  catch(e){$("iaRes").innerHTML=`<p class="msg err">No se pudo consultar a la IA.</p>`}
+  b.disabled=false;b.textContent="✨ Pedirle a la IA otra vez"};
+$("pLista").onclick=e=>{if(abrirFicha(e))return;const a=e.target.closest("a[data-pc]");if(!a)return;a.classList.add("sent");a.textContent="Enviado ✓";
+  fetch(API+"/admin/dia/contacto/"+a.dataset.pc,{method:"POST",headers:H()}).catch(()=>{})};
+const AL={dejo:{t:"😟 Dejaron de manejar",ay:"La semana pasada manejaron y esta van en 0.",m:n=>`Hola ${n} 👋 ${FIRMA} Esta semana no te hemos visto en DiDi, ¿todo bien? Si algo te detiene (el auto, la app, el horario), dime y lo vemos.`},
+  bajo:{t:"📉 Bajaron mucho",ay:"Van a menos de la mitad de su ritmo de la semana pasada.",m:n=>`Hola ${n} 👋 ${FIRMA} Vi que esta semana has manejado menos que de costumbre, ¿todo bien? Si quieres te paso los retos de 4 horas de hoy para que no pierdas tu premio del mes.`},
+  volvio:{t:"🔁 Volvieron a manejar",ay:"No manejaron la semana pasada y esta ya regresaron. Un mensaje de ánimo ayuda a que se queden.",m:n=>`Hola ${n} 👋 ${FIRMA} ¡Qué gusto verte de regreso en DiDi! 🙌 Cualquier cosa que necesites, aquí estoy. ¿Te paso los horarios con más viajes?`},
+  primero:{t:"🎉 Primer viaje esta semana",ay:"Felicítalos: los primeros días deciden si se quedan.",m:n=>`Hola ${n} 👋 ${FIRMA} ¡Felicidades por tu primer viaje! 🎉 Ya empezó a contar tu premio de Bienvenida: 120 viajes en tus primeros 30 días. ¿Cómo te fue?`}};
+function pintarAlertas(){const a=CTL.alertas;
+  $("aSem").textContent=a.semana?`Semana del ${fCorta(a.semana)} · ${a.dias} día${a.dias===1?"":"s"} con datos`:"";
+  if(!a.semana){$("aLista").innerHTML=`<p class="empty">Sube el reporte de DiDi para ver las alertas.</p>`;return}
+  const html=Object.keys(AL).filter(k=>a[k].length).map(k=>`<h4>${AL[k].t} <span class="sub">(${a[k].length})</span></h4><p class="sub">${AL[k].ay}</p>`+a[k].map(x=>`<div class="pr"><div class="q"><button class="nm" data-f="${esc(x.tel)}">${esc(nom(x.nombre)||x.tel)}</button><small>Semana pasada: ${x.antes} viajes · esta semana: ${x.ahora}</small></div>
+    <a class="wa" target="_blank" rel="noopener" data-pc="${esc(x.tel)}" href="https://wa.me/52${esc(x.tel)}?text=${encodeURIComponent(AL[k].m(nom(x.nombre).split(" ")[0]||""))}">WhatsApp</a></div>`).join("")).join("");
+  $("aLista").innerHTML=html||`<p class="empty">Sin alertas esta semana 🎉${a.dias<3?" (con menos de 3 días de datos todavía no se comparan)":""}</p>`}
+$("aLista").onclick=$("pLista").onclick;
+// Ficha del chofer
+function abrirFicha(e){const b=e.target.closest("button[data-f]");if(!b)return false;ficha(b.dataset.f);return true}
+async function ficha(tel){$("fMd").hidden=false;$("fC").innerHTML=`<p class="empty">Cargando…</p>`;
+  const r=await fetch(API+"/admin/conductor/"+tel,{headers:H()});if(!r.ok){$("fC").innerHTML=`<p class="empty">No se encontró.</p><button class="l" data-x>Cerrar</button>`;return}
+  const f=await r.json(),mx=Math.max(1,...f.semanas.map(s=>s.viajes||0));
+  const fecha=t=>new Date(t*1000).toLocaleDateString("es-MX",{day:"numeric",month:"short"});
+  $("fC").innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3>${esc(nom(f.nombre)||"(sin nombre)")}</h3><p class="sub">${esc(f.tel)} · ${esc(f.estatus||"")}${f.etapa?" · "+esc(f.etapa):""}</p></div><button class="l" data-x aria-label="Cerrar">✕</button></div>
+    ${f.detalle?`<p style="margin-top:8px"><span class="ch o">${esc(G_TXT[f.grupo]||f.grupo||"")}</span> ${esc(f.detalle)}${f.promo?" · 🎁 "+esc(f.promo):""}</p>`:""}
+    <p class="sub" style="margin-top:6px">${[f.alta?"Primer viaje o regreso: "+esc(f.alta):"",f.ultimo_viaje?"Último viaje: "+esc(f.ultimo_viaje):"",f.zona?esc(f.zona):"",f.tiene_auto?"Auto: "+esc(f.tiene_auto):"",f.contactos.length?`Contactado ${f.contactos.length} ${f.contactos.length===1?"vez":"veces"} (último ${fecha(f.contactos[0])})`:"Sin contactos registrados",f.con_jesus?"⏸ Zoe en pausa":"",f.no_recordar?"🚫 Pidió no recibir recordatorios":""].filter(Boolean).join(" · ")}</p>
+    ${f.semanas.length?`<h4>Viajes por semana</h4><div class="hist">${f.semanas.map(s=>`<div><b>${s.viajes}</b><i style="height:${Math.max(3,(s.viajes||0)/mx*60)}px"></i>${fCorta(s.semana)}</div>`).join("")}</div>`:""}
+    <h4>📝 Notas</h4><p class="sub">Lo que te dijo o lo que debes recordar. Zoe también las lee para no preguntarle lo mismo.</p>
+    <div id="fNotas">${f.notas.map(n=>`<div class="nt"><p>${esc(n.texto)}<small>${fecha(n.creado)}</small></p><button data-dn="${n.id}" title="Borrar nota">✕</button></div>`).join("")||""}</div>
+    <textarea id="fNota" maxlength="500" placeholder="Ej. Carro en taller, regresa el lunes"></textarea>
+    <div class="row" style="margin-top:8px"><button id="fGuardar" data-t="${esc(f.tel)}">Guardar nota</button>
+      <a class="wa" target="_blank" rel="noopener" data-pc="${esc(f.tel)}" href="https://wa.me/52${esc(f.tel)}?text=${encodeURIComponent(`Hola ${nom(f.nombre).split(" ")[0]||""} 👋 ${FIRMA} `)}">WhatsApp</a><a class="tel" href="tel:+52${esc(f.tel)}">📞 Llamar</a></div>
+    ${f.mensajes.length?`<h4>💬 Últimos mensajes con Zoe</h4>${f.mensajes.map(m=>`<div class="cv ${m.rol==="user"?"user":"assistant"}"><small>${m.rol==="user"?"Chofer":"Zoe / Jesús"} · ${fecha(m.ts)}</small>${esc(m.contenido.slice(0,400))}</div>`).join("")}`:""}`}
+$("fMd").onclick=async e=>{
+  if(e.target===$("fMd")||e.target.closest("[data-x]")){$("fMd").hidden=true;return}
+  const d=e.target.closest("button[data-dn]");if(d){if(!confirm("¿Borrar esta nota?"))return;await fetch(API+"/admin/conductor/nota/"+d.dataset.dn,{method:"DELETE",headers:H()});d.closest(".nt").remove();return}
+  const g=e.target.closest("#fGuardar");if(g){const t=$("fNota").value.trim();if(!t){$("fNota").focus();return}g.disabled=true;
+    const r=await fetch(API+`/admin/conductor/${g.dataset.t}/nota`,{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify({texto:t})});
+    if(r.ok)ficha(g.dataset.t);else g.disabled=false;return}
+  const a=e.target.closest("a[data-pc]");if(a)fetch(API+"/admin/dia/contacto/"+a.dataset.pc,{method:"POST",headers:H()}).catch(()=>{})};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("fMd").hidden=true});
 // ===== Presupuesto =====
 const $$=n=>"$"+Math.round(Number(n)||0).toLocaleString("es-MX");
 const num=v=>parseFloat(String(v).replace(/[^\d.]/g,""))||0;
@@ -422,7 +580,7 @@ $("pAv").onclick=async()=>{if(!confirm("Zoe le mandará su avance a cada chofer 
   $("pAvMsg").textContent=r.ok?(d.motivo?d.motivo:`Listo: ${d.enviados} avisos enviados.`):"No se pudo enviar.";$("pAvMsg").className="msg "+(r.ok&&!d.motivo?"ok":"err");$("pAv").disabled=false};
 $("secs").onclick=e=>{const b=e.target.closest("button[data-s]");if(!b)return;[...$("secs").children].forEach(x=>x.classList.toggle("on",x===b));
   const v=b.dataset.s;$("vDia").hidden=v!=="dia";$("vCuentas").hidden=v!=="cuentas";$("vFotos").hidden=v!=="fotos";$("vPres").hidden=v!=="pres";$("vRec").hidden=v!=="rec";
-  if(v==="cuentas")cargarCuentas();if(v==="dia")cargarDia();if(v==="pres")cargarPres();if(v==="rec")cargarRec()};
+  if(v==="cuentas")cargarCuentas();if(v==="dia"){cargarDia();cargarControl()}if(v==="pres")cargarPres();if(v==="rec")cargarRec()};
 if(KEY)cargar();
 </script>
 </body>

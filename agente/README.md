@@ -94,6 +94,14 @@ curl -X POST -H "x-admin-key: TU_CLAVE" https://TU-SERVIDOR/admin/reanudar/66400
 
 El Excel se borra del servidor en cuanto se importa, y la CURP nunca se guarda.
 
+## Centro de mando (pestaña Seguimiento del panel)
+
+- **🎯 Meta del mes:** primeros viajes, choferes con viajes y viajes del mes contra la meta que pongas ("Editar metas"), con la proyección al ritmo actual. El mes es el de DiDi: las semanas cuyo jueves cae en ese mes.
+- **🤖 ¿A quién llamo hoy?:** lista ordenada por el dinero en juego (bono por nuevo con primer viaje y lo que dejan los viajes de quien deja de manejar, tomados del último "Cálculo Recompensa"). "Pedirle a la IA" usa Claude para leer las notas, explicar cada caso y proponer el mensaje. Nada se envía solo.
+- **🚨 Alertas de la semana:** quién dejó de manejar, quién bajó a menos de la mitad, quién volvió y quién hizo su primer viaje (desde el 3.er día con datos).
+- **Ficha del chofer:** toca cualquier nombre para ver sus viajes por semana, contactos, mensajes con Zoe y **notas**. Zoe lee las notas como contexto.
+- **Demo:** `didialiadotijuana.com/admin-equipo.html?demo` muestra el panel con datos ficticios (`docs/demo/datos.json`), sin clave y sin abrir WhatsApp.
+
 ## Muro "Nuestro equipo" (fotos de los choferes)
 
 En la página, la sección **Nuestro equipo** muestra a los choferes que ya manejan con nosotros: foto, nombre con inicial
