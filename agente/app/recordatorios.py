@@ -14,7 +14,7 @@ import time
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from . import db, whatsapp
+from . import db, plantillas, whatsapp
 from .config import CFG
 from .equipo import _admin
 from .seguimiento import iniciar as iniciar_seguimiento
@@ -92,7 +92,7 @@ def lista(ahora: float | None = None) -> dict:
             grupos[p["grupo"]]["lista"].append(p)
     for g in grupos.values():  # primero a quien le toca hoy, luego los que tienen menos mensajes
         g["lista"].sort(key=lambda p: (not p["toca_hoy"], p["toques"], -(p["desde"] or 0)))
-    return {"grupos": grupos, "liga": CFG.registro_url, "plantilla_zoe": bool(CFG.plantilla_seguimiento), "plantilla_premio": bool(CFG.plantilla_avance), "max_toques": MAX_TOQUES, "dias_entre_toques": DIAS_ENTRE_TOQUES,
+    return {"grupos": grupos, "liga": CFG.registro_url, "plantilla_zoe": bool(plantillas.activa("seguimiento")), "plantilla_premio": bool(plantillas.activa("avance")), "max_toques": MAX_TOQUES, "dias_entre_toques": DIAS_ENTRE_TOQUES,
             "frase_salida": FRASE_SALIDA, "pendientes_hoy": sum(p["toca_hoy"] for g in grupos.values() for p in g["lista"])}
 
 
@@ -173,16 +173,18 @@ def enviar_con_zoe(tel: str, texto: str, tipo: str = "recordatorio", grupo: str 
         if tipo == "premio":
             from .presupuesto import variables_avance
             variables = variables_avance(tel)
-            plantilla = CFG.plantilla_avance
+            clave = "avance"
             if not variables:
                 return {"ok": False, "motivo": "No tiene un premio en curso para mandarle su avance"}
         else:
-            plantilla, variables = CFG.plantilla_seguimiento, [nombre, CFG.registro_url]
+            clave, variables = "seguimiento", [nombre, CFG.registro_url]
+        plantilla = plantillas.activa(clave)
         if not plantilla:
-            return {"ok": False, "motivo": "No ha escrito en las últimas 24 h y falta la plantilla aprobada por Meta: mándalo tú"}
+            return {"ok": False, "motivo": "No ha escrito en las últimas 24 h y Meta todavía no aprueba la plantilla: mándalo tú"}
         if not whatsapp.enviar_plantilla(tel, plantilla, variables):
             return {"ok": False, "motivo": "WhatsApp no aceptó la plantilla"}
-        db.guardar_mensaje(tel, "assistant", f"[Recordatorio con plantilla {plantilla}] " + " · ".join(variables))
+        db.guardar_mensaje(tel, "assistant", plantillas.texto(clave, variables) if plantilla == plantillas.PLANTILLAS[clave]["nombre"]
+                           else f"[Recordatorio con plantilla {plantilla}] " + " · ".join(variables))
         via = "plantilla"
     registrar_envio(tel, grupo if grupo in GRUPOS else ("premio" if tipo == "premio" else ""))
     return {"ok": True, "via": via}

@@ -14,7 +14,7 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
 from . import agente, cuentas, db, equipo, reporte, whatsapp
-from . import control, motivos, presupuesto, recordatorios
+from . import control, motivos, plantillas, presupuesto, recordatorios
 from . import seguimiento as seg_dia
 from .config import CFG
 
@@ -39,6 +39,7 @@ app.include_router(recordatorios.router)
 app.include_router(control.router)
 motivos.iniciar()
 app.include_router(motivos.router)
+app.include_router(plantillas.router)
 ADMIN_KEY = os.getenv("ADMIN_KEY", "")
 
 
@@ -161,7 +162,7 @@ async def subir_reporte(tareas: BackgroundTasks, archivo: UploadFile = File(...)
         ruta = f.name
     try:
         res = reporte.importar(ruta, archivo.filename or "")
-        if presupuesto.AVANCE_AUTO and CFG.plantilla_avance:
+        if presupuesto.AVANCE_AUTO and plantillas.activa("avance"):
             tareas.add_task(presupuesto.enviar_avances)  # Zoe manda a cada chofer su avance (1 vez por semana)
             res["avisos"] = "Zoe está mandando los avances a los choferes"
         return res
@@ -200,8 +201,9 @@ def seguimiento(x_admin_key: str | None = Header(default=None)):
 def enviar_seguimiento(x_admin_key: str | None = Header(default=None)):
     """Manda un recordatorio (máximo 2 por persona, uno cada 2 días) con la plantilla aprobada."""
     _admin(x_admin_key)
-    if not CFG.plantilla_seguimiento:
-        raise HTTPException(400, "Falta WA_PLANTILLA_SEGUIMIENTO (plantilla aprobada por Meta)")
+    plantilla = plantillas.activa("seguimiento")
+    if not plantilla:
+        raise HTTPException(400, "Meta todavía no aprueba la plantilla de recordatorio")
     enviados = 0
     with db.conexion() as con:
         filas = con.execute(
@@ -211,7 +213,7 @@ def enviar_seguimiento(x_admin_key: str | None = Header(default=None)):
             (time.time() - 86400, time.time() - 2 * 86400)).fetchall()
         for f in filas:
             nombre = (f["nombre"] or "").split(" ")[0] or "hola"
-            if whatsapp.enviar_plantilla(f["tel"], CFG.plantilla_seguimiento, [nombre, CFG.registro_url]):
+            if whatsapp.enviar_plantilla(f["tel"], plantilla, [nombre, CFG.registro_url]):
                 con.execute("UPDATE interesados SET recordatorios=recordatorios+1, ultimo_recordatorio=? WHERE tel=?", (time.time(), f["tel"]))
                 enviados += 1
     return {"enviados": enviados}

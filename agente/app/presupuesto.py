@@ -206,8 +206,10 @@ def _corto(premio: str) -> str:
 
 def enviar_avances(forzar_semana: str | None = None) -> dict:
     """Manda el aviso de avance a cada chofer, máximo una vez por semana de DiDi."""
-    if not CFG.plantilla_avance:
-        return {"enviados": 0, "motivo": "Falta WA_PLANTILLA_AVANCE (plantilla aprobada por Meta)"}
+    from . import plantillas
+    plantilla = plantillas.activa("avance")
+    if not plantilla:
+        return {"enviados": 0, "motivo": "Meta todavía no aprueba la plantilla de avance (créala en Recordatorios → Plantillas de WhatsApp)"}
     iniciar()
     with db.conexion() as con:
         ult = con.execute("SELECT MAX(corte) AS c FROM viajes_semana").fetchone()["c"]
@@ -222,7 +224,7 @@ def enviar_avances(forzar_semana: str | None = None) -> dict:
         v = variables_avance(tel)
         if not v:
             continue
-        if whatsapp.enviar_plantilla(tel, CFG.plantilla_avance, v):
+        if whatsapp.enviar_plantilla(tel, plantilla, v):
             enviados += 1
             with db.conexion() as con:
                 con.execute("INSERT OR IGNORE INTO avances(tel, semana, creado) VALUES (?,?,?)", (tel, semana, time.time()))

@@ -107,3 +107,47 @@ def test_zoe_manda_el_recordatorio_desde_el_panel():
     r = cli.post("/admin/zoe/enviar", headers=H, json={"mensajes": [{"tel": "6641000008", "texto": "Hola"}]}).json()
     assert r["enviados"] == 0
     assert recordatorios.lista(time.time())["grupos"]["listo"]["lista"][0]["ventana"] is True
+
+
+def test_plantillas_desde_el_panel(monkeypatch):
+    from app import plantillas, recordatorios, whatsapp
+    from app.config import CFG
+    limpiar()
+    with db.conexion() as con:
+        con.execute("DELETE FROM ajustes WHERE clave='plantillas'")
+    object.__setattr__(CFG, "plantilla_seguimiento", "")
+    llamadas = []
+
+    class Resp:
+        def __init__(self, code, data):
+            self.status_code, self._d, self.headers, self.text = code, data, {"content-type": "application/json"}, ""
+
+        def json(self):
+            return self._d
+    estado = {"status": "PENDING"}
+    object.__setattr__(CFG, "wa_token", "tok")
+    try:
+        monkeypatch.setattr(plantillas.httpx, "post", lambda url, **k: llamadas.append((url, k["json"])) or Resp(200, {"id": "1", "status": "PENDING"}))
+        monkeypatch.setattr(plantillas.httpx, "get", lambda url, **k: Resp(200, {"data": [{"name": "recordatorio_registro_ze", **estado}]}))
+        # Sin WABA ID no se puede crear con Meta
+        assert cli.post("/admin/plantillas/seguimiento/crear", headers=H).status_code == 400
+        r = cli.post("/admin/plantillas/waba", headers=H, json={"waba_id": "1234567890"}).json()
+        assert r["waba_id"] == "1234567890"
+        r = cli.post("/admin/plantillas/seguimiento/crear", headers=H).json()
+        assert "1234567890/message_templates" in llamadas[0][0] and llamadas[0][1]["language"] == "es_MX"
+        assert "respóndeme NO" in llamadas[0][1]["components"][0]["text"]
+        assert r["plantillas"][0]["status"] == "PENDING" and plantillas.activa("seguimiento") == ""
+        # Meta la aprueba: Zoe la usa sola, sin tocar el .env
+        estado["status"] = "APPROVED"
+        assert plantillas.estado("seguimiento", forzar=True)["status"] == "APPROVED"
+        monkeypatch.setattr(whatsapp, "enviar_plantilla", lambda tel, nombre, v: llamadas.append(("enviar", nombre, v)) or True)
+        r = cli.post("/admin/zoe/enviar", headers=H, json={"grupo": "listo", "mensajes": [{"tel": "6641000008", "texto": "x"}]}).json()
+        assert r["enviados"] == 1 and r["resultados"][0]["via"] == "plantilla"
+        assert llamadas[-1][1] == "recordatorio_registro_ze"
+        with db.conexion() as con:
+            ult = con.execute("SELECT contenido FROM mensajes WHERE tel='6641000008' ORDER BY id DESC").fetchone()["contenido"]
+        assert "Gaby" in ult and recordatorios.FRASE_SALIDA in ult  # si contesta NO, sale de la lista
+    finally:
+        object.__setattr__(CFG, "wa_token", "")
+        with db.conexion() as con:
+            con.execute("DELETE FROM ajustes WHERE clave='plantillas'")
