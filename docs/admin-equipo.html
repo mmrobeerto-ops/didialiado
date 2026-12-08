@@ -7,7 +7,7 @@
 <title>Panel del equipo · Zona Este</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--or:#FF5F14;--or-s:rgba(255,95,20,.1);--light:#FFF3EC;--tx2:rgba(0,0,0,.65);--ln:rgba(0,0,0,.1);--ok:#14804A;--bad:#C0392B}
+:root{--or:#FF5F14;--or-s:rgba(255,95,20,.1);--light:#F6F7F9;--tx2:#5B6472;--ln:#E4E7EC;--ok:#15803D;--bad:#B42318;--ink:#101828;--bg:#F2F4F7}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 body{font-family:"Outfit",system-ui,sans-serif;background:var(--light);color:#000;line-height:1.5}
@@ -124,13 +124,66 @@ button.nm{background:none;color:#000;padding:0;font-weight:700;font-size:inherit
 .cmp .up{color:var(--ok);font-size:11.5px;font-weight:700}.cmp .dn{color:var(--bad);font-size:11.5px;font-weight:700}.cmp .eq{color:var(--tx2);font-size:11.5px}
 .cmp tr.cur td{background:var(--light)}
 @media(max-width:640px){.hide-m{display:none}}
+/* ===== Estilo ejecutivo ===== */
+body{background:var(--bg);color:var(--ink);font-feature-settings:"tnum" 1}
+.w{max-width:1120px;padding:0 20px 60px}
+.top{background:var(--ink);color:#fff;padding:14px 20px 0;position:sticky;top:0;z-index:30}
+.hw{max-width:1080px;margin:0 auto}
+#demoBar{margin-top:14px}
+.top .tr{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .lg{width:38px;height:38px;border-radius:10px;background:var(--or);display:grid;place-items:center;font-weight:700;font-size:15px;letter-spacing:.02em}
+.brand b{display:block;font-size:16px;line-height:1.2}.brand small{color:#98A2B3;font-size:12.5px}
+.hact{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hact .dt{color:#D0D5DD;font-size:13px}
+.hbtn{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer}
+.hbtn.pri{background:var(--or);border-color:var(--or)}
+.top .sec{margin-top:12px;gap:2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.top .sec button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:#98A2B3;font-size:14px;padding:10px 14px;white-space:nowrap}
+.top .sec button.on{color:#fff;border-bottom-color:var(--or);background:none}
+.toast{margin-top:12px}
+@media(max-width:640px){.top{padding:12px 16px 0}.brand small{display:none}.hact .dt{display:none}.hbtn{padding:7px 11px;font-size:13px}.w{padding:0 16px 60px}.exe b{font-size:22px}}
+h1{font-size:22px}
+.box{border:1px solid var(--ln);border-radius:14px;padding:20px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.box>.row:first-child>b,.box>b{font-size:15.5px;font-weight:600}
+.sub{font-size:13.5px}
+button,.btn{border-radius:10px;padding:9px 16px;font-size:14px;background:var(--ink)}
+button.l{background:#fff;color:var(--ink);border:1px solid var(--ln)}
+#iaBtn{background:var(--or)}
+a.wa,a.tel{border-radius:8px}
+.kp>div,.mt>div,.rp div{background:#fff;border:1px solid var(--ln);border-radius:12px}
+.ia{border-radius:12px;background:var(--ink)}
+details.gr{border:1px solid var(--ln);border-radius:14px}
+details.gr summary .n{background:var(--ink)}
+table th{text-transform:uppercase;letter-spacing:.04em;font-size:11px;color:#667085;border-bottom:1px solid var(--ln)}
+.cmp tr.cur td{background:#FFF8F3}
+.pills button,.toq button,.tabs button{border-radius:10px;border:1px solid var(--ln)}
+.pills button.on,.tabs button.on{background:var(--ink);border-color:var(--ink)}
+.pr .k{background:var(--or)}
+.exe{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-top:18px}
+.exe>div{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.exe small{display:block;color:#667085;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.exe b{display:block;font-size:26px;font-weight:700;letter-spacing:-.01em;margin-top:4px;line-height:1.15}
+.exe i{display:block;font-style:normal;font-size:12.5px;font-weight:600;color:#667085;line-height:1.35;margin-top:4px}
+.exe i.up{color:var(--ok)}.exe i.dn{color:var(--bad)}
+.exh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:22px;flex-wrap:wrap}
+.exh h2{font-size:20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two>.box{margin-top:16px}
+@media(max-width:900px){.two{grid-template-columns:1fr}.two>.box{margin-top:16px}}
+#login{max-width:420px;margin:60px auto 0}
+
 </style>
 </head>
 <body>
+  <header class="top"><div class="hw">
+    <div class="tr">
+      <div class="brand"><span class="lg">ZE</span><div><b>Zona Este · Panel ejecutivo</b><small>Aliado Autorizado DiDi · Tijuana</small></div></div>
+      <div class="hact" id="hAct" hidden><span class="dt" id="hCorte"></span><label class="hbtn pri" for="xls" title="Excel Dashboard diario o Cálculo Recompensa semanal">⬆ Subir reporte de DiDi</label><button class="hbtn" id="salir2">Salir</button></div>
+    </div>
+    <nav class="sec" id="secs" hidden><button class="on" data-s="dia">Resumen y seguimiento</button><button data-s="rec">Recordatorios</button><button data-s="cuentas">Cuentas</button><button data-s="fotos">Muro</button><button data-s="pres">Presupuesto</button></nav>
+  </div></header>
 <div class="w">
   <div id="demoBar" hidden style="background:#000;color:#fff;border-radius:16px;padding:12px 16px;margin-bottom:14px;font-size:14px"><b>Demo con datos de ejemplo.</b> Los nombres, números y cifras son ficticios; el panel real funciona igual con el reporte de DiDi. Los botones de WhatsApp solo muestran el mensaje.</div>
-  <h1>Panel del equipo</h1>
-  <p class="sub">Sube el reporte diario de DiDi, ve a quién escribirle hoy, manda recordatorios a quien no termina su registro, crea los PIN de "Mi cuenta" y aprueba las fotos del muro.</p>
 
   <div class="box" id="login">
     <b>Clave de administrador</b>
@@ -139,21 +192,24 @@ button.nm{background:none;color:#000;padding:0;font-weight:700;font-size:inherit
   </div>
 
   <div id="app" hidden>
-    <div class="sec" id="secs"><button class="on" data-s="dia">📋 Seguimiento</button><button data-s="rec">📣 Recordatorios</button><button data-s="cuentas">🔑 Cuentas</button><button data-s="fotos">📸 Muro</button><button data-s="pres">💰 Presupuesto</button></div>
-    <div class="box">
-      <b>Reporte de DiDi</b>
-      <p class="sub">Sube cada día el Excel "Dashboard … TIJ.xlsx" que manda Celia, y cada semana el "Cálculo Recompensa" (trae el pago). Actualiza los choferes, sus viajes y la lista de seguimiento. El archivo no se guarda en el servidor y la CURP se ignora.</p>
-      <div class="row" style="margin-top:10px"><input type="file" id="xls" accept=".xlsx"><button id="subir">Subir reporte</button></div>
-      <div class="msg" id="rMsg"></div>
-    </div>
+    <input type="file" id="xls" accept=".xlsx" hidden><button id="subir" hidden>Subir reporte</button>
+    <div class="msg toast" id="rMsg" role="status"></div>
 
     <div id="vDia">
+      <div class="exh"><h2>Resumen ejecutivo</h2><span class="sub" id="exSem"></span></div>
+      <div class="exe" id="exKpi"></div>
+      <div class="two">
       <div class="box">
         <div class="row" style="justify-content:space-between"><b>🎯 Meta del mes</b><span class="row" style="gap:8px"><span class="sub" id="mMes"></span><button class="l" id="mEdit" style="padding:6px 12px;font-size:13px">Editar metas</button></span></div>
         <div class="mt" id="mInd"></div>
         <div class="row" id="mSave" style="margin-top:10px" hidden><button id="mGuardar">Guardar metas</button><button class="l" id="mCancel">Cancelar</button></div>
         <p class="sub" style="margin-top:14px">Viajes por semana (últimas 8)</p>
         <div class="hist" id="mHist"></div>
+      </div>
+      <div class="box">
+        <div class="row" style="justify-content:space-between"><b>🚨 Alertas de la semana</b><span class="sub" id="aSem"></span></div>
+        <div class="al" id="aLista"></div>
+      </div>
       </div>
       <div class="box">
         <div class="row" style="justify-content:space-between"><b>📊 Comparativo semana contra semana</b><span class="sub">Con todos los reportes que has subido</span></div>
@@ -171,11 +227,7 @@ button.nm{background:none;color:#000;padding:0;font-weight:700;font-size:inherit
         <div id="pLista"></div>
       </div>
       <div class="box">
-        <div class="row" style="justify-content:space-between"><b>🚨 Alertas de la semana</b><span class="sub" id="aSem"></span></div>
-        <div class="al" id="aLista"></div>
-      </div>
-      <div class="box">
-        <div class="row" style="justify-content:space-between"><b>Cómo vamos esta semana</b><span class="sub" id="dCorte"></span></div>
+        <div class="row" style="justify-content:space-between"><b>Indicadores de DiDi esta semana</b><span class="sub" id="dCorte"></span></div>
         <div class="kp" id="dKpis"></div>
         <div class="res" id="dRes"></div>
       </div>
@@ -300,7 +352,7 @@ async function cargar(){
   const r=await fetch(API+"/admin/equipo",{headers:H()});
   if(r.status===401){salir();$("lMsg").textContent="Clave incorrecta.";$("lMsg").className="msg err";return}
   if(!r.ok){$("grid").innerHTML=`<div class="empty">No hay conexión con el agente (error ${r.status}).</div>`;return}
-  LISTA=await r.json();$("login").hidden=true;$("app").hidden=false;pintar();if(!$("vDia").hidden){cargarDia();cargarControl()}
+  LISTA=await r.json();$("login").hidden=true;$("app").hidden=false;$("hAct").hidden=false;$("secs").hidden=false;pintar();if(!$("vDia").hidden){cargarDia();cargarControl()}
 }
 function pintar(){
   const l=LISTA.filter(x=>!FILTRO||x.estado===FILTRO);
@@ -327,8 +379,8 @@ $("grid").onclick=async e=>{
 };
 $("tabs").onclick=e=>{const b=e.target.closest("button[data-f]");if(!b)return;FILTRO=b.dataset.f;[...$("tabs").querySelectorAll("[data-f]")].forEach(x=>x.classList.toggle("on",x===b));pintar()};
 $("recargar").onclick=cargar;
-function salir(){KEY="";try{sessionStorage.removeItem("zeAdmin")}catch(e){};$("app").hidden=true;$("login").hidden=false}
-$("salir").onclick=salir;
+function salir(){KEY="";try{sessionStorage.removeItem("zeAdmin")}catch(e){};$("app").hidden=true;$("login").hidden=false;$("hAct").hidden=true;$("secs").hidden=true}
+$("salir").onclick=salir;$("salir2").onclick=salir;$("xls").onchange=()=>{if($("xls").files[0])$("subir").click()};
 $("entrar").onclick=()=>{KEY=$("key").value.trim();if(!KEY)return;try{sessionStorage.setItem("zeAdmin",KEY)}catch(e){};cargar()};
 $("key").onkeydown=e=>{if(e.key==="Enter")$("entrar").click()};
 $("subir").onclick=async()=>{
@@ -396,7 +448,7 @@ async function cargarDia(){
   const d=await r.json();DIA=d;if(CTL)pintarComp();
   if(!d.corte){$("dKpis").innerHTML="";$("dRes").innerHTML="";$("dCorte").textContent="";$("dGrupos").innerHTML=`<div class="box empty">Sube el reporte de DiDi para ver el seguimiento.</div>`;return}
   const [a,m,dd]=d.corte.split("-"),f=new Date(+a,+m-1,+dd-1);
-  $("dCorte").textContent="Datos hasta el "+f.toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"long"});
+  $("dCorte").textContent="Datos hasta el "+f.toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"long"});$("hCorte").textContent="Datos al "+f.toLocaleDateString("es-MX",{weekday:"short",day:"numeric",month:"short"});
   $("dKpis").innerHTML=d.kpis.map(k=>{const tot=/total/i.test(k.nombre),porc=/al menos/i.test(k.nombre)||tot,c=Math.min(1,k.cumplimiento??(k.meta?k.actual/k.meta:0)),col=c>=1?"var(--ok)":c>=.6?"#E6A700":"var(--bad)";
     const nm=tot?"Cumplimiento semanal DiDi":k.nombre.replace(/ \(de lunes a domingo\)/i,"");
     const val=porc?pct(k.actual):(Math.round(k.actual*10)/10);
@@ -492,7 +544,19 @@ const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","
 async function cargarControl(){
   const [a,b]=await Promise.all([fetch(API+"/admin/control",{headers:H()}),fetch(API+"/admin/control/prioridad",{headers:H()})]);
   if(!a.ok||!b.ok){$("mInd").innerHTML=`<div class="empty">No hay conexión con el agente.</div>`;return}
-  CTL=await a.json();PRI=await b.json();pintarMeta();pintarAlertas();pintarPri(PRI.lista,false);pintarComp()}
+  CTL=await a.json();PRI=await b.json();pintarEjecutivo();pintarMeta();pintarAlertas();pintarPri(PRI.lista,false);pintarComp()}
+function pintarEjecutivo(){const l=semanasComp().filter(x=>!x.en_curso),x=l[l.length-1],p=l[l.length-2],cur=semanasComp().find(x=>x.en_curso);
+  if(!x&&!cur){$("exKpi").innerHTML=`<div style="grid-column:1/-1" class="empty">Sube el reporte de DiDi para ver el resumen.</div>`;$("exSem").textContent="";return}
+  const k=(t,v,d,nota)=>`<div><small>${t}</small><b>${v}</b>${d&&d.t?`<i class="${d.c}">${d.txt} vs sem. anterior</i>`:`<i>${nota||"&nbsp;"}</i>`}</div>`;
+  const ind={};(CTL.avance.indicadores||[]).forEach(i=>ind[i.clave]=i);const vm=ind.viajes,pm=ind.primeros;
+  $("exSem").textContent=x?"Semana cerrada: "+fRango(x.semana):"";
+  $("exKpi").innerHTML=(x?[
+    k("Viajes de la semana",miles(x.viajes),dif(x.viajes,p?.viajes,"pct")),
+    k("Choferes con viaje",Math.round(x.pct_activos*100)+"%",dif(x.pct_activos,p?.pct_activos,"pts"),`${x.activos} de ${x.conductores}`),
+    k("Viajes por chofer",x.por_conductor,dif(x.por_conductor,p?.por_conductor,"n")),
+    k("Pago de DiDi",x.pago!=null?$$(x.pago):"—",dif(x.pago,p?.pago,"pct"),x.pago==null?"Falta el Cálculo Recompensa":"")]:[]).join("")+
+    (vm?k("Proyección viajes del mes",miles(vm.proyeccion),null,`${Math.round(vm.proyeccion/(vm.meta||1)*100)}% de la meta de ${miles(vm.meta)}`):"")+
+    (pm?k("Nuevos con primer viaje (mes)",`${pm.actual} <span style="font-size:15px;color:#667085;font-weight:500">de ${pm.meta}</span>`,null,`Semana en curso: ${cur?cur.nuevos:0}`):"")}
 function pintarMeta(){
   const av=CTL.avance;$("mEdit").textContent=EDIT?"Cerrar":"Editar metas";$("mSave").hidden=!EDIT;
   if(!av.mes){$("mMes").textContent="";$("mInd").innerHTML=`<div class="empty" style="grid-column:1/-1">Sube el reporte de DiDi para ver el avance del mes.</div>`;$("mHist").innerHTML="";return}
