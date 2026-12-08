@@ -98,3 +98,15 @@ def test_notas_en_la_ficha_y_para_zoe():
     cli.delete(f"/admin/conductor/nota/{f['notas'][0]['id']}", headers=H)
     assert cli.get("/admin/conductor/6641000001", headers=H).json()["notas"] == []
     assert cli.get("/admin/conductor/6649999999", headers=H).status_code == 404
+
+
+def test_comparativo_semana_contra_semana():
+    preparar()
+    presupuesto.guardar_pago("2026-11-23", {"total": 900, "por_ganancias": 350, "bono_nuevos": 550,
+                                            "bono_por_conductor": 550, "multiplicador": 1})
+    c = cli.get("/admin/control", headers=H).json()["comparativo"]["semanas"]
+    ant, act = c[-2], c[-1]
+    assert ant["semana"] == "2026-11-23" and ant["pago"] == 900 and not ant["en_curso"]
+    assert ant["viajes"] == 170 and ant["activos"] == 3 and ant["conductores"] == 4
+    assert act["en_curso"] and act["dias"] == 3 and act["viajes"] == 43 and act["activos"] == 4
+    assert act["nuevos"] == 1 and act["volvieron"] == 1 and act["dejaron"] == 1

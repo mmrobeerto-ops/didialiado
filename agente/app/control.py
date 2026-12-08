@@ -166,6 +166,34 @@ def historial(con, n: int = 8) -> list[dict]:
     return out
 
 
+# ---------- comparativo semana contra semana ----------
+def comparativo(con, n: int = 6) -> dict:
+    """Indicadores de cada semana con datos. La semana en curso trae los días con datos para compararla en proporción."""
+    semanas, por_tel, ult = _semanas(con)
+    if not ult:
+        return {"semanas": []}
+    altas = {}
+    for f in con.execute("SELECT tel, alta FROM conductores WHERE origen='Nuevo' AND alta IS NOT NULL"):
+        altas[f["tel"]] = lunes_de((date.fromisoformat(f["alta"][:10]) + timedelta(days=1)).isoformat()).isoformat()
+    pagos = {f["semana"]: f["pago"] for f in con.execute("SELECT semana, pago FROM pagos")}
+    act = lunes_de(ult).isoformat()
+    out = []
+    for s in semanas[-(n + 1):]:
+        ant = (date.fromisoformat(s) - timedelta(days=7)).isoformat()
+        en = [t for t, sem in por_tel.items() if s in sem]
+        viajes = sum(por_tel[t][s] for t in en)
+        activos = sum(1 for t in en if por_tel[t][s] > 0)
+        volvieron = sum(1 for t in en if por_tel[t][s] > 0 and por_tel[t].get(ant, 0) == 0
+                        and any(v for k, v in por_tel[t].items() if k < ant))
+        dejaron = sum(1 for t, sem in por_tel.items() if sem.get(ant, 0) > 0 and sem.get(s, 0) == 0 and s in sem)
+        out.append({"semana": s, "en_curso": s == act, "dias": _dias(ult) if s == act else 7,
+                    "conductores": len(en), "activos": activos, "pct_activos": round(activos / len(en), 3) if en else 0,
+                    "viajes": viajes, "por_conductor": round(viajes / activos, 1) if activos else 0,
+                    "nuevos": sum(1 for t, l in altas.items() if l == s), "volvieron": volvieron, "dejaron": dejaron,
+                    "pago": pagos.get(s)})
+    return {"semanas": out[-n:] if len(out) > n else out}
+
+
 # ---------- prioridad: a quién contactar primero ----------
 def valores(con) -> dict:
     """Bono por nuevo y lo que deja cada viaje, tomados del último pago de DiDi con desglose."""
@@ -329,7 +357,8 @@ def ver(x_admin_key: str | None = Header(default=None)):
     iniciar()
     with db.conexion() as con:
         m = metas(con)
-        return {"metas": m, "avance": avance(con, m), "alertas": alertas(con), "historial": historial(con)}
+        return {"metas": m, "avance": avance(con, m), "alertas": alertas(con), "historial": historial(con),
+                "comparativo": comparativo(con)}
 
 
 class Metas(BaseModel):
