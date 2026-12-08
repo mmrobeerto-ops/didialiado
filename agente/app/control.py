@@ -17,7 +17,7 @@ from datetime import date, timedelta
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from . import db, herramientas, presupuesto, recordatorios, seguimiento
+from . import db, herramientas, motivos, presupuesto, recordatorios, seguimiento
 from .config import CFG
 from .cuentas import lunes_de, mes_de_semana
 from .equipo import _admin
@@ -41,6 +41,7 @@ PROB = {"listo": 0.8, "registro": 0.5, "rechazado": 0.35, "sin_empezar": 0.2, "r
 def iniciar():
     seguimiento.iniciar()
     recordatorios.iniciar()
+    motivos.iniciar()
     presupuesto.iniciar()
     with db.conexion() as con:
         con.executescript(ESQUEMA)
@@ -191,7 +192,13 @@ def comparativo(con, n: int = 6) -> dict:
                     "viajes": viajes, "por_conductor": round(viajes / activos, 1) if activos else 0,
                     "nuevos": sum(1 for t, l in altas.items() if l == s), "volvieron": volvieron, "dejaron": dejaron,
                     "pago": pagos.get(s)})
-    return {"semanas": out[-n:] if len(out) > n else out}
+    # Cuántos choferes hicieron cuántos viajes en la última semana completa (o la única que haya)
+    cerradas = [x for x in out if not x["en_curso"]] or out
+    ref = cerradas[-1]["semana"] if cerradas else None
+    rangos = [("0", 0, 0), ("1-9", 1, 9), ("10-19", 10, 19), ("20-39", 20, 39), ("40-59", 40, 59), ("60+", 60, 10**9)]
+    vals = [sem[ref] for sem in por_tel.values() if ref in sem]
+    dist = {"semana": ref, "rangos": [{"rango": r, "n": sum(1 for v in vals if a <= v <= b)} for r, a, b in rangos]}
+    return {"semanas": out[-n:] if len(out) > n else out, "distribucion": dist}
 
 
 # ---------- prioridad: a quién contactar primero ----------
@@ -225,6 +232,7 @@ def prioridad(ahora: float | None = None, limite: int = 15) -> dict:
             if len(nts[f["tel"]]) < 2:
                 nts[f["tel"]].append(f["texto"])
         lista = [dict(f) for f in con.execute("SELECT tel, nombre, grupo, detalle, viajes FROM dia_lista")]
+        resp = motivos.ultimas(con)
     vistos = {x["tel"] for x in lista}
     lista += [{"tel": p["tel"], "nombre": p["nombre"], "grupo": "sin_empezar", "detalle": p["detalle"], "viajes": 0}
               for p in rec["grupos"]["sin_empezar"]["lista"] if p["tel"] not in vistos]
@@ -259,6 +267,13 @@ def prioridad(ahora: float | None = None, limite: int = 15) -> dict:
         if ult_c and ahora - ult_c < 2 * DIA:
             valor *= 0.3
             razon += " · ya lo contactaste hace poco"
+        r = resp.get(x["tel"])
+        if r and ahora - r["creado"] < 30 * DIA:
+            if r["interes"] == "no":
+                continue
+            if r["interes"] == "pendiente":
+                valor *= 0.5
+                razon += f" · dijo que lo va a pensar ({motivos.MOTIVOS.get(r['motivo'], r['motivo']).lower()})"
         out.append({"tel": x["tel"], "nombre": x["nombre"], "grupo": g, "detalle": x["detalle"],
                     "valor": round(valor), "razon": razon, "notas": nts.get(x["tel"], []),
                     "contactado": ult_c, "historial": previas})
@@ -324,6 +339,64 @@ def con_ia() -> dict:
         return {**base, "resumen": "La IA no respondió; esta es la lista ordenada por dinero en juego."}
 
 
+# ---------- premios: la tabla y qué tan cerca va cada chofer ----------
+def tabla_premios() -> list[dict]:
+    H, P = herramientas, herramientas.PREMIOS
+    filas = [{"etapa": "Etapa 1 · Nuevos", "cuando": "meses 1 a 3", "dinamica": "Bienvenida",
+              "meta": f"{H.BIENVENIDA_VIAJES} viajes en sus primeros {H.BIENVENIDA_DIAS} días", "premio": P["basico"]}]
+    for et, nombre in (("e1", "Etapa 1 · Nuevos"), ("e2", "Etapa 2 · Intermedios")):
+        for viajes, nivel, premio, _ in H.METAS[et]:
+            filas.append({"etapa": nombre, "cuando": H.ETAPAS[et]["meses"], "dinamica": nivel,
+                          "meta": f"{viajes:,} viajes en el mes", "premio": P[premio]})
+    filas += [{"etapa": "Etapa 3 · Veteranos", "cuando": H.ETAPAS["e3"]["meses"], "dinamica": "Lealtad",
+               "meta": f"{H.LEALTAD_MES} viajes cada mes, {H.LEALTAD_MESES} meses seguidos", "premio": P["cupon"]},
+              {"etapa": "Todas", "cuando": "cada mes", "dinamica": "Premio Mayor",
+               "meta": f"1.er lugar con mínimo {H.PREMIO_MAYOR_MIN} viajes y la mejor tasa de aceptación", "premio": P["mayor"]},
+              {"etapa": "Todas", "cuando": "siempre", "dinamica": "Recomienda y gana",
+               "meta": f"Su recomendado completa {H.RECOMENDADO_VIAJES} viajes", "premio": P["basico"]}]
+    return filas
+
+
+def avance_premio(tel: str) -> dict | None:
+    """El siguiente premio de un chofer: cuánto lleva, cuánto le falta y para qué."""
+    r = herramientas.consultar_mis_viajes(tel)
+    if not r.get("encontrado"):
+        return None
+    mes, etapa = r["viajes_mes"], r["etapa"].split(" (")[0]
+    bien, sig, lea = r.get("bienvenida"), r.get("siguiente_meta"), r.get("lealtad")
+    corto = lambda p: p.split(": ", 1)[-1]
+    if bien and not bien["ganado"] and bien["dias_restantes"] > 0:
+        x = {"dinamica": "Bienvenida", "lleva": bien["viajes"], "meta": bien["meta"], "premio": corto(bien["premio"]),
+             "dias": bien["dias_restantes"]}
+    elif isinstance(sig, dict):
+        x = {"dinamica": sig["nombre"], "lleva": mes, "meta": sig["viajes"], "premio": corto(sig["premio"])}
+    elif lea:
+        x = {"dinamica": f"Lealtad (mes {lea['mes_en_curso']} de {lea['de']})", "lleva": mes, "meta": lea["meta_mes"],
+             "premio": corto(lea["premio"])}
+    else:
+        x = {"dinamica": "Premio Mayor", "lleva": mes, "meta": herramientas.PREMIO_MAYOR_MIN,
+             "premio": corto(herramientas.PREMIOS["mayor"])}
+    x.update(etapa=etapa, faltan=max(0, x["meta"] - x["lleva"]), pct=round(min(1, x["lleva"] / x["meta"]), 3) if x["meta"] else 0,
+             nombre=r["nombre"])
+    return x
+
+
+def premios() -> dict:
+    iniciar()
+    with db.conexion() as con:
+        cond = [dict(f) for f in con.execute("SELECT tel, nombre FROM conductores ORDER BY nombre")]
+        fuera = {f["tel"] for f in con.execute("SELECT tel FROM no_recordar")}
+    choferes = []
+    for c in cond:
+        a = avance_premio(c["tel"])
+        if a and (a["lleva"] > 0 or a["dinamica"] == "Bienvenida"):
+            choferes.append({**a, "tel": c["tel"], "nombre": c["nombre"], "no_recordar": c["tel"] in fuera})
+    choferes.sort(key=lambda x: (-x["pct"], x["faltan"]))
+    return {"tabla": tabla_premios(), "choferes": choferes, "plantilla_zoe": bool(CFG.plantilla_avance),
+            "reglas": "Cada mes se entrega solo el premio del nivel más alto alcanzado. Solo cuentan viajes completados "
+                      "según el reporte oficial. Los premios se entregan en los primeros 7 días hábiles del mes siguiente."}
+
+
 # ---------- ficha del chofer ----------
 def ficha(tel: str) -> dict:
     iniciar()
@@ -347,7 +420,8 @@ def ficha(tel: str) -> dict:
             "zona": i and i["zona"], "tiene_auto": i and i["tiene_auto"],
             "grupo": d and d["grupo"], "detalle": d and d["detalle"], "promo": d and d["promo"],
             "semanas": semanas[-12:], "notas": notas_de(tel), "contactos": cont, "mensajes": list(reversed(msgs)),
-            "con_jesus": db.en_pausa(tel), "no_recordar": fuera}
+            "con_jesus": db.en_pausa(tel), "no_recordar": fuera,
+            "respuestas": motivos.de(tel), "premio": avance_premio(tel) if c else None}
 
 
 # ---------- rutas ----------
@@ -386,6 +460,12 @@ def ver_prioridad(x_admin_key: str | None = Header(default=None)):
 def ver_ia(x_admin_key: str | None = Header(default=None)):
     _admin(x_admin_key)
     return con_ia()
+
+
+@router.get("/admin/premios")
+def ver_premios(x_admin_key: str | None = Header(default=None)):
+    _admin(x_admin_key)
+    return premios()
 
 
 @router.get("/admin/conductor/{tel}")

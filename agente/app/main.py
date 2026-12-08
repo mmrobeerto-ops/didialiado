@@ -14,7 +14,7 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
 from . import agente, cuentas, db, equipo, reporte, whatsapp
-from . import control, presupuesto, recordatorios
+from . import control, motivos, presupuesto, recordatorios
 from . import seguimiento as seg_dia
 from .config import CFG
 
@@ -37,6 +37,8 @@ recordatorios.iniciar()
 control.iniciar()
 app.include_router(recordatorios.router)
 app.include_router(control.router)
+motivos.iniciar()
+app.include_router(motivos.router)
 ADMIN_KEY = os.getenv("ADMIN_KEY", "")
 
 
@@ -65,8 +67,9 @@ def _atender(ev: dict):
             whatsapp.enviar_texto(ev["tel"], "¡Listo! Te volveremos a mandar tu avance cada semana 🚗")
             return
         if recordatorios.contesto_no(ev["tel"], ev["texto"]):
-            recordatorios.no_recordar(ev["tel"])
-            resp = "Entendido, ya no te escribiremos para el registro. Gracias por avisarnos 🙏 Si cambias de opinión, aquí estamos."
+            motivos.registrar(ev["tel"], "sin_motivo", "no", ev["texto"], "zoe")
+            resp = ("Entendido, ya no te escribiremos para el registro. Gracias por avisarnos 🙏 Si nos quieres contar por qué,"
+                    " nos ayuda mucho a mejorar. Si cambias de opinión, aquí estamos.")
             db.guardar_mensaje(ev["tel"], "user", ev["texto"])
             db.guardar_mensaje(ev["tel"], "assistant", resp)
             whatsapp.enviar_texto(ev["tel"], resp)

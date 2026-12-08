@@ -60,6 +60,16 @@ SCHEMAS = [
     {"name": "enviar_mi_pin",
      "description": "Manda por este chat un PIN nuevo para entrar a 'Mi cuenta' en didialiadotijuana.com, solo al número que está escribiendo y solo si es conductor del equipo. El PIN llega en un mensaje aparte; tú nunca lo ves. No recibe parámetros.",
      "input_schema": {"type": "object", "properties": {}}},
+    {"name": "registrar_motivo",
+     "description": "Anota por qué una persona ya no quiere registrarse o dejó de manejar (o por qué maneja menos), para que el equipo lleve el control. Úsala en cuanto la persona dé un motivo o diga que ya no le interesa; una vez por motivo.",
+     "input_schema": {"type": "object", "properties": {
+         "motivo": {"type": "string", "enum": ["otro_trabajo", "ganancia", "otra_app", "sin_auto", "documentos", "seguridad",
+                                              "personal", "fuera", "sin_motivo", "otro"],
+                    "description": "otro_trabajo: consiguió trabajo o no tiene tiempo · ganancia: no le conviene lo que gana (tarifas, gasolina, comisión) · otra_app: se fue a Uber, InDrive u otra · sin_auto: no tiene auto o está en el taller · documentos: problemas con documentos o DiDi lo rechazó · seguridad: miedo o inseguridad · personal: salud o asunto familiar · fuera: se mudó o está fuera de la ciudad · sin_motivo: no le interesa y no dijo por qué · otro"},
+         "interes": {"type": "string", "enum": ["sigue", "pendiente", "no"],
+                     "description": "sigue: va a volver o seguir · pendiente: lo va a pensar o más adelante · no: ya no le interesa"},
+         "resumen": {"type": "string", "description": "Lo que dijo, en una frase y con sus palabras"}},
+         "required": ["motivo", "interes", "resumen"]}},
     {"name": "pasar_con_asesor",
      "description": "Avisa a Jesús para que continúe la conversación en persona y pausa las respuestas automáticas en este chat.",
      "input_schema": {"type": "object", "properties": {
@@ -276,6 +286,13 @@ def pasar_con_asesor(tel: str, motivo: str) -> dict:
     return {"ok": True, "mensaje": f"Jesús fue avisado. Las respuestas automáticas quedan en pausa {CFG.horas_pausa} h en este chat."}
 
 
+def registrar_motivo(tel: str, motivo: str, interes: str, resumen: str = "") -> dict:
+    from . import motivos
+    motivos.registrar(tel, motivo, interes, resumen, "zoe")
+    extra = " Ya no se le mandarán recordatorios." if interes == "no" else ""
+    return {"ok": True, "mensaje": "Motivo anotado para el equipo." + extra}
+
+
 FUNCIONES = {
     "registrar_interesado": registrar_interesado,
     "consultar_mis_viajes": consultar_mis_viajes,
@@ -283,6 +300,7 @@ FUNCIONES = {
     "registro_llenado": registro_llenado,
     "agendar_induccion": agendar_induccion,
     "enviar_mi_pin": enviar_mi_pin,
+    "registrar_motivo": registrar_motivo,
     "pasar_con_asesor": pasar_con_asesor,
 }
 

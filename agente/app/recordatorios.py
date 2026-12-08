@@ -12,8 +12,9 @@ a un recordatorio sale de la lista y no se le vuelve a escribir.
 import time
 
 from fastapi import APIRouter, Header, HTTPException
+from pydantic import BaseModel, Field
 
-from . import db
+from . import db, whatsapp
 from .config import CFG
 from .equipo import _admin
 from .seguimiento import iniciar as iniciar_seguimiento
@@ -30,6 +31,7 @@ MAX_TOQUES = 3
 DIAS_ENTRE_TOQUES = 2
 FRASE_SALIDA = "respóndeme NO"  # va en el último recordatorio
 DIA = 86400
+VENTANA = 24 * 3600 - 600  # Meta deja mandar texto libre solo 24 h después del último mensaje de la persona (10 min de margen)
 
 ESQUEMA = """
 CREATE TABLE IF NOT EXISTS no_recordar (tel TEXT PRIMARY KEY, creado REAL);
@@ -84,12 +86,13 @@ def lista(ahora: float | None = None) -> dict:
                 "toques": toques, "ultimo": ultimo,
                 "respondio": bool(ultimo and r["t"] and r["t"] > ultimo),
                 "con_jesus": db.en_pausa(p["tel"]),
+                "ventana": bool(r["t"] and ahora - r["t"] < VENTANA),
                 "toca_hoy": toques < MAX_TOQUES and (not ultimo or ahora - ultimo >= DIAS_ENTRE_TOQUES * DIA),
             })
             grupos[p["grupo"]]["lista"].append(p)
     for g in grupos.values():  # primero a quien le toca hoy, luego los que tienen menos mensajes
         g["lista"].sort(key=lambda p: (not p["toca_hoy"], p["toques"], -(p["desde"] or 0)))
-    return {"grupos": grupos, "liga": CFG.registro_url, "plantilla_zoe": bool(CFG.plantilla_seguimiento), "max_toques": MAX_TOQUES, "dias_entre_toques": DIAS_ENTRE_TOQUES,
+    return {"grupos": grupos, "liga": CFG.registro_url, "plantilla_zoe": bool(CFG.plantilla_seguimiento), "plantilla_premio": bool(CFG.plantilla_avance), "max_toques": MAX_TOQUES, "dias_entre_toques": DIAS_ENTRE_TOQUES,
             "frase_salida": FRASE_SALIDA, "pendientes_hoy": sum(p["toca_hoy"] for g in grupos.values() for p in g["lista"])}
 
 
@@ -134,3 +137,75 @@ def quitar(tel: str, x_admin_key: str | None = Header(default=None)):
     _admin(x_admin_key)
     no_recordar(_tel(tel))
     return {"ok": True}
+
+
+# ---------- Zoe manda el mensaje desde el panel ----------
+def _ultimo_del_chofer(tel: str) -> float | None:
+    with db.conexion() as con:
+        f = con.execute("SELECT MAX(ts) t FROM mensajes WHERE tel=? AND rol='user'", (tel,)).fetchone()
+    return f["t"] if f else None
+
+
+def enviar_con_zoe(tel: str, texto: str, tipo: str = "recordatorio", grupo: str = "", ahora: float | None = None) -> dict:
+    """Zoe manda el mensaje por WhatsApp desde su número.
+
+    Dentro de las 24 h desde el último mensaje de la persona, Meta deja mandar el texto tal cual.
+    Fuera de esa ventana solo deja mandar una plantilla aprobada: la de seguimiento (registro) o la de avance (premios).
+    """
+    ahora = ahora or time.time()
+    iniciar()
+    with db.conexion() as con:
+        if con.execute("SELECT 1 FROM no_recordar WHERE tel=?", (tel,)).fetchone():
+            return {"ok": False, "motivo": "Pidió que ya no le escribamos"}
+    texto = (texto or "").strip()
+    ult = _ultimo_del_chofer(tel)
+    if ult and ahora - ult < VENTANA and texto:
+        if not whatsapp.enviar_texto(tel, texto):
+            return {"ok": False, "motivo": "WhatsApp no aceptó el mensaje"}
+        db.guardar_mensaje(tel, "assistant", texto)
+        via = "texto"
+    else:
+        with db.conexion() as con:
+            f = con.execute("SELECT nombre FROM interesados WHERE tel=?", (tel,)).fetchone() or \
+                con.execute("SELECT nombre FROM dia_lista WHERE tel=?", (tel,)).fetchone() or \
+                con.execute("SELECT nombre FROM conductores WHERE tel=?", (tel,)).fetchone()
+        nombre = ((f and f["nombre"]) or "").split(" ")[0].capitalize() or "hola"
+        if tipo == "premio":
+            from .presupuesto import variables_avance
+            variables = variables_avance(tel)
+            plantilla = CFG.plantilla_avance
+            if not variables:
+                return {"ok": False, "motivo": "No tiene un premio en curso para mandarle su avance"}
+        else:
+            plantilla, variables = CFG.plantilla_seguimiento, [nombre, CFG.registro_url]
+        if not plantilla:
+            return {"ok": False, "motivo": "No ha escrito en las últimas 24 h y falta la plantilla aprobada por Meta: mándalo tú"}
+        if not whatsapp.enviar_plantilla(tel, plantilla, variables):
+            return {"ok": False, "motivo": "WhatsApp no aceptó la plantilla"}
+        db.guardar_mensaje(tel, "assistant", f"[Recordatorio con plantilla {plantilla}] " + " · ".join(variables))
+        via = "plantilla"
+    registrar_envio(tel, grupo if grupo in GRUPOS else ("premio" if tipo == "premio" else ""))
+    return {"ok": True, "via": via}
+
+
+class EnvioZoe(BaseModel):
+    tel: str = Field(min_length=10, max_length=20)
+    texto: str = Field(default="", max_length=1500)
+
+
+class LoteZoe(BaseModel):
+    tipo: str = "recordatorio"
+    grupo: str = ""
+    mensajes: list[EnvioZoe] = Field(max_length=100)
+
+
+@router.post("/admin/zoe/enviar")
+def zoe_enviar(lote: LoteZoe, x_admin_key: str | None = Header(default=None)):
+    """El panel arma el texto de cada persona y Zoe lo manda (uno o varios)."""
+    _admin(x_admin_key)
+    tipo = "premio" if lote.tipo == "premio" else "recordatorio"
+    res = []
+    for m in lote.mensajes:
+        r = enviar_con_zoe(_tel(m.tel), m.texto, tipo, lote.grupo)
+        res.append({"tel": _tel(m.tel), **r})
+    return {"enviados": sum(r["ok"] for r in res), "resultados": res}
