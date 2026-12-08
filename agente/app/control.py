@@ -17,7 +17,7 @@ from datetime import date, timedelta
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from . import db, herramientas, motivos, presupuesto, recordatorios, seguimiento
+from . import db, herramientas, motivos, plantillas, presupuesto, recordatorios, seguimiento
 from .config import CFG
 from .cuentas import lunes_de, mes_de_semana
 from .equipo import _admin
@@ -392,7 +392,7 @@ def premios() -> dict:
         if a and (a["lleva"] > 0 or a["dinamica"] == "Bienvenida"):
             choferes.append({**a, "tel": c["tel"], "nombre": c["nombre"], "no_recordar": c["tel"] in fuera})
     choferes.sort(key=lambda x: (-x["pct"], x["faltan"]))
-    return {"tabla": tabla_premios(), "choferes": choferes, "plantilla_zoe": bool(CFG.plantilla_avance),
+    return {"tabla": tabla_premios(), "choferes": choferes, "plantilla_zoe": bool(plantillas.activa("avance")),
             "reglas": "Cada mes se entrega solo el premio del nivel más alto alcanzado. Solo cuentan viajes completados "
                       "según el reporte oficial. Los premios se entregan en los primeros 7 días hábiles del mes siguiente."}
 

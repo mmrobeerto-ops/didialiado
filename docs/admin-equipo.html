@@ -275,6 +275,11 @@ button.sm{padding:6px 11px;font-size:12.5px}
           <li><b>Después de 3 sin respuesta, llámale.</b> Una llamada de un minuto convence más que otro mensaje.</li>
         </ul></details>
       </div>
+      <div class="box" id="plBox" hidden>
+        <div class="row" style="justify-content:space-between"><b>📨 Plantillas de WhatsApp para Zoe</b><button class="l sm" id="plRev">↻ Revisar si ya las aprobaron</button></div>
+        <p class="sub" style="margin-top:4px">WhatsApp (Meta) solo deja que Zoe le escriba <b>primero</b> a alguien que no le ha escrito en las últimas 24 horas con una <b>plantilla aprobada</b>. Créalas aquí con un botón: Meta las revisa (normalmente en minutos, a veces hasta 24 h) y en cuanto las aprueba Zoe las usa sola.</p>
+        <div id="plC"></div><div class="msg" id="plMsg"></div>
+      </div>
       <div class="pills" id="rGr"></div>
       <div class="box">
         <div class="row" style="justify-content:space-between"><b id="rTplT">Mensajes</b><button class="l" id="rRest" style="padding:6px 12px;font-size:13px">Restaurar texto</button></div>
@@ -397,6 +402,12 @@ if(new URLSearchParams(location.search).has("demo")){(()=>{
     if(p.endsWith("/admin/recordatorios"))return ok(D.rec);
     if(p.endsWith("/admin/respuestas"))return ok(D.resp);
     if(p.endsWith("/admin/premios"))return ok(D.prem);
+    if(p.includes("/admin/plantillas")){D.pl=D.pl||{proveedor:"meta",conectado:true,waba_id:"",necesita_waba:true,plantillas:[
+        {clave:"seguimiento",nombre:"recordatorio_registro_ze",status:"NO_EXISTE",motivo:"",titulo:"Recordatorio de registro",categoria:"UTILITY",cuerpo:"Hola {{1}} 👋 Soy Zoe de Aliado Zona Este, tu aliado de DiDi. Tu registro para manejar con DiDi sigue pendiente. Puedes terminarlo aquí: {{2}}\n\n¿Te ayudamos a terminarlo? Contesta este mensaje. Si ya no te interesa, respóndeme NO y no te volvemos a escribir."},
+        {clave:"avance",nombre:"avance_premio_ze",status:"NO_EXISTE",motivo:"",titulo:"Avance hacia el premio",categoria:"MARKETING",cuerpo:"¡Hola {{1}}! 🚗 Llevas {{2}}. Te faltan {{3}} para {{4}}. ¡Tú puedes! 💪 Pregúntale a Zoe por tu avance cuando quieras. Si no quieres estos avisos, responde BAJA."}]};
+      if(p.endsWith("/waba"))D.pl.waba_id=JSON.parse(o.body).waba_id;
+      if((x=p.match(/plantillas\/(\w+)\/crear$/)))D.pl.plantillas.find(t=>t.clave===x[1]).status="PENDING";
+      return ok(D.pl)}
     if(p.endsWith("/admin/zoe/enviar")){const b=JSON.parse(o.body),T={};Object.values(D.rec.grupos).forEach(g=>g.lista.forEach(x=>T[x.tel]=x));
       return ok({enviados:b.mensajes.length,resultados:b.mensajes.map(m=>({tel:m.tel,ok:true,via:T[m.tel]&&!T[m.tel].ventana?"plantilla":"texto"}))})}
     if((x=p.match(/\/admin\/respuesta\/(\d+)$/))){D.resp.lista=D.resp.lista.filter(r=>r.id!=x[1]);return ok({ok:true})}
@@ -575,6 +586,7 @@ async function cargarRec(){
   RD=await r.json();
   $("rHoy").textContent=RD.pendientes_hoy?`Hoy te tocan ${RD.pendientes_hoy} mensaje${RD.pendientes_hoy===1?"":"s"}`:"Hoy no te toca escribirle a nadie 🎉";
   if(!R_G)R_G=Object.keys(RD.grupos).find(g=>RD.grupos[g].lista.some(p=>p.toca_hoy))||"listo";
+  if(!PL)cargarPl();
   pintarRec()}
 function pintarRec(){
   $("rGr").innerHTML=Object.entries(RD.grupos).map(([g,v])=>{const n=v.lista.filter(p=>p.toca_hoy).length;
@@ -583,7 +595,7 @@ function pintarRec(){
   $("rToq").innerHTML=R_TOQ.map((t,i)=>`<button data-t="${i}" class="${i===R_T?"on":""}">${t}</button>`).join("");
   $("rTpl").value=rTpl(R_G,R_T);
   selQuien("rQuien",RD.plantilla_zoe,"registro");
-  const l=RD.grupos[R_G].lista,max=RD.max_toques,hoy=l.filter(p=>p.toca_hoy);
+  const l=RD.grupos[R_G].lista,max=RD.max_toques,hoy=l.filter(p=>p.toca_hoy&&(p.ventana||RD.plantilla_zoe));
   $("rZoe").hidden=!(QUIEN==="zoe"&&hoy.length);$("rZoeBtn").textContent=`🤖 Mandar con Zoe a ${hoy.length===1?"la persona que le toca":"los "+hoy.length+" que les toca"} hoy`;
   $("rLista").innerHTML=`<p class="ay" style="padding:14px 18px 10px">${R_GR[R_G].ay}</p>`+(l.map(p=>{
     const t=Math.min(p.toques,max-1),chips=[];
@@ -595,7 +607,8 @@ function pintarRec(){
     if(p.toques>=max)acc=`<a class="tel" href="tel:+52${esc(p.tel)}">📞 Llámale</a>`;
     else{const espera=!p.toca_hoy&&p.ultimo?Math.max(1,Math.ceil(RD.dias_entre_toques-(Date.now()/1000-p.ultimo)/86400)):0;
       acc=(espera?`<span class="sub" style="font-size:12.5px">Espera ${espera} día${espera===1?"":"s"}</span> `:"")+
-        (QUIEN==="zoe"?`<span class="chip ${p.ventana?"sigue":"pendiente"}" title="${p.ventana?"Escribió en las últimas 24 h: va tu texto":"No ha escrito en 24 h: va la plantilla de Meta"}">${p.ventana?"texto":"plantilla"}</span> <button class="sm${espera?" l":""}" data-zt="${esc(p.tel)}" data-ti="${t}">🤖 Mandar con Zoe · mensaje ${t+1}</button>`
+        (QUIEN==="zoe"&&!p.ventana&&!RD.plantilla_zoe?`<span class="chip pendiente" title="No le ha escrito a Zoe en 24 h y Meta todavía no aprueba la plantilla">sin plantilla: mándalo tú</span> <a class="wa${espera?" ol":""}" target="_blank" rel="noopener" data-rt="${esc(p.tel)}" href="https://wa.me/52${esc(p.tel)}?text=${encodeURIComponent(rTexto(p,t))}">WhatsApp · mensaje ${t+1}</a>`
+        :QUIEN==="zoe"?`<span class="chip ${p.ventana?"sigue":"pendiente"}" title="${p.ventana?"Escribió en las últimas 24 h: va tu texto":"No ha escrito en 24 h: va la plantilla de Meta"}">${p.ventana?"texto":"plantilla"}</span> <button class="sm${espera?" l":""}" data-zt="${esc(p.tel)}" data-ti="${t}">🤖 Mandar con Zoe · mensaje ${t+1}</button>`
         :`<a class="wa${espera?" ol":""}" target="_blank" rel="noopener" data-rt="${esc(p.tel)}" href="https://wa.me/52${esc(p.tel)}?text=${encodeURIComponent(rTexto(p,t))}">WhatsApp · mensaje ${t+1}</a>`)}
     return `<div class="rp2"><div class="q"><button class="nm" data-f="${esc(p.tel)}">${esc(nom(p.nombre)||"(sin nombre)")}</button><small>${esc(p.detalle||"")}</small>${chips.join("")}</div>
       <div class="ac">${acc}<button class="x" data-rsp="${esc(p.tel)}" data-n="${esc(p.nombre||"")}" data-pre="no" title="Anota el motivo y ya no se le vuelve a escribir">Ya no le interesa</button></div></div>`}).join("")||`<p class="ay" style="padding:0 18px 18px">Nadie en este grupo 🎉</p>`)}
@@ -612,7 +625,7 @@ $("rLista").onclick=async e=>{if(abrirFicha(e))return;
     await fetch(API+`/admin/recordatorios/${q.dataset.q}/quitar`,{method:"POST",headers:H()});return cargarRec()}
   const a=e.target.closest("a[data-rt]");if(!a)return;a.classList.add("sent");a.textContent="Enviado ✓";
   fetch(API+`/admin/recordatorios/${a.dataset.rt}/enviado?grupo=${R_G}`,{method:"POST",headers:H()}).then(()=>setTimeout(cargarRec,1500)).catch(()=>{})};
-$("rZoeBtn").onclick=async()=>{const l=RD.grupos[R_G].lista.filter(p=>p.toca_hoy);
+$("rZoeBtn").onclick=async()=>{const l=RD.grupos[R_G].lista.filter(p=>p.toca_hoy&&(p.ventana||RD.plantilla_zoe));
   if(!confirm(`Zoe le mandará su recordatorio a ${l.length} persona${l.length===1?"":"s"} de «${RD.grupos[R_G].titulo}». ¿Continuar?`))return;
   const btns=[$("rZoeBtn"),...$("rLista").querySelectorAll("button[data-zt]")].filter(b=>b.id==="rZoeBtn"||l.some(p=>p.tel===b.dataset.zt));
   await mandarZoe("recordatorio",R_G,l.map(p=>({tel:p.tel,texto:rTexto(p,Math.min(p.toques,RD.max_toques-1))})),$("rMsg2"),btns);setTimeout(cargarRec,2500)};
@@ -911,12 +924,12 @@ function pintarPrem(){let et="";
   $("premF").innerHTML=F.map(([k,t,n])=>`<button data-pf="${k}" class="${PREM_F===k?"on":""}">${t} <i class="${n?"":"cero"}">${n}</i></button>`).join("");
   const l=C.filter(c=>!PREM_F||(PREM_F==="cerca"?c.pct>=.7&&c.faltan>0:c.dinamica==="Bienvenida"));
   selQuien("pQuien",PREM.plantilla_zoe,"avance de premios");const env=l.filter(c=>!c.no_recordar&&c.faltan>0);
-  $("pZoe").hidden=!(QUIEN==="zoe"&&env.length);$("pZoeBtn").textContent=`🤖 Mandar su avance con Zoe a ${env.length===1?"1 chofer":"los "+env.length+" choferes"} de esta lista`;
+  $("pZoe").hidden=!(QUIEN==="zoe"&&env.length&&PREM.plantilla_zoe);$("pZoeBtn").textContent=`🤖 Mandar su avance con Zoe a ${env.length===1?"1 chofer":"los "+env.length+" choferes"} de esta lista`;
   $("premLista").innerHTML=l.map(c=>{const col=c.pct>=.7?COL.sigue:c.pct>=.4?COL.s1:"#98A2B3";
     return `<div class="pr"><div class="q"><button class="nm" data-f="${esc(c.tel)}">${esc(nom(c.nombre))}</button> <span class="ch">${esc(c.etapa)} · ${PRM_ICO[c.dinamica.split(" (")[0]]||""} ${esc(c.dinamica)}</span>
       <small>Lleva ${miles(c.lleva)} de ${miles(c.meta)} viajes${c.faltan?` · le faltan <b style="color:var(--ink)">${miles(c.faltan)}</b>`:" · ✅ ya lo alcanzó"}${c.dias?` · quedan ${c.dias} días`:""} → ${esc(c.premio)}</small>
       <div class="bar" style="background:#F2F4F7;max-width:420px"><i style="width:${Math.max(2,c.pct*100)}%;background:${col}"></i></div></div>
-      ${c.no_recordar?`<span class="chip no">Ya no le interesa</span>`:QUIEN==="zoe"?`<button class="sm" data-zt="${esc(c.tel)}">🤖 Mandar con Zoe</button>`:`<a class="wa" target="_blank" rel="noopener" data-pc="${esc(c.tel)}" href="https://wa.me/52${esc(c.tel)}?text=${encodeURIComponent(msgPremio(c))}">Recordarle su premio</a>`}</div>`}).join("")
+      ${c.no_recordar?`<span class="chip no">Ya no le interesa</span>`:QUIEN==="zoe"&&PREM.plantilla_zoe?`<button class="sm" data-zt="${esc(c.tel)}">🤖 Mandar con Zoe</button>`:`<a class="wa" target="_blank" rel="noopener" data-pc="${esc(c.tel)}" href="https://wa.me/52${esc(c.tel)}?text=${encodeURIComponent(msgPremio(c))}">Recordarle su premio</a>`}</div>`}).join("")
     ||`<p class="empty">${C.length?"Nadie en este filtro.":"Sube el reporte de DiDi para ver el avance de cada chofer."}</p>`}
 function msgPremio(c){const n=nom(c.nombre).split(" ")[0]||"";
   if(c.dinamica==="Bienvenida")return `Hola ${n} 👋 ${FIRMA} Llevas ${miles(c.lleva)} viajes desde tu alta 🚗 Te faltan ${miles(c.faltan)} en ${c.dias} días para tu premio de Bienvenida: ${c.premio} 🎁 ¿Te paso los retos de 4 horas de hoy?`;
@@ -945,9 +958,9 @@ const btnRsp=(tel,nombre,pre)=>`<button class="l sm" data-rsp="${esc(tel)}" data
 let QUIEN="jesus";try{QUIEN=localStorage.getItem("zeQuien")||"jesus"}catch(e){}
 function selQuien(id,plantilla,tipo){const el=$(id);if(!el)return;
   el.innerHTML=`<div class="row" style="gap:10px"><b style="font-size:14px">¿Quién lo manda?</b><div class="opts">${[["jesus","👤 Jesús (abre tu WhatsApp)"],["zoe","🤖 Zoe (lo manda sola)"]].map(([k,t])=>`<label><input type="radio" name="q_${id}" value="${k}"${QUIEN===k?" checked":""}><span>${t}</span></label>`).join("")}</div></div>`+
-    (QUIEN==="zoe"?`<p class="sub" style="margin-top:6px">Zoe lo manda desde su número y sigue la plática si le contestan. Si la persona le escribió en las últimas 24 h, manda tu texto tal cual (<span class="chip sigue">texto</span>); si no, WhatsApp solo deja mandar la plantilla aprobada por Meta${plantilla?` (<span class="chip pendiente">plantilla</span>, ya configurada ✓)`:` — <b>todavía no hay plantilla de ${tipo} configurada</b>, así que a esas personas mándales tú`}.</p>`:"")}
+    (QUIEN==="zoe"?`<p class="sub" style="margin-top:6px">Zoe lo manda desde su número y sigue la plática si le contestan. Si la persona le escribió en las últimas 24 h, manda tu texto tal cual (<span class="chip sigue">texto</span>); si no, WhatsApp solo deja mandar la plantilla aprobada por Meta${plantilla?` (<span class="chip pendiente">plantilla</span>, ya configurada ✓)`:` — <b>la plantilla de ${tipo} todavía no está aprobada</b> (créala en «📨 Plantillas de WhatsApp para Zoe», en Recordatorios); mientras, a esas personas mándales tú`}.</p>`:"")}
 document.addEventListener("change",e=>{const i=e.target;if(!i.name||!i.name.startsWith("q_"))return;QUIEN=i.value;try{localStorage.setItem("zeQuien",QUIEN)}catch(_){};
-  if(RD)pintarRec();if(PREM)pintarPrem()});
+  if(RD)pintarRec();if(PREM)pintarPrem();if(PL)pintarPl()});
 async function mandarZoe(tipo,grupo,mensajes,msgEl,btns){if(!mensajes.length)return;
   btns.forEach(b=>{b.disabled=true;b.dataset.t0=b.textContent;b.textContent="Enviando…"});
   let d={};try{const r=await fetch(API+"/admin/zoe/enviar",{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify({tipo,grupo,mensajes})});d=await r.json();if(!r.ok)throw d}
@@ -956,6 +969,31 @@ async function mandarZoe(tipo,grupo,mensajes,msgEl,btns){if(!mensajes.length)ret
   btns.forEach(b=>{const x=(d.resultados||[]).find(r=>r.tel===b.dataset.zt);if(x){b.textContent=x.ok?`✓ Zoe lo mandó (${x.via})`:"No se mandó";b.title=x.motivo||"";b.classList.toggle("sent",x.ok)}else{b.disabled=false;b.textContent=b.dataset.t0}});
   msgEl.innerHTML=(bien.length?`✓ Zoe mandó ${bien.length} mensaje${bien.length===1?"":"s"}.`:"")+(mal.length?` ${mal.length} no se mandaron: ${[...new Set(mal.map(x=>x.motivo))].map(esc).join("; ")}.`:"");
   msgEl.className="msg "+(mal.length?"err":"ok")}
+
+// ===== Plantillas de WhatsApp (para que Zoe escriba primero) =====
+let PL=null;
+const PL_ST={APPROVED:["sigue","✓ Aprobada: Zoe ya la usa"],PENDING:["pendiente","⏳ En revisión de Meta"],IN_APPEAL:["pendiente","⏳ En apelación"],
+  REJECTED:["no","✕ Rechazada"],PAUSED:["no","Pausada por Meta"],DISABLED:["no","Desactivada por Meta"],NO_EXISTE:["","No creada todavía"]};
+async function cargarPl(forzar){const r=await fetch(API+"/admin/plantillas",{headers:H()});if(!r.ok){$("plBox").hidden=true;return}PL=await r.json();pintarPl()}
+function pintarPl(){const P=PL,falta=P.plantillas.some(t=>t.status!=="APPROVED");$("plBox").hidden=!(QUIEN==="zoe"||falta);
+  let h="";
+  if(!P.conectado)h+=`<p class="msg err">Zoe todavía no tiene WhatsApp conectado en el servidor (falta WA_TOKEN).</p>`;
+  else if(P.necesita_waba&&!P.waba_id)h+=`<div style="margin-top:12px;background:#F9FAFB;border:1px solid var(--ln);border-radius:12px;padding:12px">
+    <b style="font-size:14px">Paso 1 · ID de la cuenta de WhatsApp Business</b>
+    <p class="sub">Entra a <b>business.facebook.com</b> → WhatsApp Manager → Configuración de la cuenta. Copia el <b>Identificador de la cuenta de WhatsApp Business</b> (solo números; no es el del número de teléfono).</p>
+    <div class="row" style="margin-top:8px"><input type="text" id="plWaba" inputmode="numeric" placeholder="Ej. 104857392847561"><button id="plWabaOk">Guardar</button></div></div>`;
+  h+=P.plantillas.map(t=>{const [c,txt]=PL_ST[t.status]||["",t.status],puede=P.conectado&&(!P.necesita_waba||P.waba_id)&&!t.desde_env&&["NO_EXISTE","REJECTED"].includes(t.status);
+    return `<div class="pr"><div class="q"><b>${esc(t.titulo)}</b> <span class="chip ${c}">${esc(txt)}</span><small>${esc(t.nombre)} · ${t.categoria==="UTILITY"?"Utilidad":"Marketing"}${t.motivo?" · Motivo: "+esc(t.motivo):""}</small>
+      <small style="white-space:pre-wrap;background:#F9FAFB;border-radius:8px;padding:8px;margin-top:6px;color:#344054">${esc(t.cuerpo)}</small></div>
+      ${puede?`<button data-pl="${t.clave}">${t.status==="REJECTED"?"Volver a mandar a Meta":"Crear en Meta"}</button>`:""}</div>`}).join("");
+  $("plC").innerHTML=h}
+$("plC").onclick=async e=>{const b=e.target.closest("[data-pl],#plWabaOk");if(!b)return;b.disabled=true;$("plMsg").textContent="";
+  const r=b.id==="plWabaOk"?await fetch(API+"/admin/plantillas/waba",{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify({waba_id:$("plWaba").value})})
+    :await fetch(API+`/admin/plantillas/${b.dataset.pl}/crear`,{method:"POST",headers:H()});
+  const d=await r.json().catch(()=>({}));b.disabled=false;
+  if(!r.ok){$("plMsg").textContent=d.detail||"No se pudo.";$("plMsg").className="msg err";return}
+  PL=d;pintarPl();if(b.dataset.pl){$("plMsg").textContent="✓ Enviada a Meta. Cuando la aprueben, Zoe la usa sola; toca «Revisar» más tarde.";$("plMsg").className="msg ok"}};
+$("plRev").onclick=async()=>{$("plRev").disabled=true;await cargarPl(true);$("plRev").disabled=false;cargarRec()};
 // ===== Presupuesto =====
 const $$=n=>"$"+Math.round(Number(n)||0).toLocaleString("es-MX");
 const num=v=>parseFloat(String(v).replace(/[^\d.]/g,""))||0;

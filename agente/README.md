@@ -145,6 +145,11 @@ Datos y fotos quedan en `/var/lib/zona-este/`.
 
 ## 5. Plantilla de recordatorio (Meta)
 
+**Lo más fácil: desde el panel.** En *Recordatorios → 📨 Plantillas de WhatsApp para Zoe* pega una vez el ID de la cuenta de
+WhatsApp Business (WABA ID; con 360dialog no hace falta) y toca **Crear en Meta**. Se crean `recordatorio_registro_ze` y
+`avance_premio_ze`; cuando Meta las aprueba, Zoe las usa sola sin tocar `.env`. El token de Meta necesita el permiso
+`whatsapp_business_management`. Si prefieres hacerlo a mano:
+
 WhatsApp solo permite escribir primero a alguien que no te ha escrito en 24 horas usando una **plantilla aprobada**. Crea en WhatsApp Manager una plantilla de tipo *Utility*, idioma español (México), por ejemplo:
 
 > Hola {{1}}, soy Zoe de Aliado Zona Este. ¿Pudiste llenar tu registro oficial de DiDi? Aquí está la liga: {{2}}. Si tienes dudas, responde este mensaje y te ayudamos.
