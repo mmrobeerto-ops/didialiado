@@ -195,10 +195,28 @@ button.sm{padding:6px 11px;font-size:12.5px}
 .ptab td:first-child{white-space:nowrap}.ptab tr.e td{background:#F9FAFB;font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:#475467}
 .rs td{vertical-align:top}.rs td small{display:block;color:#667085;font-size:12px}
 #rsMd{z-index:60}
+/* Fondo ejecutivo */
+.top{background:#0B1220}
+.hero{background:#0B1220 url(img/panel-fondo.svg) center bottom/cover no-repeat;color:#fff;padding:26px 20px 92px;position:relative}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,18,32,.82),rgba(11,18,32,.25) 60%,rgba(11,18,32,.1));pointer-events:none}
+.hero .hw{position:relative;z-index:1}
+.hero small{color:#FDBA8C;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.hero h1{font-size:30px;line-height:1.15;margin:6px 0 6px;letter-spacing:-.01em}
+.hero p{color:#D0D5DD;font-size:14.5px;max-width:560px}
+.hero+.w{margin-top:-70px;position:relative;z-index:2}
+.hero #demoBar{background:rgba(0,0,0,.55)!important;backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);margin:16px 0 0!important;max-width:760px}
+.hero+.w .toast:empty{display:none}
+.hero+.w #vDia>.exh:first-child{margin-top:0}.hero+.w #vDia>.exh:first-child h2{color:#fff}.hero+.w #vDia>.exh:first-child .sub{color:#D0D5DD}
+.exe>div{box-shadow:0 8px 24px rgba(16,24,40,.08)}
+body.out{background:#0B1220 url(img/panel-fondo.svg) center/cover no-repeat fixed;min-height:100vh}
+body.out .top{background:transparent;position:static}
+body.out #login{background:rgba(255,255,255,.96);backdrop-filter:blur(8px);box-shadow:0 20px 60px rgba(0,0,0,.35);margin-top:12vh}
+body.out #login::before{content:"Panel de operación";display:block;font-size:22px;font-weight:700;margin-bottom:4px}
+@media(max-width:640px){.hero{padding:20px 16px 84px}.hero h1{font-size:24px}.hero+.w{margin-top:-66px}}
 
 </style>
 </head>
-<body>
+<body class="out">
   <header class="top"><div class="hw">
     <div class="tr">
       <div class="brand"><span class="lg">ZE</span><div><b>Zona Este · Panel ejecutivo</b><small>Aliado Autorizado DiDi · Tijuana</small></div></div>
@@ -206,6 +224,7 @@ button.sm{padding:6px 11px;font-size:12.5px}
     </div>
     <nav class="sec" id="secs" hidden><button class="on" data-s="dia">Resumen y seguimiento</button><button data-s="prem">Premios</button><button data-s="resp">Respuestas</button><button data-s="rec">Recordatorios</button><button data-s="cuentas">Cuentas</button><button data-s="fotos">Muro</button><button data-s="pres">Presupuesto</button></nav>
   </div></header>
+<section class="hero" id="hero" hidden><div class="hw"><small id="hSal">Buen día</small><h1>Panel de operación</h1><p id="hSub">Aliado Autorizado DiDi · Zona Este, Tijuana</p></div></section>
 <div class="w">
   <div id="demoBar" hidden style="background:#000;color:#fff;border-radius:16px;padding:12px 16px;margin-bottom:14px;font-size:14px"><b>Demo con datos de ejemplo.</b> Los nombres, números y cifras son ficticios; el panel real funciona igual con el reporte de DiDi. Los botones de WhatsApp solo muestran el mensaje.</div>
 
@@ -420,7 +439,7 @@ if(new URLSearchParams(location.search).has("demo")){(()=>{
     if(m!=="GET")return ok({ok:true,enviados:0});
     return ok({detail:"No disponible en la demo"},404)};
   try{sessionStorage.setItem("zeAdmin","demo")}catch(e){}
-  document.addEventListener("DOMContentLoaded",()=>{document.getElementById("demoBar").hidden=false;document.title="Demo · Panel del equipo · Zona Este"});
+  document.addEventListener("DOMContentLoaded",()=>{const db=document.getElementById("demoBar");db.hidden=false;document.querySelector(".hero .hw").appendChild(db);document.title="Demo · Panel del equipo · Zona Este"});
   // En la demo no se abre WhatsApp ni se llama a números de ejemplo: se muestra el mensaje
   document.addEventListener("click",e=>{const a=e.target.closest("a.wa,a.tel");if(!a)return;e.preventDefault();
     const t=new URL(a.href).searchParams.get("text");alert(t?"Mensaje que se abriría en WhatsApp:\n\n"+t:"En el panel real este botón abre la llamada.")},true);
@@ -438,7 +457,7 @@ async function cargar(){
   const r=await fetch(API+"/admin/equipo",{headers:H()});
   if(r.status===401){salir();$("lMsg").textContent="Clave incorrecta.";$("lMsg").className="msg err";return}
   if(!r.ok){$("grid").innerHTML=`<div class="empty">No hay conexión con el agente (error ${r.status}).</div>`;return}
-  LISTA=await r.json();$("login").hidden=true;$("app").hidden=false;$("hAct").hidden=false;$("secs").hidden=false;pintar();if(!$("vDia").hidden){cargarDia();cargarControl()}
+  LISTA=await r.json();$("login").hidden=true;$("app").hidden=false;$("hAct").hidden=false;$("secs").hidden=false;heroOn(true);pintar();if(!$("vDia").hidden){cargarDia();cargarControl()}
 }
 function pintar(){
   const l=LISTA.filter(x=>!FILTRO||x.estado===FILTRO);
@@ -465,7 +484,10 @@ $("grid").onclick=async e=>{
 };
 $("tabs").onclick=e=>{const b=e.target.closest("button[data-f]");if(!b)return;FILTRO=b.dataset.f;[...$("tabs").querySelectorAll("[data-f]")].forEach(x=>x.classList.toggle("on",x===b));pintar()};
 $("recargar").onclick=cargar;
-function salir(){KEY="";try{sessionStorage.removeItem("zeAdmin")}catch(e){};$("app").hidden=true;$("login").hidden=false;$("hAct").hidden=true;$("secs").hidden=true}
+function heroOn(on){document.body.classList.toggle("out",!on);$("hero").hidden=!on;if(!on)return;
+  const h=new Date().getHours();$("hSal").textContent=h<12?"Buenos días":h<19?"Buenas tardes":"Buenas noches";
+  $("hSub").textContent=new Date().toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"long"})+" · Aliado Autorizado DiDi · Zona Este, Tijuana"}
+function salir(){heroOn(false);KEY="";try{sessionStorage.removeItem("zeAdmin")}catch(e){};$("app").hidden=true;$("login").hidden=false;$("hAct").hidden=true;$("secs").hidden=true}
 $("salir").onclick=salir;$("salir2").onclick=salir;$("xls").onchange=()=>{if($("xls").files[0])$("subir").click()};
 $("entrar").onclick=()=>{KEY=$("key").value.trim();if(!KEY)return;try{sessionStorage.setItem("zeAdmin",KEY)}catch(e){};cargar()};
 $("key").onkeydown=e=>{if(e.key==="Enter")$("entrar").click()};
