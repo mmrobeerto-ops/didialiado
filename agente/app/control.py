@@ -17,7 +17,7 @@ from datetime import date, timedelta
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from . import db, herramientas, motivos, plantillas, presupuesto, recordatorios, seguimiento
+from . import db, herramientas, motivos, plantillas, validacion, presupuesto, recordatorios, seguimiento
 from .config import CFG
 from .cuentas import lunes_de, mes_de_semana
 from .equipo import _admin
@@ -421,7 +421,7 @@ def ficha(tel: str) -> dict:
             "grupo": d and d["grupo"], "detalle": d and d["detalle"], "promo": d and d["promo"],
             "semanas": semanas[-12:], "notas": notas_de(tel), "contactos": cont, "mensajes": list(reversed(msgs)),
             "con_jesus": db.en_pausa(tel), "no_recordar": fuera,
-            "respuestas": motivos.de(tel), "premio": avance_premio(tel) if c else None}
+            "respuestas": motivos.de(tel), "validaciones": validacion.de(tel), "placa": validacion.placa_de(tel), "premio": avance_premio(tel) if c else None}
 
 
 # ---------- rutas ----------

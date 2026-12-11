@@ -40,7 +40,8 @@ SCHEMAS = [
          "nombre": {"type": "string", "description": "Nombre de la persona"},
          "zona": {"type": "string", "description": "Tijuana (colonia si la dijo), Tecate o Rosarito"},
          "tiene_auto": {"type": "string", "enum": ["Sí", "No", "No sabe"]},
-         "notas": {"type": "string", "description": "Datos útiles: modelo del auto, si ya manejó en otra app, cuenta inactiva, horario preferido"}},
+         "notas": {"type": "string", "description": "Datos útiles: modelo del auto, si ya manejó en otra app, cuenta inactiva, horario preferido"},
+         "placa": {"type": "string", "description": "Placa del auto, solo si la persona la dio (sirve para que Jesús valide su registro con DiDi)"}},
          "required": ["nombre", "zona", "tiene_auto"]}},
     {"name": "consultar_mis_viajes",
      "description": "Consulta los viajes, la etapa y el avance hacia el siguiente premio de la persona que está escribiendo (según su número de WhatsApp). No recibe parámetros.",
@@ -170,7 +171,7 @@ def lealtad(meses: dict[str, int], hoy: date | None = None) -> dict:
             "premio": PREMIOS["cupon"]}
 
 
-def registrar_interesado(tel: str, nombre: str, zona: str, tiene_auto: str, notas: str = "") -> dict:
+def registrar_interesado(tel: str, nombre: str, zona: str, tiene_auto: str, notas: str = "", placa: str = "") -> dict:
     ahora = time.time()
     with db.conexion() as con:
         con.execute(
@@ -178,6 +179,12 @@ def registrar_interesado(tel: str, nombre: str, zona: str, tiene_auto: str, nota
                ON CONFLICT(tel) DO UPDATE SET nombre=excluded.nombre, zona=excluded.zona, tiene_auto=excluded.tiene_auto,
                notas=TRIM(COALESCE(interesados.notas,'') || ' ' || excluded.notas), actualizado=excluded.actualizado""",
             (tel, nombre, zona, tiene_auto, notas, ahora, ahora))
+    placa = "".join(c for c in (placa or "").upper() if c.isalnum())[:10]
+    if placa:
+        from . import validacion
+        validacion.iniciar()
+        with db.conexion() as con:
+            con.execute("UPDATE interesados SET placa=? WHERE tel=?", (placa, tel))
     return {"ok": True, "mensaje": "Interesado guardado. Jesús lo verá en su panel."}
 
 
