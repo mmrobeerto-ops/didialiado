@@ -90,6 +90,12 @@ def lista(ahora: float | None = None) -> dict:
                 "toca_hoy": toques < MAX_TOQUES and (not ultimo or ahora - ultimo >= DIAS_ENTRE_TOQUES * DIA),
             })
             grupos[p["grupo"]]["lista"].append(p)
+    from . import validacion
+    val = validacion.ultimas()
+    for g in grupos.values():
+        for p in g["lista"]:
+            v = val.get(p["tel"])
+            p["validacion"] = {"resultado": v["resultado"], "tipo_txt": v["tipo_txt"], "dias": v["dias_sin_conexion"]} if v else None
     for g in grupos.values():  # primero a quien le toca hoy, luego los que tienen menos mensajes
         g["lista"].sort(key=lambda p: (not p["toca_hoy"], p["toques"], -(p["desde"] or 0)))
     return {"grupos": grupos, "liga": CFG.registro_url, "plantilla_zoe": bool(plantillas.activa("seguimiento")), "plantilla_premio": bool(plantillas.activa("avance")), "max_toques": MAX_TOQUES, "dias_entre_toques": DIAS_ENTRE_TOQUES,

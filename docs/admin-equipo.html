@@ -194,7 +194,10 @@ button.sm{padding:6px 11px;font-size:12.5px}
 .mdc select{width:100%;border:1.5px solid var(--ln);border-radius:12px;padding:10px;font:inherit;font-size:14.5px;background:#fff}
 .ptab td:first-child{white-space:nowrap}.ptab tr.e td{background:#F9FAFB;font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:#475467}
 .rs td{vertical-align:top}.rs td small{display:block;color:#667085;font-size:12px}
-#rsMd{z-index:60}
+#rsMd{z-index:60}#vaMd{z-index:60}
+.vg td{vertical-align:top}.vg td:first-child{font-weight:700;color:var(--or);width:34px;font-size:18px}
+.gls dt{font-weight:700;margin-top:10px;font-size:14px}.gls dd{color:#475467;font-size:13.5px}
+.opts.g2 span{font-size:13.5px;padding:7px 11px}
 /* Fondo ejecutivo */
 .top{background:#0B1220}
 .hero{background:#0B1220 url(img/panel-fondo.svg) center bottom/cover no-repeat;color:#fff;padding:26px 20px 92px;position:relative}
@@ -203,7 +206,7 @@ button.sm{padding:6px 11px;font-size:12.5px}
 .hero small{color:#FDBA8C;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .hero h1{font-size:30px;line-height:1.15;margin:6px 0 6px;letter-spacing:-.01em}
 .hero p{color:#D0D5DD;font-size:14.5px;max-width:560px}
-.hero+.w{margin-top:-70px;position:relative;z-index:2}
+.hero+.w{margin-top:-70px;position:relative}
 .hero #demoBar{background:rgba(0,0,0,.55)!important;backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);margin:16px 0 0!important;max-width:760px}
 .hero+.w .toast:empty{display:none}
 .hero+.w #vDia>.exh:first-child{margin-top:0}.hero+.w #vDia>.exh:first-child h2{color:#fff}.hero+.w #vDia>.exh:first-child .sub{color:#D0D5DD}
@@ -299,6 +302,30 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
         <p class="sub" style="margin-top:4px">WhatsApp (Meta) solo deja que Zoe le escriba <b>primero</b> a alguien que no le ha escrito en las últimas 24 horas con una <b>plantilla aprobada</b>. Créalas aquí con un botón: Meta las revisa (normalmente en minutos, a veces hasta 24 h) y en cuanto las aprueba Zoe las usa sola.</p>
         <div id="plC"></div><div class="msg" id="plMsg"></div>
       </div>
+      <div class="box" id="vaBox">
+        <div class="row" style="justify-content:space-between"><b>🔎 Validar leads con el chatbot de DiDi</b><span class="sub" id="vaRes"></span></div>
+        <p class="sub" style="margin-top:4px">Antes de invertirle tiempo a alguien, valídalo con el chatbot de DiDi para promotores y anota aquí lo que contestó. Si sale <b>sin potencial</b> (ya activo, consultado por otra persona o no aprobó antecedentes) deja de aparecer en recordatorios y en ¿A quién llamo hoy?. <b>Aquí solo se guarda el resultado: nunca la CURP, el INE ni las fotos.</b></p>
+        <details class="tips"><summary>📋 Cómo usar el chatbot (4 formas de validar)</summary>
+          <div class="tw"><table class="vg"><thead><tr><th>#</th><th>Tipo de check</th><th>Qué le mandas al chatbot</th></tr></thead><tbody>
+            <tr><td>1</td><td>Foto de la persona</td><td>Foto del rostro de la persona con el texto <b>check 1</b> (con la persona enfrente y su permiso).</td></tr>
+            <tr><td>2</td><td>Foto del documento (INE o CURP)</td><td>Foto del INE o de la CURP con el texto <b>check 2</b>. Solo en persona, nunca por el chat de Zoe.</td></tr>
+            <tr><td>3</td><td>Placa del vehículo</td><td><b>check 3</b> y la placa, por ejemplo <code>check 3 ABC123D</code>. Zoe puede preguntar la placa y aparece en la ficha.</td></tr>
+            <tr><td>4</td><td>Número de CURP</td><td><b>check 4</b> y la CURP, por ejemplo <code>check 4 GAXJ900101HBCLRS09</code>.</td></tr>
+          </tbody></table></div>
+          <p class="sub" style="margin:8px 0 10px">El chatbot contesta algo como «Cliente potencial, Nuevo» o «Lead potencial, DiDi Express, exconductor con 415 días sin conexión». Pégalo en el formulario y se llena solo.</p>
+        </details>
+        <details class="tips"><summary>📖 Glosario de DiDi</summary><dl class="gls" style="padding-bottom:10px">
+          <dt>Potential Lead (lead potencial)</dt><dd>Vale la pena seguir reclutándolo: no registrados, exconductores o inactivos, registros pausados o atascados.</dd>
+          <dt>Not Potential Lead (sin potencial)</dt><dd>No vale la pena: ya está activo, otra persona lo consultó hace poco o no aprobó la verificación de antecedentes.</dd>
+          <dt>Exdriver / Churned (exconductor)</dt><dd>Hizo su primer viaje, pero lleva 28 días o más sin viajes completados. Se puede reactivar.</dd>
+          <dt>DFT (Driver First Trip)</dt><dd>Terminó su registro e hizo su primer viaje. «Completar el DFT» = hacer el primer viaje.</dd>
+          <dt>BGC (Background Check)</dt><dd>Verificación de antecedentes penales y laborales. Si sale rechazada es definitiva: el promotor no la puede cambiar.</dd>
+          <dt>INE</dt><dd>Credencial para votar; trae impresas la CURP y la clave de elector.</dd>
+          <dt>CURP</dt><dd>Clave de 18 caracteres impresa en el INE. Es el dato que usa el sistema de DiDi.</dd>
+          <dt>Estados del registro</dt><dd>Documentación no iniciada · incompleta (Incomplete) · en revisión (Under Review) · rechazada (Rejected) · en verificación de BGC o no aprobado.</dd>
+        </dl></details>
+        <div class="row" style="margin-top:12px"><input type="text" id="vaTel" inputmode="numeric" placeholder="Celular de la persona que validaste"><button id="vaNueva">🔎 Anotar validación</button></div>
+      </div>
       <div class="pills" id="rGr"></div>
       <div class="box">
         <div class="row" style="justify-content:space-between"><b id="rTplT">Mensajes</b><button class="l" id="rRest" style="padding:6px 12px;font-size:13px">Restaurar texto</button></div>
@@ -347,6 +374,7 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
       </div>
     </div>
 
+    <div class="md" id="vaMd" hidden><div class="mdc" id="vaC"></div></div>
     <div class="md" id="rsMd" hidden><div class="mdc" id="rsC"></div></div>
     <div id="tt" hidden></div>
 
@@ -421,6 +449,17 @@ if(new URLSearchParams(location.search).has("demo")){(()=>{
     if(p.endsWith("/admin/recordatorios"))return ok(D.rec);
     if(p.endsWith("/admin/respuestas"))return ok(D.resp);
     if(p.endsWith("/admin/premios"))return ok(D.prem);
+    if(p.endsWith("/admin/validacion/leer")){const t=JSON.parse(o.body).texto.toLowerCase(),d={};
+      if(/(no|not|sin)\s+(potencial|potential)/.test(t)){d.tipo=/bgc|antecedente/.test(t)?"bgc":/activo/.test(t)?"activo":/consultad/.test(t)?"consultado":"otro_sin"}
+      else if(/potencial|potential/.test(t))d.tipo=/exconductor|inactivo/.test(t)?"exconductor":/pausad|atascad/.test(t)?"atascado":/nuevo/.test(t)?"nuevo":"otro_potencial";
+      const m=t.match(/(\d+)\s*d[ií]as/);if(m)d.dias_sin_conexion=+m[1];if(/didi express/.test(t))d.producto="DiDi Express";return ok(d)}
+    if(p.endsWith("/admin/validaciones")){D.va=D.va||{personas:0,potenciales:0};return ok(D.va)}
+    if((x=p.match(/\/admin\/conductor\/(\d+)\/validacion$/))){const b=JSON.parse(o.body),f=D.fichas[x[1]],pot=["nuevo","exconductor","atascado","otro_potencial"].includes(b.tipo);
+      const T={nuevo:"Nuevo (no registrado)",exconductor:"Exconductor / inactivo",atascado:"Registro pausado o atascado",otro_potencial:"Otro",activo:"Ya es conductor activo",consultado:"Ya lo consultó otra persona",bgc:"No aprobó antecedentes (BGC)",otro_sin:"Otro"};
+      const v={id:++nid,resultado:pot?"potencial":"sin_potencial",resultado_txt:pot?"Lead potencial":"Sin potencial",tipo:b.tipo,tipo_txt:T[b.tipo],check_tipo:b.check_tipo,check_txt:b.check_tipo?VA_CHK[b.check_tipo].slice(4):"",dias_sin_conexion:b.dias_sin_conexion,producto:b.producto,respuesta_bot:b.respuesta_bot,creado:Date.now()/1000};
+      if(f){(f.validaciones=f.validaciones||[]).unshift(v);if(b.placa)f.placa=b.placa.toUpperCase()}
+      Object.values(D.rec.grupos).forEach(g=>g.lista.forEach(y=>{if(y.tel===x[1])y.validacion={resultado:v.resultado,tipo_txt:v.tipo_txt,dias:v.dias_sin_conexion}}));
+      D.va=D.va||{personas:0,potenciales:0};D.va.personas++;if(pot)D.va.potenciales++;return ok({ok:true})}
     if(p.includes("/admin/plantillas")){D.pl=D.pl||{proveedor:"meta",conectado:true,waba_id:"",necesita_waba:true,plantillas:[
         {clave:"seguimiento",nombre:"recordatorio_registro_ze",status:"NO_EXISTE",motivo:"",titulo:"Recordatorio de registro",categoria:"UTILITY",cuerpo:"Hola {{1}} 👋 Soy Zoe de Aliado Zona Este, tu aliado de DiDi. Tu registro para manejar con DiDi sigue pendiente. Puedes terminarlo aquí: {{2}}\n\n¿Te ayudamos a terminarlo? Contesta este mensaje. Si ya no te interesa, respóndeme NO y no te volvemos a escribir."},
         {clave:"avance",nombre:"avance_premio_ze",status:"NO_EXISTE",motivo:"",titulo:"Avance hacia el premio",categoria:"MARKETING",cuerpo:"¡Hola {{1}}! 🚗 Llevas {{2}}. Te faltan {{3}} para {{4}}. ¡Tú puedes! 💪 Pregúntale a Zoe por tu avance cuando quieras. Si no quieres estos avisos, responde BAJA."}]};
@@ -608,7 +647,7 @@ async function cargarRec(){
   RD=await r.json();
   $("rHoy").textContent=RD.pendientes_hoy?`Hoy te tocan ${RD.pendientes_hoy} mensaje${RD.pendientes_hoy===1?"":"s"}`:"Hoy no te toca escribirle a nadie 🎉";
   if(!R_G)R_G=Object.keys(RD.grupos).find(g=>RD.grupos[g].lista.some(p=>p.toca_hoy))||"listo";
-  if(!PL)cargarPl();
+  if(!PL)cargarPl();cargarVa();
   pintarRec()}
 function pintarRec(){
   $("rGr").innerHTML=Object.entries(RD.grupos).map(([g,v])=>{const n=v.lista.filter(p=>p.toca_hoy).length;
@@ -625,6 +664,7 @@ function pintarRec(){
     if(p.respondio)chips.push(`<span class="ch v">💬 Ya contestó</span>`);
     if(p.con_jesus)chips.push(`<span class="ch">⏸ Lo atiendes tú (Zoe en pausa)</span>`);
     if(p.desde)chips.push(`<span class="ch g">Interesado ${rHace(p.desde)}</span>`);
+    if(p.validacion)chips.push(`<span class="chip ${p.validacion.resultado==="potencial"?"sigue":"no"}">${p.validacion.resultado==="potencial"?"✓ Potencial":"Sin potencial"} · ${esc(p.validacion.tipo_txt)}${p.validacion.dias?` (${p.validacion.dias} días sin conexión)`:""}</span>`);
     let acc;
     if(p.toques>=max)acc=`<a class="tel" href="tel:+52${esc(p.tel)}">📞 Llámale</a>`;
     else{const espera=!p.toca_hoy&&p.ultimo?Math.max(1,Math.ceil(RD.dias_entre_toques-(Date.now()/1000-p.ultimo)/86400)):0;
@@ -633,7 +673,7 @@ function pintarRec(){
         :QUIEN==="zoe"?`<span class="chip ${p.ventana?"sigue":"pendiente"}" title="${p.ventana?"Escribió en las últimas 24 h: va tu texto":"No ha escrito en 24 h: va la plantilla de Meta"}">${p.ventana?"texto":"plantilla"}</span> <button class="sm${espera?" l":""}" data-zt="${esc(p.tel)}" data-ti="${t}">🤖 Mandar con Zoe · mensaje ${t+1}</button>`
         :`<a class="wa${espera?" ol":""}" target="_blank" rel="noopener" data-rt="${esc(p.tel)}" href="https://wa.me/52${esc(p.tel)}?text=${encodeURIComponent(rTexto(p,t))}">WhatsApp · mensaje ${t+1}</a>`)}
     return `<div class="rp2"><div class="q"><button class="nm" data-f="${esc(p.tel)}">${esc(nom(p.nombre)||"(sin nombre)")}</button><small>${esc(p.detalle||"")}</small>${chips.join("")}</div>
-      <div class="ac">${acc}<button class="x" data-rsp="${esc(p.tel)}" data-n="${esc(p.nombre||"")}" data-pre="no" title="Anota el motivo y ya no se le vuelve a escribir">Ya no le interesa</button></div></div>`}).join("")||`<p class="ay" style="padding:0 18px 18px">Nadie en este grupo 🎉</p>`)}
+      <div class="ac">${acc}${p.validacion?"":`<button class="l sm" data-val="${esc(p.tel)}" data-n="${esc(p.nombre||"")}">🔎 Validar</button>`}<button class="x" data-rsp="${esc(p.tel)}" data-n="${esc(p.nombre||"")}" data-pre="no" title="Anota el motivo y ya no se le vuelve a escribir">Ya no le interesa</button></div></div>`}).join("")||`<p class="ay" style="padding:0 18px 18px">Nadie en este grupo 🎉</p>`)}
 $("rGr").onclick=e=>{const b=e.target.closest("button[data-g]");if(!b)return;R_G=b.dataset.g;R_T=0;pintarRec()};
 $("rToq").onclick=e=>{const b=e.target.closest("button[data-t]");if(!b)return;R_T=+b.dataset.t;pintarRec()};
 $("rTpl").oninput=()=>{try{localStorage.setItem(rKey(R_G,R_T),$("rTpl").value)}catch(e){}};
@@ -784,6 +824,8 @@ async function ficha(tel){$("fMd").hidden=false;$("fC").innerHTML=`<p class="emp
     <textarea id="fNota" maxlength="500" placeholder="Ej. Carro en taller, regresa el lunes"></textarea>
     <div class="row" style="margin-top:8px"><button id="fGuardar" data-t="${esc(f.tel)}">Guardar nota</button>
       <a class="wa" target="_blank" rel="noopener" data-pc="${esc(f.tel)}" href="https://wa.me/52${esc(f.tel)}?text=${encodeURIComponent(`Hola ${nom(f.nombre).split(" ")[0]||""} 👋 ${FIRMA} `)}">WhatsApp</a><a class="tel" href="tel:+52${esc(f.tel)}">📞 Llamar</a></div>
+    <h4>🔎 Validación con el chatbot de DiDi</h4>${(f.validaciones||[]).map(v=>`<div class="nt"><p><span class="chip ${v.resultado==="potencial"?"sigue":"no"}">${esc(v.resultado_txt)}</span> <b>${esc(v.tipo_txt)}</b>${v.dias_sin_conexion!=null?` · ${v.dias_sin_conexion} días sin conexión`:""}${v.producto?" · "+esc(v.producto):""}<small>${fecha(v.creado)}${v.check_txt?" · check "+v.check_tipo+": "+esc(v.check_txt):""}${v.respuesta_bot?" · «"+esc(v.respuesta_bot)+"»":""}</small></p></div>`).join("")||`<p class="sub">Todavía no lo validas.</p>`}
+    <div class="row" style="margin-top:8px"><button class="l sm" data-val="${esc(f.tel)}" data-n="${esc(f.nombre||"")}">🔎 Anotar validación</button>${f.placa?`<span class="sub">Placa: <b>${esc(f.placa)}</b></span><button class="l sm" data-cp="check 3 ${esc(f.placa)}">📋 Copiar «check 3 ${esc(f.placa)}»</button>`:""}</div>
     <h4>📞 Respuestas y motivos</h4>${(f.respuestas||[]).map(x=>`<div class="nt"><p><span class="chip ${esc(x.interes)}">${esc(x.interes_txt)}</span> <b>${esc(x.motivo_txt)}</b>${x.texto?" · "+esc(x.texto):""}<small>${fecha(x.creado)} · ${esc(x.fuente==="zoe"?"🤖 Zoe":x.fuente_txt)}</small></p></div>`).join("")||`<p class="sub">Sin respuestas anotadas.</p>`}
     <div class="row" style="margin-top:8px">${btnRsp(f.tel,f.nombre)}</div>
     ${f.premio?`<h4>🏆 Su siguiente premio</h4><p style="font-size:14px">${esc(f.premio.dinamica)}: lleva ${miles(f.premio.lleva)} de ${miles(f.premio.meta)} viajes${f.premio.faltan?` · le faltan ${miles(f.premio.faltan)}`:" · ✅ ya lo alcanzó"} → ${esc(f.premio.premio)}</p><div class="bar" style="background:#F2F4F7"><i style="width:${Math.max(2,f.premio.pct*100)}%;background:${COL.s1}"></i></div>`:""}
@@ -1016,6 +1058,47 @@ $("plC").onclick=async e=>{const b=e.target.closest("[data-pl],#plWabaOk");if(!b
   if(!r.ok){$("plMsg").textContent=d.detail||"No se pudo.";$("plMsg").className="msg err";return}
   PL=d;pintarPl();if(b.dataset.pl){$("plMsg").textContent="✓ Enviada a Meta. Cuando la aprueben, Zoe la usa sola; toca «Revisar» más tarde.";$("plMsg").className="msg ok"}};
 $("plRev").onclick=async()=>{$("plRev").disabled=true;await cargarPl(true);$("plRev").disabled=false;cargarRec()};
+
+// ===== Validación de leads con el chatbot de DiDi =====
+const VA_CHK={1:"1 · Foto de la persona",2:"2 · Foto INE/CURP",3:"3 · Placa",4:"4 · CURP"};
+const VA_TIPOS={potencial:[["nuevo","Nuevo (no registrado)"],["exconductor","Exconductor / inactivo"],["atascado","Registro pausado o atascado"],["otro_potencial","Otro"]],
+  sin_potencial:[["activo","Ya es conductor activo"],["consultado","Ya lo consultó otra persona"],["bgc","No aprobó antecedentes (BGC)"],["otro_sin","Otro"]]};
+async function copiar(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){};a.remove()}}
+async function validar(tel,nombre){let placa="";
+  try{const r=await fetch(API+"/admin/conductor/"+tel,{headers:H()});if(r.ok){const f=await r.json();placa=f.placa||"";nombre=nombre||f.nombre}}catch(e){}
+  $("vaC").innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3>Validación de ${esc(nom(nombre)||tel)}</h3><p class="sub">${esc(tel)}</p></div><button class="l" data-vx aria-label="Cerrar">✕</button></div>
+    <h4>Pega lo que contestó el chatbot de DiDi</h4><textarea id="vaTx" maxlength="500" placeholder="Ej. Lead potencial, DiDi Express, exconductor con 415 días sin conexión"></textarea>
+    <p class="sub">Se llena solo con lo que pegues. Si el texto trae una CURP, se borra antes de guardar.</p>
+    <h4>¿Qué check usaste?</h4><div class="opts g2">${Object.entries(VA_CHK).map(([k,t])=>`<label><input type="radio" name="vaCh" value="${k}"${k==="3"&&placa?" checked":""}><span>${t}</span></label>`).join("")}</div>
+    <h4>✓ Lead potencial</h4><div class="opts g2">${VA_TIPOS.potencial.map(([k,t])=>`<label><input type="radio" name="vaTi" value="${k}"><span>${t}</span></label>`).join("")}</div>
+    <h4>✕ Sin potencial</h4><div class="opts g2">${VA_TIPOS.sin_potencial.map(([k,t])=>`<label><input type="radio" name="vaTi" value="${k}"><span>${t}</span></label>`).join("")}</div>
+    <div class="gs"><label>Días sin conexión (exconductor)<input id="vaDi" inputmode="numeric" placeholder="Ej. 415"></label><label>Producto<input id="vaPr" placeholder="Ej. DiDi Express"></label>
+      <label>Placa del auto<input id="vaPl" value="${esc(placa)}" placeholder="Ej. ABC123D"></label></div>
+    <div class="row" style="margin-top:8px"><button class="l sm" id="vaCp3">📋 Copiar «check 3 + placa»</button><span class="sub" id="vaCpM"></span></div>
+    <p class="sub" style="margin-top:8px">Si eliges «sin potencial», deja de aparecer en recordatorios y en ¿A quién llamo hoy?</p>
+    <div class="row" style="margin-top:12px"><button id="vaOk" data-t="${esc(tel)}">Guardar validación</button><button class="l" data-vx>Cancelar</button><span class="msg err" id="vaErr" style="margin:0"></span></div>`;
+  $("vaMd").hidden=false;setTimeout(()=>$("vaTx").focus(),50)}
+let vaT;
+document.addEventListener("input",e=>{if(e.target.id!=="vaTx")return;clearTimeout(vaT);vaT=setTimeout(async()=>{
+  const r=await fetch(API+"/admin/validacion/leer",{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify({texto:$("vaTx").value})}).catch(()=>null);
+  if(!r||!r.ok)return;const d=await r.json();
+  if(d.tipo){const i=document.querySelector(`[name=vaTi][value="${d.tipo}"]`);if(i)i.checked=true}
+  if(d.dias_sin_conexion!=null)$("vaDi").value=d.dias_sin_conexion;if(d.producto)$("vaPr").value=d.producto},350)});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-val]");if(b){e.preventDefault();validar(b.dataset.val,b.dataset.n||"");return}
+  const c=e.target.closest("[data-cp]");if(c){await copiar(c.dataset.cp);c.textContent="✓ Copiado";setTimeout(()=>c.textContent="📋 Copiar «"+c.dataset.cp+"»",2500)}});
+$("vaMd").onclick=async e=>{if(e.target===$("vaMd")||e.target.closest("[data-vx]")){$("vaMd").hidden=true;return}
+  if(e.target.closest("#vaCp3")){const pl=$("vaPl").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(!pl){$("vaPl").focus();return}await copiar("check 3 "+pl);$("vaCpM").textContent="✓ Copiado: pégalo en el chatbot de DiDi";return}
+  const b=e.target.closest("#vaOk");if(!b)return;const ti=document.querySelector("[name=vaTi]:checked"),ch=document.querySelector("[name=vaCh]:checked");
+  if(!ti){$("vaErr").textContent="Elige lo que contestó el chatbot.";return}
+  b.disabled=true;const tel=b.dataset.t,di=$("vaDi").value.replace(/\D/g,"");
+  const r=await fetch(API+`/admin/conductor/${tel}/validacion`,{method:"POST",headers:{...H(),"Content-Type":"application/json"},
+    body:JSON.stringify({check_tipo:ch?+ch.value:null,tipo:ti.value,producto:$("vaPr").value.trim(),dias_sin_conexion:di?+di:null,respuesta_bot:$("vaTx").value.trim(),placa:$("vaPl").value})});
+  if(!r.ok){b.disabled=false;$("vaErr").textContent="No se pudo guardar.";return}
+  $("vaMd").hidden=true;$("rMsg").textContent="✓ Validación guardada.";$("rMsg").className="msg ok toast";setTimeout(()=>$("rMsg").textContent="",3500);
+  if(!$("fMd").hidden)ficha(tel);refrescar();cargarVa()};
+$("vaNueva").onclick=()=>{const t=$("vaTel").value.replace(/\D/g,"").slice(-10);if(t.length!==10){$("vaTel").focus();return}validar(t,"")};
+async function cargarVa(){const r=await fetch(API+"/admin/validaciones",{headers:H()}).catch(()=>null);if(!r||!r.ok)return;const d=await r.json();
+  $("vaRes").textContent=d.personas?`${d.personas} validado${d.personas===1?"":"s"} · ${d.potenciales} potencial${d.potenciales===1?"":"es"}`:""}
 // ===== Presupuesto =====
 const $$=n=>"$"+Math.round(Number(n)||0).toLocaleString("es-MX");
 const num=v=>parseFloat(String(v).replace(/[^\d.]/g,""))||0;
