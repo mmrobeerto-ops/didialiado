@@ -108,6 +108,16 @@ El Excel se borra del servidor en cuanto se importa, y la CURP nunca se guarda.
 - **¿Quién lo manda? Jesús o Zoe:** en Recordatorios y Premios eliges si el mensaje lo mandas tú (se abre WhatsApp) o Zoe (lo manda desde su número, uno por uno o a todos los que les toca hoy). Si la persona escribió en las últimas 24 h, Zoe manda el texto tal cual; si no, WhatsApp solo permite la plantilla aprobada (`WA_PLANTILLA_SEGUIMIENTO` para registro y `WA_PLANTILLA_AVANCE` para premios). Sin plantilla, a esas personas hay que escribirles desde el WhatsApp de Jesús.
 - **Demo:** `didialiadotijuana.com/admin-equipo.html?demo` muestra el panel con datos ficticios (`docs/demo/datos.json`), sin clave y sin abrir WhatsApp.
 
+## Bonos de la alianza (pestaña Bonos del panel)
+
+El programa de 12 semanas que DiDi le paga a Zona Este (`app/bonos.py`):
+
+- Cada reporte que se sube guarda el resumen oficial de su semana (hoja General: DFT, % con al menos 1 viaje, viajes por conductor y total). El más nuevo de cada semana reemplaza al anterior.
+- La primera vez el panel pregunta qué semana del programa es la del reporte más reciente (por ejemplo «Semana 11») y de ahí saca las demás.
+- **Te falta**: DFT, choferes con viaje y viajes que faltan para el 100% de cada indicador, por día que queda, y cuántos puntos suma cada uno al total.
+- **Bonos**: mes 1 por los DFT de cada semana, mes 2 por los DFT acumulados (S5 a S8) y mes 3 por el promedio de retención y productividad (S9 a S12), con lo que tienen que promediar las semanas que faltan.
+- ✎ en cada semana para capturar lo que diga la hoja de DiDi (semanas viejas o si algo no cuadra): lo capturado a mano manda.
+
 ## Muro "Nuestro equipo" (fotos de los choferes)
 
 En la página, la sección **Nuestro equipo** muestra a los choferes que ya manejan con nosotros: foto, nombre con inicial

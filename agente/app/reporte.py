@@ -164,6 +164,8 @@ def leer(path: str, nombre_archivo: str = "") -> dict:
 def importar(path: str, nombre_archivo: str = "") -> dict:
     db.iniciar()
     datos = leer(path, nombre_archivo)
+    from . import bonos
+    bonos.guardar_kpis(datos["corte"], datos.get("kpis", []), datos["conductores"])  # resumen de la semana para los bonos
     lun = lunes_de(datos["corte"])
     ini, fin = lun.isoformat(), (lun + timedelta(days=7)).isoformat()  # cortes de esa semana: martes a lunes siguiente
     with db.conexion() as con:
