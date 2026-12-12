@@ -81,3 +81,36 @@ def test_al_subir_el_reporte_se_guarda_la_semana():
     bonos.guardar_kpis("2026-12-02", [{"nombre": "Viajes por conductor", "actual": 5, "meta": 39, "cumplimiento": 0.1}], [])
     with db.conexion() as con:
         assert con.execute("SELECT corte FROM bono_semanas").fetchone()["corte"] == "2026-12-03"
+
+
+def test_semana_sin_resumen_se_estima_con_los_viajes():
+    limpiar()
+    cli.post("/admin/bonos/inicio", headers=H, json={"semana_actual": 11})
+    with db.conexion() as con:
+        con.execute("DELETE FROM conductores")
+        # Semana 12 (7 al 13 dic): reporte subido antes de la actualización, sin resumen guardado
+        for tel, origen, alta, v in (("6640000001", "Nuevo", "2026-12-08", 5), ("6640000002", "Nuevo", "2026-10-01", 30),
+                                     ("6640000003", "Recuperado", "2025-01-01", 12), ("6640000004", "Nuevo", "2026-10-01", 0)):
+            con.execute("INSERT INTO conductores(tel,nombre,origen,estatus,alta) VALUES (?,?,?,?,?)", (tel, "X", origen, "Conductor activo", alta))
+            con.execute("INSERT INTO viajes_semana VALUES (?,?,?,?)", (tel, "2026-12-11", v, 1))
+        con.execute("INSERT INTO viajes_semana VALUES ('6640000003','2026-10-20',40,1)")  # manejaba antes y dejó
+    d = cli.get("/admin/bonos", headers=H).json()
+    s12 = d["semanas"][11]
+    assert d["semana_actual"] == 12 and s12["en_curso"] and s12["fuente"] == "calculado"
+    assert s12["dft"] == 2  # el nuevo de esta semana y el recuperado
+    assert abs(s12["c_pct"] - 0.75 / 0.86) < 1e-9 and s12["vpc"] == 15.7
+    assert d["faltan"]["indicadores"][0]["faltan"] == 6
+
+
+def test_toma_el_ultimo_resumen_del_seguimiento():
+    limpiar()
+    with db.conexion() as con:
+        con.execute("DELETE FROM bono_semanas")
+        for k, v in (("corte", "2026-12-11"), ("conductores", "40"), ("con_viajes", "30"), ("viajes", "600")):
+            con.execute("INSERT OR REPLACE INTO dia_meta VALUES (?,?)", (k, v))
+        con.execute("DELETE FROM dia_kpis")
+        for i, k in enumerate(KPIS):
+            con.execute("INSERT INTO dia_kpis VALUES (?,?,?,?,?)", (i, k["nombre"], k["actual"], k["meta"], k["cumplimiento"]))
+    cli.post("/admin/bonos/inicio", headers=H, json={"semana_actual": 12})
+    d = cli.get("/admin/bonos", headers=H).json()
+    assert d["semanas"][11]["fuente"] == "didi" and d["semanas"][11]["lunes"] == "2026-12-07"
