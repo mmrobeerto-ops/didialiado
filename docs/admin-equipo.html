@@ -1189,7 +1189,7 @@ function pintarBono(){const d=BO;
   // Esta semana
   const f=d.faltan,s=d.semanas[n-1];$("boSemBox").hidden=!f;
   if(f){$("boSemT").textContent=`📊 Cumplimiento de la semana ${n} (${fRango(s.lunes)})`;
-    $("boDias").textContent=f.dias_restantes?`Datos de ${f.dias_con_datos} día${f.dias_con_datos===1?"":"s"} · quedan ${f.dias_restantes}`:"Semana completa";
+    $("boDias").textContent=(s.fuente==="calculado"?"Estimado con los viajes de cada chofer · ":"")+(f.dias_restantes?`Datos de ${f.dias_con_datos} día${f.dias_con_datos===1?"":"s"} · quedan ${f.dias_restantes}`:"Semana completa");
     const fmt={dft:v=>v==null?"—":String(+v.toFixed(1)),pct:v=>pc(v,0),vpc:v=>v==null?"—":String(+v.toFixed(1))};
     $("boKpi").innerHTML=f.indicadores.map(i=>{let t="—";
       if(i.cumplimiento!=null&&i.cumplimiento>=1)t=`<span class="chip sigue">✓ Cumplido</span>`;
@@ -1231,7 +1231,7 @@ function pintarHis(){const d=BO,S=d.semanas;
   $("boHis").innerHTML=S.map(s=>{const bl=d.bloques.find(x=>x.semanas.includes(s.n));let bono="";
     if(bl.tipo==="semana"&&s.fuente){const lv=s.dft>=bl.n2.dft?2:s.dft>=bl.n1.dft?1:0;bono=lv?`<span class="chip ${s.futura||s.en_curso?"pendiente":"sigue"}">Nivel ${lv} · ${$$(bl["n"+lv].pago)}</span>`:`<span class="sub">Sin nivel</span>`}
     else if(s.n===bl.semanas[bl.semanas.length-1]&&!bl.futuro)bono=`<span class="sub">${MESN[bl.mes]}: ${bl.nivel?`nivel ${bl.nivel} · ${$$(bl.pago)}`:"sin nivel"}</span>`;
-    const fu=s.fuente==="manual"?`<small class="sub">a mano</small>`:s.fuente==="didi"?`<small class="sub">DiDi</small>`:"";
+    const fu=s.fuente==="manual"?`<small class="sub">a mano</small>`:s.fuente==="didi"?`<small class="sub">DiDi</small>`:s.fuente==="calculado"?`<small class="sub" title="Calculado con los viajes de cada chofer; sube el Excel de DiDi o captura el dato oficial con ✎">estimado</small>`:"";
     if(BO_ED===s.n)return `<tr class="act"><td><b>S${s.n}</b> · ${fCorta(s.lunes)}</td><td class="num"><input id="eDft" inputmode="decimal" value="${s.dft??""}" aria-label="DFT"></td>
       <td class="num"><input id="ePct" inputmode="decimal" value="${s.c_pct==null?"":+(s.c_pct*100).toFixed(1)}" aria-label="Retención %"> %</td><td class="num"><input id="eVpc" inputmode="decimal" value="${s.c_vpc==null?"":+(s.c_vpc*100).toFixed(1)}" aria-label="Productividad %"> %</td>
       <td colspan="3"><div class="row" style="gap:6px"><button class="sm" data-bg="${s.n}">Guardar</button><button class="l sm" data-bx>Cancelar</button>${s.fuente==="manual"?`<button class="l sm" data-bd="${s.n}">Quitar lo capturado</button>`:""}</div></td></tr>`;

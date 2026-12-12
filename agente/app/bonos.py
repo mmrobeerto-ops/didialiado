@@ -89,7 +89,7 @@ def _frac(x):
     return x / 100 if x > 1.5 else x
 
 
-def guardar_kpis(corte: str, kpis: list[dict], conductores: list[dict]) -> None:
+def guardar_kpis(corte: str, kpis: list[dict], conductores: list[dict], totales: dict | None = None) -> None:
     """Guarda el resumen de la semana del reporte (el más nuevo de la semana reemplaza al anterior)."""
     k = {}
     for x in kpis or []:
@@ -114,8 +114,9 @@ def guardar_kpis(corte: str, kpis: list[dict], conductores: list[dict]) -> None:
         fila.update({c: act, c + "_meta": meta, "c_" + c: cum})
     fila["total"] = _frac(k["total"]["actual"]) if "total" in k else None
     validos = [c for c in conductores or [] if not any(p in (c.get("estatus") or "").lower() for p in ("otra ciudad", "no valido", "potencial"))]
-    fila.update({"conductores": len(validos), "con_viajes": sum(1 for c in validos if c.get("viajes")),
-                 "viajes": sum(c.get("viajes") or 0 for c in validos), "creado": time.time()})
+    fila.update(totales or {"conductores": len(validos), "con_viajes": sum(1 for c in validos if c.get("viajes")),
+                            "viajes": sum(c.get("viajes") or 0 for c in validos)})
+    fila["creado"] = time.time()
     with db.conexion() as con:
         prev = con.execute("SELECT corte FROM bono_semanas WHERE lunes=?", (fila["lunes"],)).fetchone()
         if prev and prev["corte"] and prev["corte"] > corte:
@@ -150,9 +151,63 @@ def _nivel(b: dict, val) -> tuple[int, int]:
     return 0, 0
 
 
+def _rellenar_ultimo(con) -> None:
+    """Reportes subidos antes de esta función: toma el último resumen oficial que guardó el seguimiento del día."""
+    try:
+        meta = {f["clave"]: f["valor"] for f in con.execute("SELECT * FROM dia_meta")}
+        kpis = [dict(f) for f in con.execute("SELECT nombre, actual, meta, cumplimiento FROM dia_kpis ORDER BY orden")]
+    except Exception:
+        return
+    corte = meta.get("corte")
+    if not corte or not kpis or con.execute("SELECT 1 FROM bono_semanas WHERE lunes=?", (lunes_de(corte).isoformat(),)).fetchone():
+        return
+    tot = {"conductores": int(meta.get("conductores") or 0), "con_viajes": int(meta.get("con_viajes") or 0), "viajes": int(meta.get("viajes") or 0)}
+    con.commit()
+    guardar_kpis(corte, kpis, [], tot)
+
+
+def calculadas(con) -> dict[str, dict]:
+    """Semanas sin resumen de DiDi: se estiman con los viajes de cada chofer que ya están en el servidor."""
+    por_tel: dict[str, dict[str, int]] = {}
+    ult: dict[str, str] = {}
+    for f in con.execute("SELECT tel, corte, viajes FROM viajes_semana"):
+        lun = lunes_de(f["corte"]).isoformat()
+        por_tel.setdefault(f["tel"], {})
+        por_tel[f["tel"]][lun] = por_tel[f["tel"]].get(lun, 0) + (f["viajes"] or 0)
+        ult[lun] = max(ult.get(lun, ""), f["corte"])
+    origen = {f["tel"]: (f["origen"], f["alta"]) for f in con.execute("SELECT tel, origen, alta FROM conductores")}
+    out = {}
+    for lun in ult:
+        fin = (date.fromisoformat(lun) + timedelta(days=7)).isoformat()
+        en = [t for t, sem in por_tel.items() if lun in sem]
+        viajes = sum(por_tel[t][lun] for t in en)
+        activos = sum(1 for t in en if por_tel[t][lun] > 0)
+        dft = 0
+        for t in en:
+            if por_tel[t][lun] <= 0:
+                continue
+            o, alta = origen.get(t, (None, None))
+            # Nuevo: su primer viaje cae en esta semana. Recuperado: vuelve sin viajes en las 4 semanas anteriores.
+            if o == "Nuevo" and alta and lunes_de((date.fromisoformat(alta[:10]) + timedelta(days=1)).isoformat()).isoformat() == lun:
+                dft += 1
+            elif o == "Recuperado" and not any(v for k, v in por_tel[t].items()
+                                               if (date.fromisoformat(lun) - timedelta(days=28)).isoformat() <= k < lun and v > 0):
+                dft += 1
+        pct = activos / len(en) if en else 0
+        vpc = viajes / activos if activos else 0
+        c = {"dft": dft, "c_dft": dft / METAS["dft"], "pct": pct, "c_pct": pct / METAS["pct"], "vpc": round(vpc, 1),
+             "c_vpc": vpc / METAS["vpc"], "corte": ult[lun]}
+        c["total"] = _total(c["c_dft"], c["c_pct"], c["c_vpc"])
+        out[lun] = {**c, "conductores": len(en), "con_viajes": activos, "viajes": viajes, "pct_meta": METAS["pct"], "vpc_meta": METAS["vpc"]}
+    return out
+
+
 def estado(hoy: date | None = None) -> dict:
     iniciar()
     with db.conexion() as con:
+        _rellenar_ultimo(con)
+    with db.conexion() as con:
+        calc = calculadas(con)
         a = _ajustes(con)
         filas = {f["lunes"]: dict(f) for f in con.execute("SELECT * FROM bono_semanas")}
         ult = con.execute("SELECT MAX(corte) c FROM viajes_semana").fetchone()["c"]
@@ -173,6 +228,10 @@ def estado(hoy: date | None = None) -> dict:
         if f:
             s.update({k: f[k] for k in ("dft", "c_dft", "c_pct", "c_vpc", "total", "pct", "vpc", "corte")})
             s["fuente"] = "didi"
+        elif lun.isoformat() in calc:
+            x = calc[lun.isoformat()]
+            s.update({k: x[k] for k in ("dft", "c_dft", "c_pct", "c_vpc", "total", "pct", "vpc", "corte")})
+            s["fuente"] = "calculado"
         if m:
             s.update({k: m[k] for k in ("dft", "c_pct", "c_vpc") if m.get(k) is not None})
             s["fuente"] = "manual"
@@ -220,7 +279,8 @@ def estado(hoy: date | None = None) -> dict:
     act = semanas[n_act - 1] if 1 <= n_act <= SEMANAS else None
     return {"configurado": True, "inicio": a["inicio"], "semana_actual": n_act, "corte": ult, "tabla": TABLA,
             "metas": METAS, "pesos": PESOS, "semanas": semanas, "bloques": bloques, "ganado": ganado, "en_juego": en_juego,
-            "maximo": sum(b["n2"]["pago"] for b in TABLA), "faltan": faltan_semana(act, filas.get(act["lunes"]) if act else None, ult)}
+            "maximo": sum(b["n2"]["pago"] for b in TABLA),
+            "faltan": faltan_semana(act, filas.get(act["lunes"]) or calc.get(act["lunes"]) if act else None, ult)}
 
 
 def faltan_semana(s: dict | None, f: dict | None, corte: str | None) -> dict | None:
@@ -271,6 +331,8 @@ def poner_inicio(i: Inicio, x_admin_key: str | None = Header(default=None)):
     """Jesús dice qué semana del programa es la de los datos más recientes y de ahí se saca la fecha de la S1."""
     _admin(x_admin_key)
     iniciar()
+    with db.conexion() as con:
+        _rellenar_ultimo(con)
     with db.conexion() as con:
         ult = con.execute("SELECT MAX(corte) c FROM viajes_semana").fetchone()["c"] or \
             con.execute("SELECT MAX(corte) c FROM bono_semanas").fetchone()["c"]
