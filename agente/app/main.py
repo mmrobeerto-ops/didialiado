@@ -14,7 +14,7 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
 from . import agente, cuentas, db, equipo, reporte, whatsapp
-from . import control, motivos, plantillas, validacion, presupuesto, recordatorios
+from . import bonos, control, motivos, plantillas, validacion, presupuesto, recordatorios
 from . import seguimiento as seg_dia
 from .config import CFG
 
@@ -42,6 +42,8 @@ app.include_router(motivos.router)
 app.include_router(plantillas.router)
 validacion.iniciar()
 app.include_router(validacion.router)
+bonos.iniciar()
+app.include_router(bonos.router)
 ADMIN_KEY = os.getenv("ADMIN_KEY", "")
 
 

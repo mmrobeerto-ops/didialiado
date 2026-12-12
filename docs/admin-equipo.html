@@ -68,6 +68,26 @@ details.gr .ay{padding:0 18px 10px;color:var(--tx2);font-size:13.5px}
 .it .q{flex:1;min-width:0}.it .q small{display:block;color:var(--tx2);font-size:13px}
 .it .ok{font-size:12px;color:var(--ok);font-weight:600}
 
+/* Bonos de la alianza */
+.bst{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:12px}
+.bst>div{background:var(--light);border-radius:12px;padding:12px}.bst small{display:block;color:var(--tx2);font-size:12.5px}.bst b{font-size:22px}
+table.bt td,table.bt th{white-space:nowrap}table.bt td:first-child{white-space:normal;min-width:180px}
+table.bt tr.tot td{font-weight:700;background:#F9FAFB}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.cum{display:inline-block;min-width:54px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.cum.c1{color:#15803D}.cum.c2{color:#93600F}.cum.c3{color:#B42318}
+.blq{border:1px solid var(--ln);border-radius:12px;padding:14px;margin-top:12px}
+.blq h4{margin:0 0 4px;font-size:15px}
+.lvl{margin-top:10px}.lvl .bar{background:var(--light);height:10px}
+.lvl p{margin:4px 0 0;font-size:13.5px;color:var(--tx2)}
+table.bt tr.act td{background:rgba(244,114,48,.07)}
+table.bt input{max-width:76px;padding:6px 8px}
+@media(max-width:640px){table.kpi thead{display:none}table.kpi tr{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ln);padding:8px 0}
+  table.kpi td{border:0;padding:2px 6px;text-align:left!important}table.kpi .cum{min-width:0;text-align:left}table.kpi td:first-child,table.kpi td:last-child{grid-column:1/-1}table.kpi td:first-child{font-weight:600}
+  table.kpi td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--tx2);font-weight:500}table.kpi tr.tot td:first-child{grid-column:1/3}table.kpi tr.tot td:last-child{display:none}}
+ol.ctl{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.55}ol.ctl li{margin-top:6px}
+ol.ctl button{margin-left:6px}
+
 /* Recordatorios */
 .pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .pills button{background:#fff;color:#000;border:1.5px solid var(--ln);display:flex;gap:8px;align-items:center}
@@ -225,7 +245,7 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
       <div class="brand"><span class="lg">ZE</span><div><b>Zona Este · Panel ejecutivo</b><small>Aliado Autorizado DiDi · Tijuana</small></div></div>
       <div class="hact" id="hAct" hidden><span class="dt" id="hCorte"></span><label class="hbtn pri" for="xls" title="Excel Dashboard diario o Cálculo Recompensa semanal">⬆ Subir reporte de DiDi</label><button class="hbtn" id="salir2">Salir</button></div>
     </div>
-    <nav class="sec" id="secs" hidden><button class="on" data-s="dia">Resumen y seguimiento</button><button data-s="prem">Premios</button><button data-s="resp">Respuestas</button><button data-s="rec">Recordatorios</button><button data-s="cuentas">Cuentas</button><button data-s="fotos">Muro</button><button data-s="pres">Presupuesto</button></nav>
+    <nav class="sec" id="secs" hidden><button class="on" data-s="dia">Resumen y seguimiento</button><button data-s="bono">Bonos</button><button data-s="prem">Premios</button><button data-s="resp">Respuestas</button><button data-s="rec">Recordatorios</button><button data-s="cuentas">Cuentas</button><button data-s="fotos">Muro</button><button data-s="pres">Presupuesto</button></nav>
   </div></header>
 <section class="hero" id="hero" hidden><div class="hw"><small id="hSal">Buen día</small><h1>Panel de operación</h1><p id="hSub">Aliado Autorizado DiDi · Zona Este, Tijuana</p></div></section>
 <div class="w">
@@ -339,6 +359,49 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
       <div class="box" style="padding:0;overflow:hidden" id="rLista"></div>
     </div>
 
+    <div id="vBono" hidden>
+      <div class="box">
+        <div class="row" style="justify-content:space-between"><b>🎯 Bonos de la alianza</b><span class="sub" id="boSem"></span></div>
+        <p class="sub" style="margin-top:4px">Lo que DiDi le paga a Zona Este en el programa de 12 semanas. Se llena solo cada vez que subes el reporte de DiDi.</p>
+        <div id="boTop"></div>
+      </div>
+      <div class="box" id="boSemBox" hidden>
+        <div class="row" style="justify-content:space-between"><b id="boSemT">📊 Cumplimiento de esta semana</b><span class="sub" id="boDias"></span></div>
+        <p class="sub" style="margin-top:4px">Los mismos números de la hoja de DiDi y, en la columna «Te falta», cuánto falta para llegar al 100% en cada uno.</p>
+        <div class="tw"><table class="bt kpi"><thead><tr><th>Indicador</th><th class="num">Actual</th><th class="num">Meta</th><th class="num">Cumplimiento</th><th class="num">Peso</th><th>Te falta</th></tr></thead><tbody id="boKpi"></tbody></table></div>
+        <p class="sub" id="boPts" style="margin-top:10px"></p>
+      </div>
+      <div class="box" id="boBlqBox" hidden>
+        <b id="boBlqT">🏁 Bono de este mes</b>
+        <div id="boBlq"></div>
+      </div>
+      <div class="box" id="boHisBox" hidden>
+        <div class="row" style="justify-content:space-between"><b>🗓️ Las 12 semanas</b><span class="sub">✎ para capturar lo que diga la hoja de DiDi</span></div>
+        <div class="chc" style="margin-top:12px"><h5>Retención y productividad por semana</h5><p>Cumplimiento de «% con al menos 1 viaje» y de «viajes por conductor». La línea del mes 3 se mide con estas dos.</p><div class="cv2" id="gBono"></div>
+          <div class="lgd"><span><i style="background:#257de0"></i>Retención (% con viaje)</span><span><i style="background:#f47230"></i>Productividad (viajes por chofer)</span></div></div>
+        <div class="tw"><table class="bt"><thead><tr><th>Semana</th><th class="num">DFT</th><th class="num">Retención</th><th class="num">Productividad</th><th class="num">Total semanal</th><th>Bono</th><th></th></tr></thead><tbody id="boHis"></tbody></table></div>
+        <span class="msg" id="boMsg"></span>
+      </div>
+      <div class="box" id="boTabBox" hidden>
+        <b>💰 Tabla de bonos</b>
+        <div class="tw"><table class="bt"><thead><tr><th>Mes · Semanas</th><th>Nivel 1</th><th>Nivel 2</th><th>Cómo va</th></tr></thead><tbody id="boTab"></tbody></table></div>
+        <p class="sub" style="margin-top:8px">Mes 3: retención es el cumplimiento de «choferes con al menos 1 viaje» y productividad el de «viajes por conductor», promediados de la semana 9 a la 12. Si Celia lo mide distinto, avísame y lo ajusto.</p>
+      </div>
+      <div class="box">
+        <b>✅ Cómo llevar el control</b>
+        <ol class="ctl">
+          <li><b>Sube el Excel de DiDi cada vez que llegue</b> (⬆ Subir reporte de DiDi). La semana se guarda sola, con el número oficial de DiDi.</li>
+          <li><b>Cada lunes compara la semana que cerró con la hoja de Celia.</b> Si un número no cuadra, toca ✎ en esa semana y pon el de DiDi: lo capturado a mano manda.</li>
+          <li><b>Reparte el trabajo de la semana según «Te falta»:</b>
+            <br>• <b>DFT</b> (nuevos y recuperados con primer viaje): los «Listos para conducir», los que van en registro y los exconductores que validaste.<button class="l sm" data-ir="rec">Ir a Recordatorios</button>
+            <br>• <b>Choferes con al menos 1 viaje:</b> los que dejaron de manejar o van en cero esta semana.<button class="l sm" data-ir="dia">¿A quién llamo hoy?</button>
+            <br>• <b>Viajes por chofer:</b> mándales su avance a los que les falta poco para su premio y promueve los retos de 4 horas.<button class="l sm" data-ir="prem">Ir a Premios</button></li>
+          <li><b>Revisa a media semana</b> (miércoles o jueves) cuánto falta y cuántos días quedan. Lo que no se junta para el domingo ya no cuenta para esa semana.</li>
+          <li><b>En el mes 3 lo que más pesa es que los mismos choferes manejen todas las semanas.</b> Un chofer que se queda en cero baja la retención de todo el mes: llámalo esa misma semana.</li>
+        </ol>
+      </div>
+    </div>
+
     <div id="vPrem" hidden>
       <div class="box">
         <div class="row" style="justify-content:space-between"><b>🏆 Premios que pueden ganar los choferes</b><button id="premCop">📋 Copiar tabla para el grupo de choferes</button></div>
@@ -449,6 +512,9 @@ if(new URLSearchParams(location.search).has("demo")){(()=>{
     if(p.endsWith("/admin/recordatorios"))return ok(D.rec);
     if(p.endsWith("/admin/respuestas"))return ok(D.resp);
     if(p.endsWith("/admin/premios"))return ok(D.prem);
+    if(p.endsWith("/admin/bonos"))return ok(D.bono);
+    if((x=p.match(/\/admin\/bonos\/semana\/(\d+)$/))){const b=JSON.parse(o.body),w=D.bono.semanas[x[1]-1];
+      if(b.dft==null&&b.c_pct==null&&b.c_vpc==null)w.fuente=null;else{Object.assign(w,b,{fuente:"manual"});w.c_dft=w.dft/D.bono.metas.dft;w.total=w.c_dft*.4+w.c_pct*.4+w.c_vpc*.2}return ok(D.bono)}
     if(p.endsWith("/admin/validacion/leer")){const t=JSON.parse(o.body).texto.toLowerCase(),d={};
       if(/(no|not|sin)\s+(potencial|potential)/.test(t)){d.tipo=/bgc|antecedente/.test(t)?"bgc":/activo/.test(t)?"activo":/consultad/.test(t)?"consultado":"otro_sin"}
       else if(/potencial|potential/.test(t))d.tipo=/exconductor|inactivo/.test(t)?"exconductor":/pausad|atascad/.test(t)?"atascado":/nuevo/.test(t)?"nuevo":"otro_potencial";
@@ -1015,7 +1081,7 @@ $("premCop").onclick=async()=>{if(!PREM)return;const t=textoPremios();
   try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){};a.remove()}
   $("premMsg").textContent="✓ Copiada. Pégala en el grupo de choferes.";$("premMsg").className="msg ok";setTimeout(()=>$("premMsg").textContent="",4000)};
 function vistaActual(){const b=$("secs").querySelector("button.on");return b?b.dataset.s:"dia"}
-function refrescar(){const v=vistaActual();if(v==="dia")cargarControl();if(v==="rec")cargarRec();if(v==="resp")verResp();if(v==="prem")verPrem()}
+function refrescar(){const v=vistaActual();if(v==="dia")cargarControl();if(v==="rec")cargarRec();if(v==="resp")verResp();if(v==="prem")verPrem();if(v==="bono")verBono()}
 const btnRsp=(tel,nombre,pre)=>`<button class="l sm" data-rsp="${esc(tel)}" data-n="${esc(nombre||"")}"${pre?` data-pre="${pre}"`:""}>📞 Anotar respuesta</button>`;
 
 // ===== ¿Quién manda los mensajes? Jesús (abre WhatsApp) o Zoe (los manda sola) =====
@@ -1099,6 +1165,98 @@ $("vaMd").onclick=async e=>{if(e.target===$("vaMd")||e.target.closest("[data-vx]
 $("vaNueva").onclick=()=>{const t=$("vaTel").value.replace(/\D/g,"").slice(-10);if(t.length!==10){$("vaTel").focus();return}validar(t,"")};
 async function cargarVa(){const r=await fetch(API+"/admin/validaciones",{headers:H()}).catch(()=>null);if(!r||!r.ok)return;const d=await r.json();
   $("vaRes").textContent=d.personas?`${d.personas} validado${d.personas===1?"":"s"} · ${d.potenciales} potencial${d.potenciales===1?"":"es"}`:""}
+// ===== Bonos de la alianza (programa de 12 semanas) =====
+let BO=null,BO_ED=0;
+const pc=(v,d=1)=>v==null?"—":(v*100).toFixed(d).replace(/\.0$/,"")+"%";
+const cumC=v=>v==null?"":v>=1?"c1":v>=.7?"c2":"c3";
+const cumH=v=>`<span class="cum ${cumC(v)}">${pc(v)}</span>`;
+const MESN=["","Mes 1","Mes 2","Mes 3"];
+const semTxt=b=>b.semanas.length>1?`S${b.semanas[0]}–S${b.semanas[b.semanas.length-1]}`:`S${b.semanas[0]}`;
+const reqTxt=(b,k)=>b.tipo==="retencion"?`${Math.round(b[k].ret*100)}% retención y ${Math.round(b[k].prod*100)}% productividad`:(b[k].texto||`${b[k].dft} DFT${b.tipo==="acumulado"?" en 4 semanas":""}`);
+async function verBono(){const r=await fetch(API+"/admin/bonos",{headers:H()});if(!r.ok){$("boTop").innerHTML=`<p class="empty">No hay conexión con el agente.</p>`;return}
+  BO=await r.json();pintarBono()}
+function pintarBono(){const d=BO;
+  ["boSemBox","boBlqBox","boHisBox","boTabBox"].forEach(i=>$(i).hidden=!d.configurado);
+  if(!d.configurado){$("boSem").textContent="";
+    $("boTop").innerHTML=d.semana_datos?`<div class="blq"><b>¿En qué semana del programa van?</b><p class="sub" style="margin:4px 0 10px">El reporte más reciente es de la semana del ${fRango(d.semana_datos)}. Dime qué semana del programa es (en la hoja de DiDi dice «SEMANA 11», por ejemplo) y de ahí salen las demás.</p>
+      <div class="row"><select id="boIni">${Array.from({length:12},(_,i)=>`<option value="${i+1}">Semana ${i+1}</option>`).join("")}</select><button id="boIniG">Guardar</button></div></div>`
+      :`<p class="empty">Sube el primer reporte de DiDi para empezar.</p>`;return}
+  const n=d.semana_actual,b=d.bloques.find(x=>x.actual);
+  $("boSem").innerHTML=n>=1&&n<=12?`Semana ${n} de 12 · ${MESN[Math.ceil(n/4)]} · <button class="l sm" id="boCam">Cambiar</button>`:`El programa ${n>12?"terminó":"no ha empezado"} · <button class="l sm" id="boCam">Cambiar</button>`;
+  $("boTop").innerHTML=`<div class="bst"><div><small>Bonos ya asegurados</small><b>${$$(d.ganado)}</b></div>
+    <div><small>${b?`Bono ${MESN[b.mes].toLowerCase()} (${semTxt(b)}) a como van`:"Bono en curso"}</small><b>${b?$$(b.pago):"—"}</b>${b?`<small>${b.nivel?`Nivel ${b.nivel}`:"Todavía sin nivel"} · máximo ${$$(b.n2.pago)}</small>`:""}</div>
+    <div><small>Lo máximo del programa</small><b>${$$(d.maximo)}</b></div></div>`;
+  // Esta semana
+  const f=d.faltan,s=d.semanas[n-1];$("boSemBox").hidden=!f;
+  if(f){$("boSemT").textContent=`📊 Cumplimiento de la semana ${n} (${fRango(s.lunes)})`;
+    $("boDias").textContent=f.dias_restantes?`Datos de ${f.dias_con_datos} día${f.dias_con_datos===1?"":"s"} · quedan ${f.dias_restantes}`:"Semana completa";
+    const fmt={dft:v=>v==null?"—":String(+v.toFixed(1)),pct:v=>pc(v,0),vpc:v=>v==null?"—":String(+v.toFixed(1))};
+    $("boKpi").innerHTML=f.indicadores.map(i=>{let t="—";
+      if(i.cumplimiento!=null&&i.cumplimiento>=1)t=`<span class="chip sigue">✓ Cumplido</span>`;
+      else if(i.faltan!=null){t=`<b>${miles(i.faltan)} ${i.unidad}</b>`;
+        if(i.clave==="pct")t+=` <small class="sub">(${miles(Math.round(i.meta*i.base))} de ${miles(i.base)})</small>`;
+        if(f.dias_restantes&&i.faltan>f.dias_restantes)t+=`<br><small class="sub">≈ ${miles(Math.ceil(i.faltan/f.dias_restantes))} por día</small>`}
+      return `<tr><td>${esc(i.titulo)}</td><td class="num" data-l="Actual">${fmt[i.clave](i.actual)}</td><td class="num" data-l="Meta">${fmt[i.clave](i.meta)}</td><td class="num" data-l="Cumplimiento">${cumH(i.cumplimiento)}</td><td class="num" data-l="Peso">${Math.round(i.peso*100)}%</td><td>${i.cumplimiento!=null&&i.cumplimiento>=1?"":'<small class="sub">Te falta: </small>'}${t}</td></tr>`}).join("")+
+      `<tr class="tot"><td colspan="3">Total cumplimiento semanal</td><td class="num" data-l="Total">${cumH(s.total)}</td><td class="num" data-l="Peso">100%</td><td></td></tr>`;
+    const P=Object.fromEntries(f.indicadores.map(i=>[i.clave,i.puntos_por_unidad])),pts=v=>(v*100).toFixed(v*100<.1?2:1).replace(/\.0$/,"");
+    const L=[];if(P.dft)L.push(`cada DFT suma <b>${pts(P.dft)} puntos</b>`);if(P.pct)L.push(`cada chofer más con al menos 1 viaje, <b>${pts(P.pct)}</b>`);if(P.vpc)L.push(`cada 100 viajes más, <b>${pts(P.vpc*100)}</b>`);
+    $("boPts").innerHTML=L.length?`Al total semanal: ${L.join("; ")}.`:""}
+  // Bono del mes en curso
+  $("boBlqBox").hidden=!b;if(b){$("boBlqT").textContent=`🏁 Bono del ${MESN[b.mes].toLowerCase()} (${semTxt(b)})`;$("boBlq").innerHTML=blqHtml(b,d)}
+  pintarHis();
+  $("boTab").innerHTML=d.bloques.map(x=>{const est=x.cerrado?(x.nivel?`<span class="chip sigue">✓ Nivel ${x.nivel}: ${$$(x.pago)}</span>`:`<span class="chip no">No se alcanzó</span>`)
+      :x.actual?`<span class="chip pendiente">En curso${x.nivel?`: nivel ${x.nivel}`:""}</span>`:x.futuro?`<span class="sub">Pendiente</span>`:"";
+    const c=k=>`${esc(reqTxt(x,k))}<br><b>${$$(x[k].pago)}</b>`;
+    return `<tr${x.actual?' class="act"':""}><td><b>${MESN[x.mes]}</b> · ${semTxt(x)}</td><td>${c("n1")}</td><td>${c("n2")}</td><td>${est}</td></tr>`}).join("")}
+function blqHtml(b,d){const lv=(k,pct,txt)=>`<div class="lvl"><div class="row" style="justify-content:space-between"><b>Nivel ${k==="n1"?1:2} · ${$$(b[k].pago)}</b><span class="sub">${esc(reqTxt(b,k))}</span></div>
+    <div class="bar"><i style="width:${Math.max(3,Math.min(1,pct)*100)}%;background:${pct>=1?"var(--ok)":pct>=.7?"#B7791F":"var(--or)"}"></i></div><p>${txt}</p></div>`;
+  if(b.tipo!=="retencion"){const v=b.valor;let o=`<div class="blq"><h4>${miles(v)} DFT${b.tipo==="acumulado"?" acumulados":" esta semana"}</h4>`;
+    for(const k of ["n1","n2"]){const fal=b["faltan_"+k],ps=b["por_semana_"+k];
+      o+=lv(k,v/b[k].dft,fal?`Faltan <b>${miles(fal)} DFT</b>${b.tipo==="acumulado"&&b.restantes?` · ${miles(ps)} por semana en las ${b.restantes} que quedan`:""}`:"✓ Alcanzado")}
+    return o+`</div>`}
+  const v=b.valor,ff=d.faltan,ip=ff&&ff.indicadores.find(i=>i.clave==="pct"),iv=ff&&ff.indicadores.find(i=>i.clave==="vpc");
+  let o=`<div class="blq"><h4>Promedio de ${v.semanas_con_dato} semana${v.semanas_con_dato===1?"":"s"}: ${pc(v.ret)} de retención y ${pc(v.prod)} de productividad</h4>`;
+  for(const k of ["n1","n2"]){const nd=b["necesita_"+k],okR=v.ret!=null&&v.ret>=b[k].ret,okP=v.prod!=null&&v.prod>=b[k].prod;
+    const pct=Math.min(v.ret==null?0:v.ret/b[k].ret,v.prod==null?0:v.prod/b[k].prod);let t;
+    if(!nd)t=okR&&okP?"✓ Alcanzado":"No se alcanzó";
+    else{const imposible=nd.ret>1.5||nd.prod>3;
+      const req=[nd.ret>0?`<b>${pc(nd.ret,0)} de retención</b>`:"",nd.prod>0?`<b>${pc(nd.prod,0)} de productividad</b>`:""].filter(Boolean);
+      t=req.length?`Las semanas que faltan tienen que promediar ${req.join(" y ")}`+(imposible?" (muy difícil de alcanzar)":""):"Ya lo tienen asegurado aunque bajen";
+      if(ip&&ip.base){const ch=Math.ceil(nd.ret*ip.meta*ip.base);t+=`<br>Esta semana: unos <b>${miles(Math.min(ch,ip.base))} de ${miles(ip.base)} choferes con al menos 1 viaje</b>`;
+        if(iv&&iv.divisor&&nd.prod>0)t+=` y <b>${miles(Math.ceil(nd.prod*iv.meta*iv.divisor))} viajes</b> en total`}
+      if(okR&&okP)t=`✓ Hoy lo alcanzan. Para no perderlo: `+t[0].toLowerCase()+t.slice(1)}
+    o+=lv(k,pct,t)}
+  return o+`</div>`}
+function pintarHis(){const d=BO,S=d.semanas;
+  $("boHis").innerHTML=S.map(s=>{const bl=d.bloques.find(x=>x.semanas.includes(s.n));let bono="";
+    if(bl.tipo==="semana"&&s.fuente){const lv=s.dft>=bl.n2.dft?2:s.dft>=bl.n1.dft?1:0;bono=lv?`<span class="chip ${s.futura||s.en_curso?"pendiente":"sigue"}">Nivel ${lv} · ${$$(bl["n"+lv].pago)}</span>`:`<span class="sub">Sin nivel</span>`}
+    else if(s.n===bl.semanas[bl.semanas.length-1]&&!bl.futuro)bono=`<span class="sub">${MESN[bl.mes]}: ${bl.nivel?`nivel ${bl.nivel} · ${$$(bl.pago)}`:"sin nivel"}</span>`;
+    const fu=s.fuente==="manual"?`<small class="sub">a mano</small>`:s.fuente==="didi"?`<small class="sub">DiDi</small>`:"";
+    if(BO_ED===s.n)return `<tr class="act"><td><b>S${s.n}</b> · ${fCorta(s.lunes)}</td><td class="num"><input id="eDft" inputmode="decimal" value="${s.dft??""}" aria-label="DFT"></td>
+      <td class="num"><input id="ePct" inputmode="decimal" value="${s.c_pct==null?"":+(s.c_pct*100).toFixed(1)}" aria-label="Retención %"> %</td><td class="num"><input id="eVpc" inputmode="decimal" value="${s.c_vpc==null?"":+(s.c_vpc*100).toFixed(1)}" aria-label="Productividad %"> %</td>
+      <td colspan="3"><div class="row" style="gap:6px"><button class="sm" data-bg="${s.n}">Guardar</button><button class="l sm" data-bx>Cancelar</button>${s.fuente==="manual"?`<button class="l sm" data-bd="${s.n}">Quitar lo capturado</button>`:""}</div></td></tr>`;
+    return `<tr${s.en_curso?' class="act"':""}><td><b>S${s.n}</b> · ${fCorta(s.lunes)}${s.en_curso?' <span class="chip pendiente">en curso</span>':""} ${fu}</td>
+      <td class="num">${s.dft==null?"—":+(+s.dft).toFixed(1)}</td><td class="num">${cumH(s.c_pct)}</td><td class="num">${cumH(s.c_vpc)}</td><td class="num">${cumH(s.total)}</td><td>${bono}</td>
+      <td>${s.futura?"":`<button class="l sm" data-be="${s.n}" aria-label="Capturar semana ${s.n}">✎</button>`}</td></tr>`}).join("");
+  const C=S.filter(s=>s.c_pct!=null||s.c_vpc!=null);
+  if(!C.length){$("gBono").innerHTML=`<p class="empty">Todavía no hay semanas con datos.</p>`;GR.delete("gBono");return}
+  grafica("gBono",e=>columnas(e,{labels:C.map(s=>"S"+s.n),series:[{name:"Retención",color:COL.s1,values:C.map(s=>s.c_pct||0)},{name:"Productividad",color:COL.s2,values:C.map(s=>s.c_vpc||0)}],
+    fmt:v=>Math.round(v*100)+"%",tip:i=>{const s=C[i];return `Semana ${s.n} · ${fRango(s.lunes)}\nRetención: ${pc(s.c_pct)}\nProductividad: ${pc(s.c_vpc)}\nTotal semanal: ${pc(s.total)}`}}))}
+$("vBono").onclick=async e=>{const t=e.target;
+  if(t.id==="boIniG"||t.dataset.bn){const n=+(t.dataset.bn||$("boIni").value);t.disabled=true;
+    const r=await fetch(API+"/admin/bonos/inicio",{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify({semana_actual:n})});
+    if(r.ok){BO=await r.json();pintarBono()}else{t.disabled=false;alert((await r.json()).detail||"No se pudo guardar")}return}
+  if(t.id==="boCam"){$("boSem").innerHTML=`<span class="row" style="gap:6px">La semana del reporte más reciente es la <select id="boIni">${Array.from({length:12},(_,i)=>`<option value="${i+1}"${i+1===BO.semana_actual?" selected":""}>S${i+1}</option>`).join("")}</select><button class="sm" id="boIniG">Guardar</button></span>`;return}
+  if(t.dataset.ir){$("secs").querySelector(`[data-s="${t.dataset.ir}"]`).click();scrollTo(0,0);return}
+  if(t.dataset.be){BO_ED=+t.dataset.be;pintarHis();$("eDft").focus();return}
+  if(t.dataset.bx!==undefined){BO_ED=0;pintarHis();return}
+  if(t.dataset.bg||t.dataset.bd){const n=t.dataset.bg||t.dataset.bd,num=id=>{const v=$(id).value.replace(",",".").replace("%","").trim();return v===""?null:+v};
+    const body=t.dataset.bd?{}:{dft:num("eDft"),c_pct:num("ePct")==null?null:num("ePct")/100,c_vpc:num("eVpc")==null?null:num("eVpc")/100};
+    if(Object.values(body).some(v=>v!=null&&isNaN(v))){$("boMsg").textContent="Revisa los números.";$("boMsg").className="msg err";return}
+    t.disabled=true;const r=await fetch(API+"/admin/bonos/semana/"+n,{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify(body)});
+    if(!r.ok){t.disabled=false;$("boMsg").textContent="No se pudo guardar.";$("boMsg").className="msg err";return}
+    BO=await r.json();BO_ED=0;pintarBono();$("boMsg").textContent=`✓ Semana ${n} guardada.`;$("boMsg").className="msg ok";setTimeout(()=>$("boMsg").textContent="",3000)}};
+
 // ===== Presupuesto =====
 const $$=n=>"$"+Math.round(Number(n)||0).toLocaleString("es-MX");
 const num=v=>parseFloat(String(v).replace(/[^\d.]/g,""))||0;
@@ -1130,8 +1288,8 @@ $("pAv").onclick=async()=>{if(!confirm("Zoe le mandará su avance a cada chofer 
   const r=await fetch(API+"/admin/avances/enviar",{method:"POST",headers:H()}),d=await r.json().catch(()=>({}));
   $("pAvMsg").textContent=r.ok?(d.motivo?d.motivo:`Listo: ${d.enviados} avisos enviados.`):"No se pudo enviar.";$("pAvMsg").className="msg "+(r.ok&&!d.motivo?"ok":"err");$("pAv").disabled=false};
 $("secs").onclick=e=>{const b=e.target.closest("button[data-s]");if(!b)return;[...$("secs").children].forEach(x=>x.classList.toggle("on",x===b));
-  const v=b.dataset.s;$("vDia").hidden=v!=="dia";$("vPrem").hidden=v!=="prem";$("vResp").hidden=v!=="resp";$("vCuentas").hidden=v!=="cuentas";$("vFotos").hidden=v!=="fotos";$("vPres").hidden=v!=="pres";$("vRec").hidden=v!=="rec";
-  if(v==="cuentas")cargarCuentas();if(v==="dia"){cargarDia();cargarControl()}if(v==="pres")cargarPres();if(v==="rec")cargarRec();if(v==="prem")verPrem();if(v==="resp")verResp()};
+  const v=b.dataset.s;$("vDia").hidden=v!=="dia";$("vPrem").hidden=v!=="prem";$("vBono").hidden=v!=="bono";$("vResp").hidden=v!=="resp";$("vCuentas").hidden=v!=="cuentas";$("vFotos").hidden=v!=="fotos";$("vPres").hidden=v!=="pres";$("vRec").hidden=v!=="rec";
+  if(v==="cuentas")cargarCuentas();if(v==="dia"){cargarDia();cargarControl()}if(v==="pres")cargarPres();if(v==="rec")cargarRec();if(v==="prem")verPrem();if(v==="resp")verResp();if(v==="bono")verBono()};
 if(KEY)cargar();
 </script>
 </body>
