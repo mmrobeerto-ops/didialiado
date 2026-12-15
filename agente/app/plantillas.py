@@ -23,12 +23,12 @@ router = APIRouter()
 PLANTILLAS = {
     "seguimiento": {
         "titulo": "Recordatorio de registro",
-        "nombre": "recordatorio_registro_ze",
+        "nombre": "recordatorio_registro_ze2",  # sin liga: la de registro la manda solo Jesús
         "categoria": "UTILITY",
         "cuerpo": ("Hola {{1}} 👋 Soy Zoe de Aliado Zona Este, tu aliado de DiDi. Tu registro para manejar con DiDi sigue"
-                   " pendiente. Puedes terminarlo aquí: {{2}}\n\n¿Te ayudamos a terminarlo? Contesta este mensaje. Si ya no te"
+                   " pendiente.\n\n¿Te ayudamos a terminarlo? Contesta este mensaje y Jesús, tu asesor, te ayuda. Si ya no te"
                    " interesa, respóndeme NO y no te volvemos a escribir."),
-        "ejemplo": ["Luis", "https://d.didiglobal.com/jesus"],
+        "ejemplo": ["Luis"],
     },
     "avance": {
         "titulo": "Avance hacia el premio",

@@ -163,7 +163,8 @@ def enviar_con_zoe(tel: str, texto: str, tipo: str = "recordatorio", grupo: str 
     with db.conexion() as con:
         if con.execute("SELECT 1 FROM no_recordar WHERE tel=?", (tel,)).fetchone():
             return {"ok": False, "motivo": "Pidió que ya no le escribamos"}
-    texto = (texto or "").strip()
+    from .agente import sin_liga
+    texto = sin_liga((texto or "").strip())  # la liga de registro la manda solo Jesús
     ult = _ultimo_del_chofer(tel)
     if ult and ahora - ult < VENTANA and texto:
         if not whatsapp.enviar_texto(tel, texto):
@@ -183,7 +184,7 @@ def enviar_con_zoe(tel: str, texto: str, tipo: str = "recordatorio", grupo: str 
             if not variables:
                 return {"ok": False, "motivo": "No tiene un premio en curso para mandarle su avance"}
         else:
-            clave, variables = "seguimiento", [nombre, CFG.registro_url]
+            clave, variables = "seguimiento", [nombre]
         plantilla = plantillas.activa(clave)
         if not plantilla:
             return {"ok": False, "motivo": "No ha escrito en las últimas 24 h y Meta todavía no aprueba la plantilla: mándalo tú"}

@@ -217,7 +217,7 @@ def enviar_seguimiento(x_admin_key: str | None = Header(default=None)):
             (time.time() - 86400, time.time() - 2 * 86400)).fetchall()
         for f in filas:
             nombre = (f["nombre"] or "").split(" ")[0] or "hola"
-            if whatsapp.enviar_plantilla(f["tel"], plantilla, [nombre, CFG.registro_url]):
+            if whatsapp.enviar_plantilla(f["tel"], plantilla, [nombre]):
                 con.execute("UPDATE interesados SET recordatorios=recordatorios+1, ultimo_recordatorio=? WHERE tel=?", (time.time(), f["tel"]))
                 enviados += 1
     return {"enviados": enviados}
