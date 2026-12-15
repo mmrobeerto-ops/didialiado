@@ -128,7 +128,7 @@ def test_plantillas_desde_el_panel(monkeypatch):
     object.__setattr__(CFG, "wa_token", "tok")
     try:
         monkeypatch.setattr(plantillas.httpx, "post", lambda url, **k: llamadas.append((url, k["json"])) or Resp(200, {"id": "1", "status": "PENDING"}))
-        monkeypatch.setattr(plantillas.httpx, "get", lambda url, **k: Resp(200, {"data": [{"name": "recordatorio_registro_ze", **estado}]}))
+        monkeypatch.setattr(plantillas.httpx, "get", lambda url, **k: Resp(200, {"data": [{"name": "recordatorio_registro_ze2", **estado}]}))
         # Sin WABA ID no se puede crear con Meta
         assert cli.post("/admin/plantillas/seguimiento/crear", headers=H).status_code == 400
         r = cli.post("/admin/plantillas/waba", headers=H, json={"waba_id": "1234567890"}).json()
@@ -143,7 +143,7 @@ def test_plantillas_desde_el_panel(monkeypatch):
         monkeypatch.setattr(whatsapp, "enviar_plantilla", lambda tel, nombre, v: llamadas.append(("enviar", nombre, v)) or True)
         r = cli.post("/admin/zoe/enviar", headers=H, json={"grupo": "listo", "mensajes": [{"tel": "6641000008", "texto": "x"}]}).json()
         assert r["enviados"] == 1 and r["resultados"][0]["via"] == "plantilla"
-        assert llamadas[-1][1] == "recordatorio_registro_ze"
+        assert llamadas[-1][1] == "recordatorio_registro_ze2"
         with db.conexion() as con:
             ult = con.execute("SELECT contenido FROM mensajes WHERE tel='6641000008' ORDER BY id DESC").fetchone()["contenido"]
         assert "Gaby" in ult and recordatorios.FRASE_SALIDA in ult  # si contesta NO, sale de la lista

@@ -1,5 +1,6 @@
 """El agente: arma el contexto, llama a Claude con herramientas y devuelve la respuesta."""
 import json
+import re
 import logging
 from datetime import datetime
 from pathlib import Path
@@ -25,7 +26,7 @@ def _sistema(tel: str, nombre_wa: str) -> str:
     if notas:
         extra += ("\n\nNotas internas del equipo sobre esta persona (de la más nueva a la más vieja). Úsalas solo como"
                   " contexto para no preguntar lo que ya sabemos; no las cites ni digas que existen: " + " | ".join(notas))
-    return PROMPT.replace("{fecha_hoy}", hoy).replace("{registro_url}", CFG.registro_url) + extra
+    return PROMPT.replace("{fecha_hoy}", hoy) + extra
 
 
 def _es_conductor(tel: str) -> bool:
@@ -49,6 +50,17 @@ def _cliente():
     return anthropic.Anthropic(api_key=CFG.anthropic_api_key)
 
 
+LIGA_RE = re.compile(r"\S*(?:didiglobal\.com|didi\.global|didi-food|99app)\S*", re.I)
+SIN_LIGA = "Jesús te manda tu registro oficial de DiDi desde su WhatsApp"
+
+
+def sin_liga(texto: str) -> str:
+    """Zoe nunca manda la liga de registro: solo Jesús, desde su número (DiDi pidió quitarla porque la pueden clonar)."""
+    if CFG.registro_url:
+        texto = texto.replace(CFG.registro_url, SIN_LIGA)
+    return LIGA_RE.sub(SIN_LIGA, texto)
+
+
 def responder(tel: str, texto: str, nombre_wa: str = "") -> str:
     """Devuelve el texto a enviar. Guarda el historial (solo texto) en la base."""
     db.guardar_mensaje(tel, "user", texto)
@@ -57,7 +69,7 @@ def responder(tel: str, texto: str, nombre_wa: str = "") -> str:
         mensajes = mensajes[1:]
 
     if CFG.mock_llm:
-        respuesta = _simulado(tel, texto)
+        respuesta = sin_liga(_simulado(tel, texto))
         db.guardar_mensaje(tel, "assistant", respuesta)
         return respuesta
 
@@ -81,6 +93,7 @@ def responder(tel: str, texto: str, nombre_wa: str = "") -> str:
     if not respuesta:
         respuesta = "Déjame pasarle tu mensaje a Jesús para que te ayude directamente 🙌"
         herramientas.pasar_con_asesor(tel, "El agente no pudo resolver la conversación")
+    respuesta = sin_liga(respuesta)
     db.guardar_mensaje(tel, "assistant", respuesta)
     return respuesta
 

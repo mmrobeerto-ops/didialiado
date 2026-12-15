@@ -844,7 +844,7 @@ section.alt{background:#E9E9E9}
         </div>
         <div class="leadc">
           <div class="lh"><b style="color:#222">Cómo se gana</b><span style="color:var(--or);font-weight:600">Desde el 1 de diciembre</span></div>
-          <div class="how"><span>1</span><div><b>Regístrate con nosotros</b><small>Con la liga oficial de DiDi de tu aliado.</small></div></div>
+          <div class="how"><span>1</span><div><b>Regístrate con nosotros</b><small>Tu asesor Jesús te manda tu registro oficial de DiDi por WhatsApp.</small></div></div>
           <div class="how"><span>2</span><div><b>Haz al menos 950 viajes en el mes</b><small>Solo cuentan viajes completados del reporte oficial de DiDi.</small></div></div>
           <div class="how"><span>3</span><div><b>Queda en 1.er lugar con la mejor tasa de aceptación</b><small>Si hay empate, gana la mejor tasa de viajes completados y calificación. En la página solo mostramos nombre e inicial. Si no quieres aparecer, lo desactivas en Mi cuenta o nos avisas.</small></div></div>
           <div id="top5" hidden></div><b id="updDate" hidden></b>
@@ -1664,7 +1664,6 @@ nav();render();
 
 <script>
 const WHATSAPP="526631485878"; // WhatsApp que atiende Zoe (agente de IA)
-const REGISTRO_URL="https://d.didiglobal.com/jesus";
 // El agente corre en el mismo servidor que la página (nginx manda /api/ al agente)
 const AGENTE_URL=/(^|\.)didialiadotijuana\.com$/.test(location.hostname)?location.origin:""; // formulario oficial DiDi Alianza: Jesús Gaxiola
 /* Tablero: DATOS DE EJEMPLO (reemplazar por los reales cada semana)
@@ -1754,8 +1753,7 @@ $("qGo").onclick=()=>{const n=$("qNom").value.trim();if(!n){$("qNom").focus();$(
   const f=$("qGo").closest("form");
   f.innerHTML=`<h2>¡Gracias, ${n.split(" ")[0]}!</h2><p class="sub">Ya casi. Sigue estos dos pasos:</p>
    <div class="paso ok"><span>✓</span><div><b>Avisaste a tu asesor por WhatsApp</b><small>Si no se abrió, <a href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">toca aquí</a>.</small></div></div>
-   <div class="paso"><span>2</span><div><b>Llena tu registro oficial de DiDi</b><small>Es el formulario oficial de DiDi para registrarte con tu aliado. Ahí escribes tu nombre y tu CURP directamente con DiDi.</small></div></div>
-   <a class="pill or" href="${REGISTRO_URL}" target="_blank" rel="noopener" style="width:100%;margin-top:18px">Abrir registro oficial de DiDi</a>
+   <div class="paso"><span>2</span><div><b>Jesús te manda tu registro oficial de DiDi</b><small>Te llega por WhatsApp desde el número de Jesús, tu asesor. Si te llega una liga a nombre de Zona Este desde otro número, no la abras y avísanos.</small></div></div>
    <p class="fn"><svg class="ico" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Tu CURP va directo a DiDi; nosotros no la pedimos por chat.</p>`;
   f.scrollIntoView({behavior:"smooth",block:"center"})};
 

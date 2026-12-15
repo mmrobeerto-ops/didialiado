@@ -115,10 +115,12 @@ def test_seguimiento_de_liga_y_cruce_con_reporte():
     assert not any(p["tel"] == "6640000005" for p in cli.get("/admin/seguimiento", headers=h).json())
 
 
-def test_prompt_lleva_la_liga_oficial():
+def test_zoe_nunca_manda_la_liga():
     from app import agente
     s = agente._sistema("6640000001", "")
-    assert "https://d.didiglobal.com/jesus" in s and "{registro_url}" not in s
+    assert "didiglobal" not in s and "{registro_url}" not in s
+    t = agente.sin_liga("Regístrate aquí: https://d.didiglobal.com/jesus ¡Listo!")
+    assert "didiglobal" not in t and "Jesús te manda tu registro" in t
 
 
 def test_registro_desde_la_pagina():

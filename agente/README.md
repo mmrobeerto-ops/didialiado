@@ -3,7 +3,7 @@
 **Zoe** es la asistente de IA que contesta el WhatsApp **663 148 5878** (los avisos para pasar con asesor le llegan a Jesús al 664 451 2083):
 
 - Resuelve dudas de registro, requisitos, la promoción de 28 días y las dinámicas.
-- Registra a los interesados y les manda la **liga oficial de DiDi** (https://d.didiglobal.com/jesus).
+- Registra a los interesados y avisa a Jesús para que él les mande su registro oficial de DiDi. **Zoe nunca manda la liga de registro** (DiDi pidió quitarla porque la pueden clonar); la manda solo Jesús desde su WhatsApp.
 - Le dice a cada conductor **cuántos viajes lleva** y cuánto le falta para su premio, usando el reporte de Celia.
 - Pasa la conversación a Jesús cuando hace falta y **se pausa sola** cuando Jesús contesta desde su celular.
 
