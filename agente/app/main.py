@@ -14,7 +14,7 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
 from . import agente, cuentas, db, equipo, reporte, whatsapp
-from . import bonos, control, motivos, plantillas, validacion, presupuesto, recordatorios
+from . import bonos, buscar, control, motivos, plantillas, validacion, presupuesto, recordatorios
 from . import seguimiento as seg_dia
 from .config import CFG
 
@@ -44,6 +44,7 @@ validacion.iniciar()
 app.include_router(validacion.router)
 bonos.iniciar()
 app.include_router(bonos.router)
+app.include_router(buscar.router)
 ADMIN_KEY = os.getenv("ADMIN_KEY", "")
 
 
@@ -63,6 +64,9 @@ def verificar(request: Request):
 
 def _atender(ev: dict):
     try:
+        if buscar.es_jesus(ev["tel"]) and (q := buscar.pedido(ev["texto"])):
+            whatsapp.enviar_texto(ev["tel"], buscar.texto_para_jesus(q))  # Jesús busca a alguien desde su WhatsApp
+            return
         if presupuesto.es_baja(ev["texto"]):
             presupuesto.dar_de_baja(ev["tel"])
             whatsapp.enviar_texto(ev["tel"], "Listo, ya no te mandaremos avisos de avance. Si quieres volver a recibirlos, escribe ALTA AVISOS.")

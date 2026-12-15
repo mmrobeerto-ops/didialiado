@@ -157,6 +157,13 @@ body{background:var(--bg);color:var(--ink);font-feature-settings:"tnum" 1}
 .hact{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .hact .dt{color:#D0D5DD;font-size:13px}
 .hbtn{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer}
+.srch{position:relative;margin-top:12px}
+.srch input{width:100%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;padding:10px 14px;font:inherit;font-size:15px}
+.srch input::placeholder{color:#D0D5DD}.srch input:focus{outline:2px solid var(--or);background:#fff;color:#101828}
+.busr{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;color:#101828;border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,.25);max-height:min(70vh,460px);overflow:auto;z-index:40}
+.busr button{display:block;width:100%;text-align:left;background:#fff;color:#101828;border:0;border-top:1px solid var(--ln);border-radius:0;padding:11px 14px;font-weight:400}
+.busr button:first-child{border-top:0}.busr button:hover,.busr button:focus{background:#FFF4ED;outline:none}
+.busr b{font-size:14.5px}.busr small{display:block;color:var(--tx2);font-size:12.5px;margin-top:2px}.busr p{margin:0;padding:12px 14px;color:var(--tx2);font-size:13.5px}
 .hbtn.pri{background:var(--or);border-color:var(--or)}
 .top .sec{margin-top:12px;gap:2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .top .sec button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:#98A2B3;font-size:14px;padding:10px 14px;white-space:nowrap}
@@ -245,6 +252,7 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
       <div class="brand"><span class="lg">ZE</span><div><b>Zona Este · Panel ejecutivo</b><small>Aliado Autorizado DiDi · Tijuana</small></div></div>
       <div class="hact" id="hAct" hidden><span class="dt" id="hCorte"></span><label class="hbtn pri" for="xls" title="Excel Dashboard diario o Cálculo Recompensa semanal">⬆ Subir reporte de DiDi</label><button class="hbtn" id="salir2">Salir</button></div>
     </div>
+    <div class="srch" id="srch" hidden><input id="qBus" type="search" autocomplete="off" placeholder="🔎 Buscar persona por nombre o celular (ej. Chacón o 6641…)" aria-label="Buscar persona por nombre o celular"><div class="busr" id="busR" hidden></div></div>
     <nav class="sec" id="secs" hidden><button class="on" data-s="dia">Resumen y seguimiento</button><button data-s="bono">Bonos</button><button data-s="prem">Premios</button><button data-s="resp">Respuestas</button><button data-s="rec">Recordatorios</button><button data-s="cuentas">Cuentas</button><button data-s="fotos">Muro</button><button data-s="pres">Presupuesto</button></nav>
   </div></header>
 <section class="hero" id="hero" hidden><div class="hw"><small id="hSal">Buen día</small><h1>Panel de operación</h1><p id="hSub">Aliado Autorizado DiDi · Zona Este, Tijuana</p></div></section>
@@ -513,6 +521,9 @@ if(new URLSearchParams(location.search).has("demo")){(()=>{
     if(p.endsWith("/admin/respuestas"))return ok(D.resp);
     if(p.endsWith("/admin/premios"))return ok(D.prem);
     if(p.endsWith("/admin/bonos"))return ok(D.bono);
+    if(p.includes("/admin/buscar")){const q=new URL(u,location.href).searchParams.get("q")||"",nz=t=>(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(),d=q.replace(/\D/g,"");
+      const T=nz(q).split(/\s+/).filter(Boolean),R=Object.values(D.fichas).filter(f=>d.length>=4?f.tel.includes(d):T.every(t=>nz(f.nombre).split(/\s+/).some(w=>w.startsWith(t))));
+      return ok({q,total:R.length,resultados:R.slice(0,20).map(f=>({tel:f.tel,nombre:f.nombre,estatus:f.estatus,detalle:f.detalle||"",grupo_txt:"",ultimo_viaje:f.ultimo_viaje,exacto:true}))})}
     if((x=p.match(/\/admin\/bonos\/semana\/(\d+)$/))){const b=JSON.parse(o.body),w=D.bono.semanas[x[1]-1];
       if(b.dft==null&&b.c_pct==null&&b.c_vpc==null)w.fuente=null;else{Object.assign(w,b,{fuente:"manual"});w.c_dft=w.dft/D.bono.metas.dft;w.total=w.c_dft*.4+w.c_pct*.4+w.c_vpc*.2}return ok(D.bono)}
     if(p.endsWith("/admin/validacion/leer")){const t=JSON.parse(o.body).texto.toLowerCase(),d={};
@@ -562,7 +573,7 @@ async function cargar(){
   const r=await fetch(API+"/admin/equipo",{headers:H()});
   if(r.status===401){salir();$("lMsg").textContent="Clave incorrecta.";$("lMsg").className="msg err";return}
   if(!r.ok){$("grid").innerHTML=`<div class="empty">No hay conexión con el agente (error ${r.status}).</div>`;return}
-  LISTA=await r.json();$("login").hidden=true;$("app").hidden=false;$("hAct").hidden=false;$("secs").hidden=false;heroOn(true);pintar();if(!$("vDia").hidden){cargarDia();cargarControl()}
+  LISTA=await r.json();$("login").hidden=true;$("app").hidden=false;$("hAct").hidden=false;$("secs").hidden=false;$("srch").hidden=false;heroOn(true);pintar();if(!$("vDia").hidden){cargarDia();cargarControl()}
 }
 function pintar(){
   const l=LISTA.filter(x=>!FILTRO||x.estado===FILTRO);
@@ -592,7 +603,7 @@ $("recargar").onclick=cargar;
 function heroOn(on){document.body.classList.toggle("out",!on);$("hero").hidden=!on;if(!on)return;
   const h=new Date().getHours();$("hSal").textContent=h<12?"Buenos días":h<19?"Buenas tardes":"Buenas noches";
   $("hSub").textContent=new Date().toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"long"})+" · Aliado Autorizado DiDi · Zona Este, Tijuana"}
-function salir(){heroOn(false);KEY="";try{sessionStorage.removeItem("zeAdmin")}catch(e){};$("app").hidden=true;$("login").hidden=false;$("hAct").hidden=true;$("secs").hidden=true}
+function salir(){heroOn(false);KEY="";try{sessionStorage.removeItem("zeAdmin")}catch(e){};$("app").hidden=true;$("login").hidden=false;$("hAct").hidden=true;$("secs").hidden=true;$("srch").hidden=true}
 $("salir").onclick=salir;$("salir2").onclick=salir;$("xls").onchange=()=>{if($("xls").files[0])$("subir").click()};
 $("entrar").onclick=()=>{KEY=$("key").value.trim();if(!KEY)return;try{sessionStorage.setItem("zeAdmin",KEY)}catch(e){};cargar()};
 $("key").onkeydown=e=>{if(e.key==="Enter")$("entrar").click()};
@@ -1165,6 +1176,19 @@ $("vaMd").onclick=async e=>{if(e.target===$("vaMd")||e.target.closest("[data-vx]
 $("vaNueva").onclick=()=>{const t=$("vaTel").value.replace(/\D/g,"").slice(-10);if(t.length!==10){$("vaTel").focus();return}validar(t,"")};
 async function cargarVa(){const r=await fetch(API+"/admin/validaciones",{headers:H()}).catch(()=>null);if(!r||!r.ok)return;const d=await r.json();
   $("vaRes").textContent=d.personas?`${d.personas} validado${d.personas===1?"":"s"} · ${d.potenciales} potencial${d.potenciales===1?"":"es"}`:""}
+// ===== Buscar persona (nombre o celular, sin importar acentos) =====
+let busT,busN=0;
+const busTxt=x=>[x.grupo_txt||x.estatus,x.detalle,x.ultimo_viaje&&!/viaje/i.test(x.detalle||"")?"último viaje "+fCorta(x.ultimo_viaje.slice(0,10)):""].filter(Boolean).join(" · ");
+$("qBus").addEventListener("input",()=>{clearTimeout(busT);const q=$("qBus").value.trim();if(q.length<2){$("busR").hidden=true;return}
+  busT=setTimeout(async()=>{const n=++busN;let d;try{const r=await fetch(API+"/admin/buscar?q="+encodeURIComponent(q),{headers:H()});d=await r.json();if(!r.ok)throw d}catch(e){d=null}
+    if(n!==busN)return;const R=d&&d.resultados||[];$("busR").hidden=false;
+    $("busR").innerHTML=!d?`<p>No hay conexión con el agente.</p>`:!R.length?`<p>No encontramos a «${esc(q)}». Prueba con un solo apellido o con su celular. Si no sale, todavía no está en el reporte de DiDi ni le ha escrito a Zoe: valídalo en Recordatorios → 🔎 Validar leads.</p>`:
+      (R[0].exacto?"":`<p>No hay coincidencia exacta; estos se parecen:</p>`)+R.map(x=>`<button data-bf="${esc(x.tel)}"><b>${esc(nom(x.nombre)||"Sin nombre")}</b> · ${esc(x.tel)}<small>${esc(busTxt(x)||"Sin estatus")}</small></button>`).join("")+
+      (d.total>R.length?`<p>Y ${d.total-R.length} más: escribe más del nombre.</p>`:"")},250)});
+$("busR").onclick=e=>{const b=e.target.closest("[data-bf]");if(!b)return;$("busR").hidden=true;ficha(b.dataset.bf)};
+$("qBus").addEventListener("keydown",e=>{if(e.key==="Escape"){$("busR").hidden=true;$("qBus").blur()}if(e.key==="Enter"){const b=$("busR").querySelector("[data-bf]");if(b)b.click()}});
+document.addEventListener("click",e=>{if(!e.target.closest("#srch"))$("busR").hidden=true});
+
 // ===== Bonos de la alianza (programa de 12 semanas) =====
 let BO=null,BO_ED=0;
 const pc=(v,d=1)=>v==null?"—":(v*100).toFixed(d).replace(/\.0$/,"")+"%";
