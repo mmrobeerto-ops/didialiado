@@ -403,7 +403,7 @@ def ficha(tel: str) -> dict:
     with db.conexion() as con:
         c = con.execute("SELECT * FROM conductores WHERE tel=?", (tel,)).fetchone()
         i = con.execute("SELECT nombre, zona, tiene_auto, etapa, estatus_didi, creado FROM interesados WHERE tel=?", (tel,)).fetchone()
-        d = con.execute("SELECT grupo, detalle, promo FROM dia_lista WHERE tel=?", (tel,)).fetchone()
+        d = con.execute("SELECT nombre, grupo, detalle, promo FROM dia_lista WHERE tel=?", (tel,)).fetchone()
         semanas = [{"semana": lunes_de(f["corte"]).isoformat(), "viajes": f["viajes"], "horas": f["horas"]}
                    for f in con.execute("SELECT corte, viajes, horas FROM viajes_semana WHERE tel=? ORDER BY corte", (tel,))]
         cont = [f["creado"] for f in con.execute("SELECT creado FROM contactos WHERE tel=? ORDER BY creado DESC LIMIT 10", (tel,))]
@@ -413,7 +413,7 @@ def ficha(tel: str) -> dict:
         raise HTTPException(404, "No encontramos ese celular")
     alta = c["alta"] if c else None
     et = herramientas.etapa(alta) if alta else None
-    return {"tel": tel, "nombre": (c and c["nombre"]) or (i and i["nombre"]) or "",
+    return {"tel": tel, "nombre": (c and c["nombre"]) or (i and i["nombre"]) or (d and d["nombre"]) or "",
             "estatus": (c and c["estatus"]) or (i and (i["estatus_didi"] or i["etapa"])) or "",
             "origen": c and c["origen"], "alta": alta, "ultimo_viaje": c and c["ultimo_viaje"],
             "etapa": {"e1": "Etapa 1 (meses 1 a 3)", "e2": "Etapa 2 (meses 4 y 5)", "e3": "Etapa 3 (mes 6 en adelante)"}.get(et),

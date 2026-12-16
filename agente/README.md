@@ -108,6 +108,11 @@ El Excel se borra del servidor en cuanto se importa, y la CURP nunca se guarda.
 - **¿Quién lo manda? Jesús o Zoe:** en Recordatorios y Premios eliges si el mensaje lo mandas tú (se abre WhatsApp) o Zoe (lo manda desde su número, uno por uno o a todos los que les toca hoy). Si la persona escribió en las últimas 24 h, Zoe manda el texto tal cual; si no, WhatsApp solo permite la plantilla aprobada (`WA_PLANTILLA_SEGUIMIENTO` para registro y `WA_PLANTILLA_AVANCE` para premios). Sin plantilla, a esas personas hay que escribirles desde el WhatsApp de Jesús.
 - **Demo:** `didialiadotijuana.com/admin-equipo.html?demo` muestra el panel con datos ficticios (`docs/demo/datos.json`), sin clave y sin abrir WhatsApp.
 
+## Buscar a una persona
+
+- **En el panel:** el buscador de arriba encuentra por nombre o parte del nombre (sin importar acentos ni mayúsculas: «chacon», «joaq chac») o por celular. Busca en conductores, interesados y en el último reporte de DiDi (registros en proceso). Al tocar un resultado se abre su ficha.
+- **Por WhatsApp:** si Jesús le escribe a Zoe desde su número (`ASESOR_TEL`) «busca Chacón», «¿hay algún Joaquín Chacón?» o «info 6641234567», Zoe le contesta con lo que hay: estatus, qué le falta, último viaje, nota, respuesta y validación. A cualquier otro número no le da datos de nadie.
+
 ## Bonos de la alianza (pestaña Bonos del panel)
 
 El programa de 12 semanas que DiDi le paga a Zona Este (`app/bonos.py`):
