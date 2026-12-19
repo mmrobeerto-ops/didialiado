@@ -802,6 +802,73 @@ h1,h2,h3{color:var(--plum)}
 @keyframes mg{0%,15%{transform:scaleX(0)}45%,92%{transform:scaleX(1)}100%{transform:scaleX(0)}}
 }
 
+/* ===== Carrera del mes a 950 ===== */
+.race{position:relative;margin-top:30px;background:linear-gradient(180deg,#17171A,#0F0F11);border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:26px 26px 18px;color:#fff}
+.race .rh{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:18px}
+.race .k2{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--or)}
+.race h3{color:#fff;font-size:clamp(24px,3vw,32px);line-height:1.1;margin:6px 0 4px}
+.race .rh p{color:rgba(255,255,255,.6);font-size:14.5px;margin:0}
+.race .rst{display:flex;gap:10px;flex:none}
+.race .rst div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:10px 14px;text-align:center;min-width:92px}
+.race .rst b{display:block;font-size:26px;line-height:1}.race .rst small{font-size:12px;color:rgba(255,255,255,.6)}
+.race .tag2{font-size:11px;border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:2px 9px;color:rgba(255,255,255,.75);margin-left:8px;vertical-align:middle;letter-spacing:0;text-transform:none}
+.ln{display:grid;grid-template-columns:30px 1fr 170px;gap:14px;align-items:center;padding:7px 0}
+.ln .ps{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:rgba(255,255,255,.08)}
+.ln:first-child .ps{background:var(--or)}
+.rd{position:relative;height:46px;border-radius:10px;background:linear-gradient(180deg,#2A2B2F,#1F2023 50%,#2A2B2F);box-shadow:inset 0 2px 0 rgba(255,255,255,.06),inset 0 -2px 0 rgba(0,0,0,.4);overflow:hidden}
+.rd:before{content:"";position:absolute;left:0;right:46px;top:50%;height:3px;margin-top:-1.5px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 22px,transparent 22px 44px)}
+.rd .tr{position:absolute;left:0;top:0;bottom:0;width:var(--p);background:linear-gradient(90deg,rgba(255,95,20,0),rgba(255,95,20,.28));transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
+.rd .fin{position:absolute;right:0;top:0;bottom:0;width:22px;background:conic-gradient(#fff 25%,#111 0 50%,#fff 0 75%,#111 0) 0 0/11px 11px;opacity:.9}
+.rd .car{position:absolute;top:50%;left:calc(var(--p) - var(--p) * 68px / 100%);width:68px;height:30px;margin-top:-15px;transition:left 1.6s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.race:not(.in) .rd .car{left:0}.race:not(.in) .rd .tr{width:0}
+.ln .nv b{display:block;font-size:15.5px;line-height:1.2}.ln .nv small{color:rgba(255,255,255,.6);font-size:13px}
+.ln .nv .rok{color:#2ecc71;font-weight:600}
+.race .rfine{color:rgba(255,255,255,.55);font-size:12.5px;margin:12px 0 0}
+.race .rvac{color:rgba(255,255,255,.7);padding:18px;text-align:center;border:1px dashed rgba(255,255,255,.2);border-radius:14px}
+@media(max-width:700px){.race{padding:22px 16px 16px}.race .rh{flex-direction:column}.ln{grid-template-columns:28px 1fr;row-gap:4px}.ln .nv{grid-column:2;grid-row:1}.ln .rd{grid-column:1/3}.ln .ps{grid-row:1}}
+@media (prefers-reduced-motion:no-preference){.rd:before{animation:ldash 1.2s linear infinite}@keyframes ldash{to{background-position:-44px 0}}}
+/* ===== Premios en vivo ===== */
+.pzi.pzv{height:auto;min-height:280px;padding:26px 0 32px;aspect-ratio:auto;position:relative;display:grid;place-items:center;background:radial-gradient(70% 90% at 50% 110%,rgba(255,95,20,.35),transparent 60%),linear-gradient(160deg,#1C1D21,#0E0E10)}
+.pzi.pzv svg{height:auto;transition:none}.pz:hover .pzi.pzv svg{transform:none}.tkh .wr svg{width:18px}
+.ost{width:min(300px,78%);background:#fff;color:#111;border-radius:16px;padding:14px 16px;box-shadow:0 24px 50px rgba(0,0,0,.55);font-size:13px;position:relative}
+.ost:after{content:"";position:absolute;left:12px;right:12px;bottom:-7px;height:14px;background:radial-gradient(circle at 7px 0,transparent 6px,#fff 6.5px) 0 0/14px 14px repeat-x}
+.tkh{display:flex;gap:10px;align-items:center;border-bottom:1px dashed #ddd;padding-bottom:9px;margin-bottom:6px}
+.tkh .wr{width:32px;height:32px;border-radius:10px;background:var(--or);display:grid;place-items:center;flex:none}
+.tkh b{display:block;font-size:14px}.tkh small{color:#888;font-size:11.5px}
+.tkh em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;color:#1a9e55;background:#E4F7EC;border-radius:99px;padding:3px 9px}
+.tkr{display:flex;align-items:center;gap:8px;padding:2px 0;color:#333}
+.tkr .ck2{width:15px;height:15px;border-radius:50%;background:var(--or);flex:none;display:grid;place-items:center}
+.tkr .ck2:after{content:"";width:6px;height:3px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.tkt{display:flex;justify-content:space-between;border-top:1px dashed #ddd;margin-top:6px;padding-top:7px;font-weight:600}
+.tkt.g b{color:#1a9e55;font-size:16px}
+.pchip{position:absolute;display:flex;align-items:center;gap:7px;background:rgba(30,30,33,.9);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:99px;padding:6px 12px;font-size:12.5px;font-weight:500;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+@media(max-width:600px){.pchip.hm{display:none}}
+.pchip i{width:7px;height:7px;border-radius:50%;background:var(--or);flex:none}
+.carw{position:relative;width:86%}
+.carw svg{display:block;width:100%;height:auto}
+.spk{position:absolute;width:14px;height:14px;background:radial-gradient(circle,#fff 0 18%,transparent 20%),linear-gradient(#fff,#fff) center/2px 100% no-repeat,linear-gradient(90deg,#fff,#fff) center/100% 2px no-repeat;opacity:.9}
+/* ===== Promo 0% en vivo ===== */
+.promo .im.pmv{position:relative;min-height:320px;display:grid;place-items:center;background:radial-gradient(60% 70% at 70% 40%,rgba(255,255,255,.18),transparent 70%)}
+.rc{position:relative;width:min(290px,80%);background:#fff;color:#111;border-radius:20px;padding:16px 18px;box-shadow:0 30px 60px rgba(0,0,0,.3);font-size:14px;transform:rotate(-3deg)}
+.rch{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:8px}.rch small{font-weight:500;color:#888;font-size:11px;border:1px solid #ddd;border-radius:99px;padding:2px 8px}
+.rr{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid #f0f0f0}
+.rr.cm b{color:#1a9e55}.rr.cm span em{font-style:normal;font-size:11px;font-weight:700;background:#FFE7DB;color:var(--or);border-radius:99px;padding:2px 8px;margin-left:6px}
+.rr.rtot{font-weight:700;font-size:16px}.rr.rtot b{color:var(--or);font-size:22px}
+.cal2{position:absolute;right:6%;top:8%;width:112px;height:112px;border-radius:50%;background:#111;display:grid;place-items:center;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.cal2 svg{position:absolute;inset:0}
+.cal2 b{display:block;font-size:30px;line-height:1;color:#fff}.cal2 small{font-size:10.5px;color:rgba(255,255,255,.7);line-height:1.1;display:block;margin-top:2px}
+.pmv .pchip{left:6%;bottom:9%}
+@media(max-width:760px){.promo .im.pmv{min-height:300px}.cal2{right:4%;top:4%;width:96px;height:96px}.cal2 b{font-size:26px}}
+@media (prefers-reduced-motion:no-preference){
+.pz .tkr{animation:tkr 9s infinite}.pz .tkr:nth-of-type(3){animation-delay:.25s}.pz .tkr:nth-of-type(4){animation-delay:.5s}.pz .tkr:nth-of-type(5){animation-delay:.75s}
+@keyframes tkr{0%,6%{opacity:.2;transform:translateX(-6px)}12%,92%{opacity:1;transform:none}100%{opacity:.2}}
+.pz .tkh em{animation:paid 9s infinite}@keyframes paid{0%,30%{opacity:0;transform:scale(.6)}36%,92%{opacity:1;transform:none}100%{opacity:0}}
+.carw .glr{animation:gloss 4.5s ease-in-out infinite}@keyframes gloss{0%,20%{transform:translateX(0)}70%,100%{transform:translateX(640px)}}
+.spk{animation:spk 2.6s ease-in-out infinite}.spk:nth-of-type(2){animation-delay:.8s}.spk:nth-of-type(3){animation-delay:1.6s}
+@keyframes spk{0%,100%{transform:scale(.2);opacity:0}40%{transform:scale(1);opacity:1}70%{opacity:0}}
+.pchip.fl{animation:pfl 4s ease-in-out infinite}@keyframes pfl{50%{transform:translateY(-6px)}}
+.cal2 .rg2{animation:rg2 6s ease-in-out infinite}@keyframes rg2{0%{stroke-dashoffset:320}60%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:320}}
+}
 .why{grid-template-columns:.85fr 1fr;gap:70px}
 .why .ill{background:none;border-radius:50%;aspect-ratio:1;overflow:hidden;max-width:470px;width:100%;justify-self:center}
 .why .ill img{width:100%;height:100%;object-fit:cover;transform:scale(1.03)}
@@ -1045,30 +1112,16 @@ section.alt{background:#E9E9E9}
   <div class="w">
     <div class="promo rv">
       <div class="tx"><h2><b>0%</b>de comisión por 28 días</h2><p>Para conductores nuevos o con cuenta inactiva por más de un año que se registren con nosotros. Promoción de la plataforma, sujeta a vigencia.</p><a class="pill wh" href="#" data-wa="Hola, quiero la promoción de 28 días con 0% de comisión">Quiero la promoción</a></div>
-      <div class="im"><svg viewBox="0 0 460 320" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><rect width="460" height="320" fill="#FF5F14"/>
-<circle cx="360" cy="60" r="120" fill="#fff" opacity=".08"/>
-<g transform="translate(250 40) rotate(6)"><rect width="150" height="170" rx="16" fill="#fff"/><rect width="150" height="44" rx="16" fill="#FF5F14"/><rect y="28" width="150" height="16" fill="#FF5F14"/><rect x="24" y="-10" width="8" height="22" rx="4" fill="#555"/><rect x="56" y="-10" width="8" height="22" rx="4" fill="#555"/><rect x="88" y="-10" width="8" height="22" rx="4" fill="#555"/><rect x="120" y="-10" width="8" height="22" rx="4" fill="#555"/><text x="75" y="34" font-family="Outfit,Arial" font-weight="700" font-size="20" fill="#fff" text-anchor="middle">28 DÍAS</text><text x="75" y="132" font-family="Outfit,Arial" font-weight="800" font-size="78" fill="#FF5F14" text-anchor="middle">0%</text><text x="75" y="156" font-family="Outfit,Arial" font-weight="600" font-size="14" fill="#666" text-anchor="middle">comisión</text></g>
-<g transform="translate(20 300) scale(0.8 0.8)">
-  <defs>
-    <linearGradient id="prb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C4C9CF"/></linearGradient>
-    <linearGradient id="prw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5D6B78"/><stop offset=".5" stop-color="#26303A"/><stop offset="1" stop-color="#11171D"/></linearGradient>
-    <radialGradient id="prr" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F2F4F6"/><stop offset=".55" stop-color="#A9B0B7"/><stop offset=".75" stop-color="#6E767E"/><stop offset="1" stop-color="#2B2F33"/></radialGradient>
-    <linearGradient id="prg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-  </defs>
-  <ellipse cx="150" cy="2" rx="150" ry="9" fill="#000" opacity=".22"/>
-  <path d="M8 -22 Q6 -44 30 -48 L80 -54 Q104 -86 150 -88 L196 -88 Q228 -86 252 -56 L284 -50 Q298 -46 296 -26 L294 -14 Q294 -6 286 -6 L14 -6 Q6 -6 6 -14 Z" fill="url(#prb)"/>
-  <path d="M92 -56 Q112 -80 150 -81 L170 -81 L170 -56 Z" fill="url(#prw)"/>
-  <path d="M178 -81 L196 -81 Q222 -79 240 -56 L178 -56 Z" fill="url(#prw)"/>
-  <path d="M100 -60 Q118 -78 146 -79" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none"/>
-  
-  <path d="M24 -40 L282 -40" stroke="url(#prg)" stroke-width="4"/>
-  <path d="M174 -54 L174 -12" stroke="#C4C9CF" stroke-width="1.5"/>
-  <rect x="150" y="-44" width="14" height="3" rx="1.5" fill="#C4C9CF"/><rect x="206" y="-44" width="14" height="3" rx="1.5" fill="#C4C9CF"/>
-  <path d="M282 -40 q12 2 13 10 l-12 0 z" fill="#FF5F14"/><path d="M8 -36 l8 0 l0 8 l-9 0z" fill="#FF5F14"/>
-  <g transform="translate(70 -10)"><circle r="26" fill="#1C1F22"/><circle r="17" fill="url(#prr)"/><circle r="5" fill="#3A3F44"/></g>
-  <g transform="translate(236 -10)"><circle r="26" fill="#1C1F22"/><circle r="17" fill="url(#prr)"/><circle r="5" fill="#3A3F44"/></g>
-</g>
-</svg></div>
+      <div class="im pmv">
+        <div class="rc">
+          <div class="rch">Resumen de tu viaje <small>Ejemplo</small></div>
+          <div class="rr"><span>Tarifa del viaje</span><b>$120.00</b></div>
+          <div class="rr cm"><span>Comisión<em>Promo 28 días</em></span><b>$0.00</b></div>
+          <div class="rr rtot"><span>Te quedas con</span><b>$120.00</b></div>
+        </div>
+        <div class="cal2"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="50" stroke="rgba(255,255,255,.12)" stroke-width="7" fill="none"/><circle class="rg2" cx="56" cy="56" r="50" stroke="#FF5F14" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="320" stroke-dashoffset="0" transform="rotate(-90 56 56)"/></svg><div><b>0%</b><small>comisión<br>28 días</small></div></div>
+        <span class="pchip fl"><i></i>Nuevos o inactivos +1 año</span>
+      </div>
     </div>
     <div class="c rv" style="margin-top:56px"><h2>Promociones vigentes</h2><p class="sub">Toca una promoción para pedir información por WhatsApp.</p></div>
     <div class="car" style="margin-top:26px">
@@ -1099,50 +1152,47 @@ section.alt{background:#E9E9E9}
           <button class="pill or sm" id="verTodo" style="width:100%;margin-top:14px" onclick="location.hash='form'">Quiero participar</button>
         </div>
       </div>
+<div class="race rv" id="race">
+        <div class="rh">
+          <div><span class="k2">🏁 Carrera del mes<span class="tag2" id="raceEj" hidden>Ejemplo</span></span><h3>¿Quién llega primero a los 950?</h3><p id="raceSub">Viajes completados del mes según el reporte oficial de DiDi.</p></div>
+          <div class="rst"><div><b id="raceN">—</b><small>en carrera</small></div><div><b id="raceQ">—</b><small>ya calificados</small></div></div>
+        </div>
+        <div id="raceT"></div>
+        <p class="rfine">Llegar a 950 viajes te califica. Gana el 1.er lugar del mes con la mejor tasa de aceptación. Solo mostramos nombre e inicial; si no quieres aparecer, lo desactivas en Mi cuenta.</p>
+      </div>
       <div class="pzs">
-        <div class="pz"><div class="pzi"><svg viewBox="0 0 420 270" xmlns="http://www.w3.org/2000/svg">
-<defs><linearGradient id="swl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9E5E0"/><stop offset="1" stop-color="#CFC8C0"/></linearGradient>
-<linearGradient id="seng" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6B7178"/><stop offset="1" stop-color="#2E3237"/></linearGradient>
-<linearGradient id="sbot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF5F14"/><stop offset=".45" stop-color="#FF5F14"/><stop offset="1" stop-color="#FF5F14"/></linearGradient>
-<linearGradient id="soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF5F14"/><stop offset="1" stop-color="#FF5F14"/></linearGradient>
-<linearGradient id="shood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#BFC5CC"/></linearGradient>
-<linearGradient id="smet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EEF1F4"/><stop offset=".5" stop-color="#9AA1A8"/><stop offset="1" stop-color="#5C6268"/></linearGradient></defs>
-<rect width="420" height="270" fill="url(#swl)"/>
-<rect x="0" y="0" width="420" height="26" fill="#3A3A3F"/><rect x="40" y="8" width="60" height="10" rx="5" fill="#FFFFFF" opacity=".9"/><rect x="180" y="8" width="60" height="10" rx="5" fill="#FFFFFF" opacity=".9"/><rect x="320" y="8" width="60" height="10" rx="5" fill="#FFFFFF" opacity=".9"/>
-<rect y="210" width="420" height="60" fill="#8C8F94"/><rect y="208" width="420" height="4" fill="#6E7176"/>
-<ellipse cx="200" cy="228" rx="170" ry="10" fill="#000" opacity=".25"/>
-<path d="M40 214 L40 150 Q40 136 56 134 L344 134 Q360 136 360 150 L360 214 Z" fill="url(#shood)"/>
-<path d="M60 134 L90 40 Q94 30 106 30 L294 30 Q306 30 310 40 L340 134 Z" fill="url(#shood)" opacity=".96"/>
-<path d="M100 44 L300 44" stroke="#fff" stroke-width="3" opacity=".7"/>
-<rect x="64" y="134" width="272" height="62" rx="8" fill="url(#seng)"/>
-<rect x="150" y="142" width="100" height="40" rx="6" fill="#4C5157"/><rect x="160" y="146" width="12" height="32" rx="3" fill="#2B2E32"/><rect x="178" y="146" width="12" height="32" rx="3" fill="#2B2E32"/><rect x="196" y="146" width="12" height="32" rx="3" fill="#2B2E32"/><rect x="214" y="146" width="12" height="32" rx="3" fill="#2B2E32"/><rect x="232" y="146" width="12" height="32" rx="3" fill="#2B2E32"/>
-<circle cx="110" cy="166" r="16" fill="#3E4248"/><circle cx="110" cy="166" r="9" fill="#FF5F14"/>
-<rect x="276" y="148" width="40" height="34" rx="5" fill="#2F3338"/><rect x="282" y="140" width="10" height="10" fill="#FF5F14"/><rect x="300" y="140" width="10" height="10" fill="#FF5F14"/>
-<rect x="50" y="196" width="60" height="12" rx="4" fill="#FF5F14"/><rect x="290" y="196" width="60" height="12" rx="4" fill="#FF5F14"/>
-<g transform="translate(118 68) rotate(28)"><path d="M0 0 L46 0 L50 20 L50 70 Q50 78 42 78 L4 78 Q-4 78 -4 70 L-4 20 Z" fill="url(#sbot)"/><rect x="12" y="-14" width="22" height="16" rx="3" fill="#2B2E32"/><rect x="4" y="30" width="38" height="26" rx="3" fill="#fff" opacity=".92"/><text x="23" y="48" font-family="Outfit,Arial" font-weight="700" font-size="11" text-anchor="middle" fill="#FF5F14">5W-30</text><path d="M6 6 L6 70" stroke="#fff" stroke-opacity=".35" stroke-width="3"/></g>
-<path d="M136 128 Q132 142 110 158" stroke="url(#soil)" stroke-width="5" fill="none" stroke-linecap="round"/>
-<g transform="translate(340 236) rotate(-18)"><rect x="-70" y="-6" width="80" height="12" rx="6" fill="url(#smet)"/><path d="M10 -16 a16 16 0 1 1 0 32 l0 -10 a6 6 0 0 0 0 -12 z" fill="url(#smet)"/></g>
-</svg></div><div class="pzt"><b>Afinación completa o servicio mayor</b><small>Afinación, cambio de aceite, filtros y revisión mecánica general.</small></div></div>
-        <div class="pz"><div class="pzi"><svg viewBox="0 0 420 270" xmlns="http://www.w3.org/2000/svg">
-<defs><linearGradient id="cbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2C2F36"/><stop offset="1" stop-color="#4A4F59"/></linearGradient>
-<linearGradient id="cpaint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF5F14"/><stop offset=".45" stop-color="#FF5F14"/><stop offset="1" stop-color="#FF5F14"/></linearGradient>
-<linearGradient id="crefl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="cgun" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F6F8"/><stop offset=".5" stop-color="#A9B0B7"/><stop offset="1" stop-color="#5C6268"/></linearGradient>
-<radialGradient id="cmist" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FF5F14" stop-opacity=".9"/><stop offset="1" stop-color="#FF5F14" stop-opacity="0"/></radialGradient>
-<radialGradient id="clamp" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs>
-<rect width="420" height="270" fill="url(#cbg)"/><rect width="420" height="270" fill="url(#clamp)"/>
-<rect y="220" width="420" height="50" fill="#23252A"/>
-<path d="M-10 230 L-10 120 Q0 90 60 80 L180 60 Q260 52 330 70 L430 98 L430 230 Z" fill="url(#cpaint)"/>
-<path d="M-10 140 Q120 112 430 128" stroke="url(#crefl)" stroke-width="10" fill="none"/>
-<path d="M-10 176 L430 176" stroke="#000000" stroke-width="2" opacity=".6"/>
-<path d="M150 176 L150 230" stroke="#000000" stroke-width="2" opacity=".6"/>
-<rect x="200" y="186" width="34" height="8" rx="4" fill="#000000" opacity=".55"/>
-<g opacity=".9"><path d="M40 196 l26 -10 l16 6 l20 -8" stroke="#FFFFFF" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M48 206 l30 -6" stroke="#FFFFFF" stroke-width="2" fill="none" opacity=".7"/></g>
-<rect x="24" y="182" width="96" height="36" rx="4" fill="none" stroke="#FF5F14" stroke-width="5" stroke-dasharray="14 4" opacity=".8"/>
-<circle cx="250" cy="120" r="70" fill="url(#cmist)"/>
-<g transform="translate(300 40) rotate(28)"><rect x="0" y="0" width="70" height="26" rx="8" fill="url(#cgun)"/><rect x="-26" y="8" width="30" height="10" rx="3" fill="#7A8087"/><rect x="40" y="22" width="16" height="56" rx="6" fill="#33373D"/><path d="M20 -6 L50 -6 L46 0 L24 0 Z" fill="#7A8087"/><rect x="14" y="-34" width="40" height="30" rx="6" fill="#E6E9EC" stroke="#9AA1A8"/><rect x="20" y="-28" width="28" height="12" rx="3" fill="#FF5F14" opacity=".8"/></g>
-<circle cx="258" cy="108" r="3" fill="#FF5F14" opacity="0.8"/><circle cx="240" cy="126" r="2" fill="#FF5F14" opacity="0.7"/><circle cx="226" cy="100" r="2.5" fill="#FF5F14" opacity="0.6"/><circle cx="270" cy="134" r="2" fill="#FF5F14" opacity="0.6"/><circle cx="214" cy="120" r="1.8" fill="#FF5F14" opacity="0.5"/><circle cx="246" cy="92" r="1.6" fill="#FF5F14" opacity="0.6"/><circle cx="232" cy="142" r="1.5" fill="#FF5F14" opacity="0.5"/>
-</svg></div><div class="pzt"><b>Detallado automotriz completo</b><small>Lavado a detalle por dentro y por fuera, pulido y encerado.</small></div></div>
+        <div class="pz"><div class="pzi pzv">
+          <div class="ost">
+            <div class="tkh"><span class="wr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span><div><b>Orden de servicio</b><small>Premio Mayor · Taller aliado</small></div><em>Pagado</em></div>
+            <div class="tkr"><span class="ck2"></span>Afinación completa</div>
+            <div class="tkr"><span class="ck2"></span>Cambio de aceite y filtros</div>
+            <div class="tkr"><span class="ck2"></span>Revisión mecánica general</div>
+            <div class="tkr"><span class="ck2"></span>Servicio mayor</div>
+            <div class="tkt"><span>Valor</span><b>hasta $3,000</b></div>
+            <div class="tkt g" style="border:0;margin:0;padding-top:2px"><span>Tú pagas</span><b>$0</b></div>
+          </div>
+        </div><div class="pzt"><b>Afinación completa o servicio mayor</b><small>Afinación, cambio de aceite, filtros y revisión mecánica general.</small></div></div>
+        <div class="pz"><div class="pzi pzv">
+          <div class="carw"><svg viewBox="0 0 400 150" aria-hidden="true"><defs>
+            <linearGradient id="dkb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7A3D"/><stop offset=".5" stop-color="#FF5F14"/><stop offset="1" stop-color="#B83D06"/></linearGradient>
+            <linearGradient id="dkw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6A7684"/><stop offset=".55" stop-color="#262E37"/><stop offset="1" stop-color="#11161B"/></linearGradient>
+            <radialGradient id="dkr" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F2F4F6"/><stop offset=".55" stop-color="#A9B0B7"/><stop offset=".78" stop-color="#5E666E"/><stop offset="1" stop-color="#2B2F33"/></radialGradient>
+            <linearGradient id="dkg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+            <clipPath id="dkc"><path d="M20 105 Q18 80 45 76 L110 70 Q140 38 190 34 L250 34 Q290 36 318 66 L360 74 Q384 80 382 100 L380 112 Q378 118 370 118 L30 118 Q20 118 20 110 Z"/></clipPath></defs>
+            <ellipse cx="200" cy="132" rx="185" ry="9" fill="#000" opacity=".45"/>
+            <path d="M20 105 Q18 80 45 76 L110 70 Q140 38 190 34 L250 34 Q290 36 318 66 L360 74 Q384 80 382 100 L380 112 Q378 118 370 118 L30 118 Q20 118 20 110 Z" fill="url(#dkb)"/>
+            <path d="M125 70 Q148 46 188 43 L212 43 L212 70 Z M220 43 L250 43 Q280 45 302 68 L220 70 Z" fill="url(#dkw)"/>
+            <path d="M30 88 Q200 78 376 90" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none"/>
+            <path d="M216 72 L216 112" stroke="#7a2a05" stroke-opacity=".6" stroke-width="2"/>
+            <rect x="180" y="82" width="18" height="4" rx="2" fill="#7a2a05" opacity=".6"/><rect x="262" y="82" width="18" height="4" rx="2" fill="#7a2a05" opacity=".6"/>
+            <path d="M372 86 q10 2 10 10 l-12 0 z" fill="#FFE0A8"/><path d="M22 90 l10 0 l0 8 l-11 0z" fill="#C21B00"/>
+            <g clip-path="url(#dkc)"><rect class="glr" x="-160" y="0" width="90" height="150" fill="url(#dkg)" transform="skewX(-18)"/></g>
+            <g transform="translate(95 116)"><circle r="27" fill="#16181B"/><circle r="17" fill="url(#dkr)"/><circle r="5" fill="#3A3F44"/></g>
+            <g transform="translate(300 116)"><circle r="27" fill="#16181B"/><circle r="17" fill="url(#dkr)"/><circle r="5" fill="#3A3F44"/></g>
+          </svg><span class="spk" style="left:30%;top:14%"></span><span class="spk" style="left:62%;top:6%"></span><span class="spk" style="left:84%;top:40%"></span></div>
+          <span class="pchip fl" style="left:5%;top:8%"><i></i>Pulido y encerado</span>
+          <span class="pchip" style="right:5%;bottom:8%"><i></i>Interiores a detalle</span>
+        </div><div class="pzt"><b>Detallado automotriz completo</b><small>Lavado a detalle por dentro y por fuera, pulido y encerado.</small></div></div>
       </div>
     </div>
     <div class="podio rv" id="podio" hidden>
@@ -2243,6 +2293,24 @@ document.querySelectorAll("[data-bases]").forEach(a=>a.onclick=e=>{e.preventDefa
     }catch(e){msg("No hay conexión con el servidor. Te abrimos WhatsApp para que la mandes por ahí.");porWhatsApp()}
     $("tGo").disabled=false;$("tGo").textContent="Enviar mi foto";
   };
+})();
+
+// ===== Carrera del mes a 950 =====
+(function(){
+  const T=$("raceT");if(!T)return;
+  const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+  const car=lead=>`<svg class="car" viewBox="0 0 68 30" aria-hidden="true"><rect x="2" y="3" width="64" height="24" rx="9" fill="${lead?"#FF5F14":"#E9ECEF"}"/><rect x="40" y="6" width="12" height="18" rx="3" fill="#1d232a"/><rect x="14" y="7" width="9" height="16" rx="3" fill="#1d232a"/><rect x="24" y="5" width="15" height="20" rx="3" fill="${lead?"#ff8a4d":"#fff"}"/><rect x="62" y="5" width="4" height="6" rx="2" fill="#FFE0A8"/><rect x="62" y="19" width="4" height="6" rx="2" fill="#FFE0A8"/><rect x="5" y="0" width="10" height="4" rx="2" fill="#111"/><rect x="48" y="0" width="10" height="4" rx="2" fill="#111"/><rect x="5" y="26" width="10" height="4" rx="2" fill="#111"/><rect x="48" y="26" width="10" height="4" rx="2" fill="#111"/></svg>`;
+  function pinta(d,ej){
+    $("raceEj").hidden=!ej;
+    $("raceN").textContent=d.en_carrera??"—";$("raceQ").textContent=d.calificados??"—";
+    if(d.nombre_mes)$("raceSub").textContent=`Viajes completados de ${d.nombre_mes.split(" ")[0]} según el reporte oficial de DiDi.`;
+    if(!d.top||!d.top.length){T.innerHTML='<div class="rvac">La carrera arranca con el primer reporte del mes. ¡Tú puedes ser el primero!</div>';return}
+    T.innerHTML=d.top.map((r,i)=>`<div class="ln"><span class="ps">${i+1}</span><div class="rd" style="--p:${r.pct}%"><span class="tr"></span>${car(i==0)}<span class="fin"></span></div><div class="nv"><b>${esc(r.nombre)}</b><small>${r.calificado?'<span class="rok">✓ Calificado</span> · ':''}${r.viajes.toLocaleString("es-MX")} / ${d.meta||950}${r.calificado?'':' · faltan '+r.faltan}</small></div></div>`).join("");
+  }
+  const EJ={meta:950,en_carrera:38,calificados:0,top:[["Luis M.",742],["Ana R.",688],["Jorge S.",615],["Carla P.",540],["Raúl T.",498]].map(([n,v])=>({nombre:n,viajes:v,pct:Math.round(v/9.5),faltan:950-v,calificado:false}))};
+  if(!AGENTE_URL){pinta(EJ,true);return}
+  pinta({top:[]},false);
+  fetch(AGENTE_URL+"/api/carrera").then(r=>r.ok?r.json():null).then(d=>{if(d)pinta(d,false)}).catch(()=>{});
 })();
 
 // ===== Podio de la semana pasada =====
