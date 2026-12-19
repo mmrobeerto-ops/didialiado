@@ -574,7 +574,45 @@ h1,h2,h3{color:var(--plum)}
 .prz .mini{height:6px;background:var(--gr);border-radius:99px;overflow:hidden;margin-top:6px}.prz .mini i{display:block;height:100%;background:var(--or);border-radius:99px}
 
 /* ===== Rediseño: portada, beneficios, bloques con foto redonda ===== */
-.hero2{background:var(--or);color:#fff;padding:44px 0 56px}
+.hero2{position:relative;overflow:hidden;background:#0A0A0B;color:#fff;padding:56px 0 72px;isolation:isolate}
+.hbg{position:absolute;inset:0;z-index:-1}.hbg video,.hbg img{width:100%;height:100%;object-fit:cover}
+.hbg:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(8,8,9,.94) 0%,rgba(8,8,9,.78) 45%,rgba(8,8,9,.55) 100%),linear-gradient(0deg,rgba(8,8,9,.9),rgba(8,8,9,0) 40%)}
+.hero2 .h2k{color:var(--or);letter-spacing:.14em}
+.hero2 .h2h span{color:var(--or)}
+.hero2 .hreg{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:26px 26px 22px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.hero2 .hreg .tk{background:rgba(255,255,255,.16)}
+.hero2 .pill.wh{background:var(--or);color:#fff;box-shadow:0 12px 28px -10px rgba(255,95,20,.7)}
+.hero2 .h2fn{background:rgba(255,255,255,.07);color:rgba(255,255,255,.85)}
+.hero2 .h2b span{background:var(--or);color:#fff}
+.hero2 .h2ph{background:#1A1A1C;box-shadow:0 40px 80px -30px rgba(0,0,0,.8)}
+/* Franja de confianza */
+.trust{background:#0A0A0B;color:#fff;padding:0 0 8px;border-top:1px solid rgba(255,255,255,.08)}
+.trg{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.trg div{padding:22px 18px;border-left:1px solid rgba(255,255,255,.08)}.trg div:first-child{border-left:0}
+.trg b{display:block;font-size:clamp(20px,2.2vw,28px);font-weight:700;letter-spacing:-.01em}.trg b i{font-style:normal;color:var(--or)}
+.trg small{display:block;color:rgba(255,255,255,.62);font-size:13.5px;margin-top:4px;line-height:1.35}
+@media(max-width:760px){.trg{grid-template-columns:1fr 1fr}.trg div{border-left:0;border-top:1px solid rgba(255,255,255,.08);padding:16px 6px}.trg div:nth-child(-n+2){border-top:0}}
+/* Campaña */
+.camp{background:#fff;padding:80px 0 56px}
+.camph{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.camph h2{font-size:clamp(28px,3.6vw,44px);line-height:1.08;letter-spacing:-.015em;margin:0;max-width:18ch}.camph h2 span{color:var(--or)}
+.camph p{color:var(--tx2);max-width:44ch;margin:0;font-size:16px}
+.ctrack{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,1fr);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:28px 2px 18px;scrollbar-width:thin}
+.cflyer{scroll-snap-align:start;display:block;border-radius:20px;overflow:hidden;background:#111;box-shadow:0 22px 44px -26px rgba(0,0,0,.6);transition:transform .25s ease,box-shadow .25s ease;position:relative}
+.cflyer:hover{transform:translateY(-4px);box-shadow:0 30px 56px -26px rgba(0,0,0,.7)}
+.cflyer img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+.cflyer span{display:block;background:#0A0A0B;color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:11px 14px}.cflyer span:after{content:" ›";color:var(--or)}
+@media(max-width:760px){.ctrack{grid-auto-columns:78%}}
+/* Video empresarial */
+.vsec{background:#0A0A0B;color:#fff;padding:84px 0}
+.vgrid{display:grid;grid-template-columns:.85fr 1.15fr;gap:48px;align-items:center}
+.vgrid h2{color:#fff;font-size:clamp(28px,3.4vw,44px);line-height:1.08;letter-spacing:-.015em;margin:0 0 14px}.vgrid h2 span{color:var(--or)}
+.vgrid p{color:rgba(255,255,255,.72);font-size:16.5px;line-height:1.55}
+.vlist{list-style:none;padding:0;margin:20px 0 26px;display:grid;gap:10px}
+.vlist li{display:flex;gap:10px;align-items:flex-start;color:rgba(255,255,255,.9)}.vlist li:before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--or);margin-top:8px}
+.vbox{border-radius:22px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.9);border:1px solid rgba(255,255,255,.1);background:#000}
+.vbox video{display:block;width:100%;aspect-ratio:16/9;height:auto}
+@media(max-width:900px){.vgrid{grid-template-columns:1fr;gap:28px}.vsec{padding:60px 0}}
 .h2g{display:grid;grid-template-columns:.8fr 1fr;gap:28px 64px;align-items:start}
 .h2k{display:block;text-transform:uppercase;letter-spacing:.06em;font-size:13px;font-weight:600;margin-bottom:10px;color:rgba(255,255,255,.95)}
 .h2ph{position:relative;border-radius:28px;overflow:visible;aspect-ratio:4/5;max-height:560px;background:#E9561A;box-shadow:0 30px 60px -30px rgba(0,0,0,.45)}
@@ -689,10 +727,11 @@ section.alt{background:#E9E9E9}
 
 <!-- PORTADA + REGISTRO -->
 <section class="hero2" id="registro">
+  <div class="hbg" aria-hidden="true"><video id="hVid" muted loop playsinline preload="none" poster="promos/web/fondo-ciudad.jpg"><source src="promos/web/fondo-ciudad.mp4" type="video/mp4"></video></div>
   <div class="w h2g">
     <div class="h2top">
       <span class="h2k">DiDi · Aliado Autorizado Zona Este</span>
-      <h1 class="h2h">Conviértete en tu propio jefe y gana dinero manejando en Tijuana</h1>
+      <h1 class="h2h">Conviértete en tu propio jefe y gana dinero <span>manejando en Tijuana</span></h1>
     </div>
     <div class="h2l">
       <div class="h2ph">
@@ -725,10 +764,50 @@ section.alt{background:#E9E9E9}
   </div>
 </section>
 
-<!-- PUBLICIDAD -->
-<section class="adsec">
+<!-- CONFIANZA -->
+<section class="trust" aria-label="Por qué Zona Este">
+  <div class="w trg">
+    <div><b>Aliado <i>DiDi</i></b><small>Autorizado en Tijuana, Tecate y Rosarito</small></div>
+    <div><b>Punto <i>físico</i></b><small>Oficina en la Zona Este, con asesor 1 a 1</small></div>
+    <div><b>Red <i>24/7</i></b><small>De noche no manejas solo</small></div>
+    <div><b>Registro <i>gratis</i></b><small>Nunca pedimos dinero por registrarte</small></div>
+  </div>
+</section>
+
+<!-- CAMPAÑA ENERO 2027 -->
+<section class="camp" id="campana">
   <div class="w">
-    <a class="adban rv" href="#" data-wa="Hola, quiero empezar a manejar con DiDi Zona Este"><img src="promos/banner-esfuerzo.jpg" width="1600" height="893" alt="Tu esfuerzo nos mueve, juntos llegamos más lejos. DiDi Aliado Autorizado Zona Este, Tijuana" decoding="async"><span class="adcta">Empieza hoy por WhatsApp ›</span></a>
+    <div class="camph rv">
+      <div><span class="kick">Campaña enero 2027</span><h2>Este 2027, maneja <span>a tu manera.</span></h2></div>
+      <p>Desde el 1 de enero la jornada baja a 46 horas. Convierte esas horas en ingreso extra con un reto de DiDi en la Zona Este. Toca una imagen y te contamos cómo por WhatsApp.</p>
+    </div>
+    <div class="ctrack">
+      <a class="cflyer" href="#" data-wa="Hola, vi la campaña de enero: quiero convertir mis 2 horas libres en ingreso extra con DiDi"><img src="promos/web/enero27-s1-2-horas.jpg" width="800" height="1000" loading="lazy" decoding="async" alt="Este 2027 trabajas 2 horas menos: conviértelas en ingreso extra manejando en la Zona Este, a tu horario."><span>Semana 1</span></a>
+      <a class="cflyer" href="#" data-wa="Hola, soy estudiante y quiero manejar entre clases con DiDi"><img src="promos/web/enero27-s2-estudiantes.jpg" width="800" height="1000" loading="lazy" decoding="async" alt="¿Estudias? Maneja entre clases: si tienes 18 años o más y auto 2008 o más nuevo, conéctate cuando salgas de la escuela."><span>Semana 2</span></a>
+      <a class="cflyer" href="#" data-wa="Hola, ya manejaba con DiDi y quiero reactivar mi cuenta este enero"><img src="promos/web/enero27-s3-regresa.jpg" width="800" height="1000" loading="lazy" decoding="async" alt="Tu cuenta te espera. Regresa este enero: si tu cuenta lleva más de un año sin uso, vuelve con 0% de comisión por 28 días."><span>Semana 3</span></a>
+      <a class="cflyer" href="#" data-wa="Hola, quiero subir la cuesta de enero manejando con DiDi (y tengo un amigo con auto)"><img src="promos/web/enero27-s4-cuesta.jpg" width="800" height="1000" loading="lazy" decoding="async" alt="La cuesta de enero se sube acompañado: invita a un amigo con auto, lo registramos gratis y los acompañamos a los dos."><span>Semana 4</span></a>
+      <a class="cflyer" href="#" data-wa="Hola, quiero manejar con DiDi a mi horario, cerca de casa"><img src="promos/web/enero27-conductoras.jpg" width="800" height="1000" loading="lazy" decoding="async" alt="Tú manejas, tú decides: horarios a tu medida, viajes cerca de casa y un equipo que te acompaña en la Zona Este."><span>Mujeres al volante</span></a>
+      <a class="cflyer" href="#" data-wa="Hola, quiero manejar en la Zona Este con viajes cortos"><img src="promos/web/zona-este-se-mueve.jpg" width="800" height="1000" loading="lazy" decoding="async" alt="La Zona Este se mueve, ¿y tú? Viajes cortos cerca de tu casa, a tu horario."><span>Zona Este</span></a>
+    </div>
+    <p class="fine">*0% de comisión por 28 días y Premio de Bienvenida: promociones de DiDi sujetas a condiciones y vigencia. Registro gratis; retos y bonos los define DiDi.</p>
+  </div>
+</section>
+
+<!-- VIDEO EMPRESARIAL -->
+<section class="vsec">
+  <div class="w vgrid">
+    <div class="rv">
+      <span class="kick">Zona Este · Tijuana</span>
+      <h2>Tijuana nunca se detiene. <span>Nosotros tampoco.</span></h2>
+      <p>Somos Aliado Autorizado de DiDi en la Zona Este. Te registramos, te capacitamos y te acompañamos hasta tu primer viaje, y después también.</p>
+      <ul class="vlist">
+        <li>Asesor real por WhatsApp y en nuestra oficina</li>
+        <li>Inducción en grupos pequeños y Red de Seguridad 24/7</li>
+        <li>Premios cada mes según tu etapa</li>
+      </ul>
+      <a class="pill or" href="#form">Empieza tu registro gratis</a>
+    </div>
+    <div class="vbox rv"><video controls playsinline preload="none" poster="promos/web/comercial-zona-este.jpg" aria-label="Comercial de DiDi Aliado Autorizado Zona Este"><source src="promos/web/comercial-zona-este.mp4" type="video/mp4"></video></div>
   </div>
 </section>
 
@@ -2020,6 +2099,7 @@ document.querySelectorAll(".rv").forEach(el=>io.observe(el));
 </script>
 <script>
 /* Portada: alterna las dos fotos cada 6 segundos */
+(function(){var v=document.getElementById("hVid");if(!v)return;var c=navigator.connection;if(matchMedia("(prefers-reduced-motion: reduce)").matches||(c&&(c.saveData||/2g/.test(c.effectiveType||""))))return;v.preload="auto";var p=v.play();if(p&&p.catch)p.catch(function(){})})();
 (function(){var f=document.querySelectorAll(".h2ph img");if(f.length<2||matchMedia("(prefers-reduced-motion: reduce)").matches)return;var i=0;setInterval(function(){f[i].classList.remove("on");i=(i+1)%f.length;f[i].classList.add("on")},6000)})();
 </script>
 <script>
