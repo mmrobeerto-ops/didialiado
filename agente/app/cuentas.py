@@ -211,6 +211,32 @@ def podio():
                                    "foto": "/api/equipo/foto/" + f["foto"] if f["foto"] else None} for f in filas]}
 
 
+META_CARRERA = 950
+
+
+@router.get("/api/carrera")
+def carrera():
+    """Carrera del mes al Premio Mayor: viajes del mes de cada chofer contra la meta de 950.
+    Toma el mes del último reporte. Solo nombre + inicial, sin teléfonos, y respeta a quien se ocultó."""
+    with db.conexion() as con:
+        ult = con.execute("SELECT MAX(corte) AS c FROM viajes_semana").fetchone()["c"]
+        if not ult:
+            return {"mes": None, "meta": META_CARRERA, "top": [], "en_carrera": 0, "calificados": 0}
+        mes = mes_de_semana(ult)
+        ocultos = {f["tel"] for f in con.execute("SELECT tel FROM podio_ocultos")}
+        nombres = {f["tel"]: f["nombre"] for f in con.execute("SELECT tel, nombre FROM conductores")}
+        tot: dict[str, int] = defaultdict(int)
+        for f in con.execute("SELECT tel, corte, viajes FROM viajes_semana"):
+            if mes_de_semana(f["corte"]) == mes:
+                tot[f["tel"]] += f["viajes"] or 0
+    filas = sorted(((t, v) for t, v in tot.items() if v > 0 and t in nombres), key=lambda x: -x[1])
+    top = [{"nombre": nombre_corto(nombres[t]), "viajes": v, "pct": min(100, round(v * 100 / META_CARRERA)),
+            "faltan": max(0, META_CARRERA - v), "calificado": v >= META_CARRERA}
+           for t, v in filas if t not in ocultos][:5]
+    return {"mes": mes, "nombre_mes": nombre_mes(mes), "corte": ult, "meta": META_CARRERA, "top": top,
+            "en_carrera": len(filas), "calificados": sum(1 for _, v in filas if v >= META_CARRERA)}
+
+
 # ---------- administración ----------
 @router.get("/admin/cuentas")
 def lista(x_admin_key: str | None = Header(default=None)):
