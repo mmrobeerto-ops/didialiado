@@ -284,6 +284,48 @@ def avisar_asesor(tel: str, motivo: str) -> bool:
     return whatsapp.enviar_texto(CFG.asesor_tel, f"🔔 Pasar con asesor\nCliente: {tel}\nMotivo: {motivo}")
 
 
+def _ultimo_mensaje(tel: str) -> float | None:
+    with db.conexion() as con:
+        f = con.execute("SELECT MAX(ts) AS t FROM mensajes WHERE tel=?", (tel,)).fetchone()
+    return f["t"] if f and f["t"] else None
+
+
+def _quien_es(tel: str) -> str:
+    with db.conexion() as con:
+        c = con.execute("SELECT nombre FROM conductores WHERE tel=?", (tel,)).fetchone()
+        if c:
+            return f"Ya es conductor ({c['nombre'] or 'sin nombre'})"
+        i = con.execute("SELECT nombre, etapa FROM interesados WHERE tel=?", (tel,)).fetchone()
+    if i:
+        return f"Ya estaba registrado como interesado ({i['nombre'] or 'sin nombre'}, {i['etapa'] or 'sin etapa'})"
+    return "Cliente nuevo"
+
+
+def avisar_nuevo_cliente(tel: str, nombre: str, texto: str, anuncio: str = "") -> bool:
+    """Avisa a Jesús que Zoe empezó a atender a alguien: la primera vez que escribe o cuando vuelve a escribir
+    después de HORAS_NUEVA_PLATICA sin mensajes. Se llama antes de guardar el mensaje de la persona."""
+    if not (CFG.aviso_nuevo_cliente and CFG.asesor_tel):
+        return False
+    from .buscar import es_jesus
+    if es_jesus(tel):
+        return False
+    t = _ultimo_mensaje(tel)
+    if t and time.time() - t < CFG.horas_nueva_platica * 3600:
+        return False
+    quien = _quien_es(tel)
+    dijo = " ".join((texto or "").split())[:200]
+    origen = f"Anuncio: {anuncio}" if anuncio else "Escribió directo"
+    detalle = " · ".join(x for x in [nombre.strip() if nombre else "", quien, origen, f"Dijo: {dijo}"] if x)
+    if CFG.plantilla_cliente and whatsapp.enviar_plantilla(CFG.asesor_tel, CFG.plantilla_cliente, [tel, detalle[:500]]):
+        return True
+    lineas = ["🟢 Zoe está atendiendo a un cliente", f"Cel: {tel}"]
+    if nombre and nombre.strip():
+        lineas.append(f"Nombre en WhatsApp: {nombre.strip()}")
+    lineas += [quien, origen, f"Dijo: {dijo}", "",
+               "Si quieres tomar la plática, contéstale desde la app del 663 148 5878 y Zoe se hace a un lado."]
+    return whatsapp.enviar_texto(CFG.asesor_tel, "\n".join(lineas))
+
+
 def pasar_con_asesor(tel: str, motivo: str) -> dict:
     with db.conexion() as con:
         con.execute("INSERT INTO escalamientos(tel,motivo,creado) VALUES (?,?,?)", (tel, motivo, time.time()))

@@ -87,6 +87,11 @@ def _atender(ev: dict):
             log.info("Chat %s en pausa (lo atiende Jesús)", ev["tel"])
             db.guardar_mensaje(ev["tel"], "user", ev["texto"])
             return
+        try:
+            from . import herramientas
+            herramientas.avisar_nuevo_cliente(ev["tel"], ev.get("nombre", ""), ev["texto"], ev.get("anuncio", ""))
+        except Exception:  # el aviso nunca debe impedir que Zoe conteste
+            log.exception("No se pudo avisar a Jesús del cliente %s", ev.get("tel"))
         texto = agente.responder(ev["tel"], ev["texto"], ev.get("nombre", ""))
         if texto:
             whatsapp.enviar_texto(ev["tel"], texto)
