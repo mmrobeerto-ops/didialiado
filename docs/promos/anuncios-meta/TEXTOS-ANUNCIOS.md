@@ -103,16 +103,44 @@ La cuesta de enero se sube mejor acompañado. 🤝 ¿Conoces a alguien con auto 
 
 ---
 
+## Anuncio 7 · Recién egresados y pasantes
+**Imágenes:** enero27-egresados.jpg + enero27-egresados-historia.jpg
+**Edad sugerida para este anuncio:** 21 a 28 años
+
+**Texto principal:**
+🎓 Ya te graduaste. Ahora súbele al ingreso. Si haces prácticas o trabajas medio turno, maneja con DiDi en tus horas libres y aprovecha los retos y bonos de la app.* Con auto 2008 o más nuevo ya tienes lo principal. Registro gratis.
+— DiDi Aliado Autorizado · Zona Este, Tijuana
+*Retos y bonos los define DiDi según tu nivel y la demanda; sujetos a sus condiciones y vigencia. Ingresos variables.
+
+**Título:** Recién egresado: maneja con DiDi
+**Descripción:** Retos y bonos · Registro gratis
+
+---
+
+## Anuncio 8 · Pasantes de 6 horas (tarde-noche)
+**Imágenes:** enero27-pasantes-tarde.jpg + enero27-pasantes-tarde-historia.jpg
+**Edad sugerida para este anuncio:** 21 a 28 años
+
+**Texto principal:**
+¿Haces prácticas de 6 horas? 🕑 Sales temprano y la tarde es tuya. Conéctate con DiDi en la tarde-noche en la Zona Este, cumple retos y gana bonos extra.* Te registramos gratis y te acompañamos.
+— DiDi Aliado Autorizado · Zona Este, Tijuana
+*Retos y bonos los define DiDi según tu nivel y la demanda; sujetos a sus condiciones y vigencia. Ingresos variables.
+
+**Título:** Sales de prácticas, ¿y la tarde?
+**Descripción:** Retos y bonos de DiDi
+
+---
+
 ## Calendario de anuncios
 
 | Fechas | Anuncios encendidos |
 |---|---|
 | 26 dic – 10 ene | 1 Reactivación · 2 Dos horas menos · 3 Video |
-| 11 – 17 ene | 1 Reactivación · 3 Video · 5 Estudiantes |
+| 11 – 17 ene | 1 Reactivación · 7 Recién egresados · 8 Pasantes |
 | 18 – 24 ene | 1 Reactivación · 3 Video · 4 Conductoras |
 | 25 – 31 ene | 3 Video · 4 Conductoras · 6 Recomendados |
 
-Máximo 3 anuncios encendidos a la vez. A los 4 días apaga el que tenga el costo por conversación más alto.
+Máximo 3 anuncios encendidos a la vez. Los anuncios 7 y 8 van mejor en un conjunto de anuncios aparte con edad de 21 a 28 años ($30 diarios). A los 4 días apaga el que tenga el costo por conversación más alto.
 
 ## Reglas de marca y anuncios
 - "DiDi" siempre así: D mayúscula, i, D mayúscula, i.
