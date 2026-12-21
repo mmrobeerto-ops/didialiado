@@ -894,6 +894,9 @@ section.alt{background:#E9E9E9}
 .tcard .tn b{font-size:20px}
 .tcard .tn small{color:var(--tx2);font-size:14.5px}
 @media(max-width:640px){.tcard,.tcard:nth-child(even){grid-template-columns:1fr;text-align:center;gap:18px;padding:22px}.tcard:nth-child(even) img{order:0}.tcard img{margin:0 auto;width:150px;height:150px}.tcard .tn{justify-content:center}}
+.gnw{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:22px}
+.gnw>div{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 6px 20px rgba(16,24,40,.07);display:flex;gap:12px;align-items:center}
+.gnw .gi{font-size:30px;flex:none}.gnw b{display:block}.gnw small{display:block;color:#667085;font-size:13px}
 </style>
 </head>
 <body>
@@ -1233,6 +1236,7 @@ section.alt{background:#E9E9E9}
   <div class="w">
     <div class="c rv"><h2>Ganadores del mes</h2><p class="sub">Cada premio se entrega en persona y, con tu permiso, lo grabamos para que todos vean que los premios son reales.</p></div>
     <div class="soon rv"><span>🎬</span><div><b>Primeras entregas: enero 2027</b><small>Las dinámicas arrancan el 1 de diciembre y los premios se entregan en los primeros 7 días del mes siguiente.</small></div></div>
+    <div class="gnw rv" id="gnPub" hidden></div>
     <div class="car" hidden><div class="trackc" id="vids"></div></div>
   </div>
 </section>
@@ -2310,6 +2314,10 @@ document.querySelectorAll("[data-bases]").forEach(a=>a.onclick=e=>{e.preventDefa
   const EJ={meta:950,en_carrera:38,calificados:0,top:[["Luis M.",742],["Ana R.",688],["Jorge S.",615],["Carla P.",540],["Raúl T.",498]].map(([n,v])=>({nombre:n,viajes:v,pct:Math.round(v/9.5),faltan:950-v,calificado:false}))};
   if(!AGENTE_URL){pinta(EJ,true);return}
   pinta({top:[]},false);
+  fetch(AGENTE_URL+"/api/ganadores").then(r=>r.ok?r.json():null).then(d=>{const l=(d&&d.ganadores)||[];if(!l.length)return;
+    const I={"Bienvenida":"🎉","Meta Plata":"🥈","Meta Oro":"🥇","Lealtad":"🔄","Premio Mayor":"🏆"},e=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+    const g=document.getElementById("gnPub");g.innerHTML=l.slice(0,12).map(x=>`<div><span class="gi">${I[x.dinamica]||"🎁"}</span><div><b>${e(x.nombre)}</b><small>${e(x.dinamica)} · ${e(x.mes)}</small><small>${e(x.premio)}</small></div></div>`).join("");
+    g.hidden=false;g.classList.add("in");const so=document.querySelector("#ganadores .soon");if(so)so.hidden=true}).catch(()=>{});
   fetch(AGENTE_URL+"/api/carrera").then(r=>r.ok?r.json():null).then(d=>{if(d)pinta(d,false)}).catch(()=>{});
 })();
 
