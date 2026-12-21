@@ -8,7 +8,7 @@ from . import db, whatsapp
 from .config import CFG
 
 # ---------- Dinámicas por etapa (antigüedad desde el alta con Aliado Zona Este) ----------
-# Catálogo que Zoe puede decir a los choferes (sin costos internos).
+# Catálogo que Gaxi puede decir a los choferes (sin costos internos).
 PREMIOS = {
     "basico": "Premio Básico: lavado general, corte de pelo o recarga de celular de $150",
     "basico_plus": "Premio Básico Plus: soporte para celular, cargador o cables, kit de limpieza o cubrevolante",
@@ -114,7 +114,7 @@ def cambio_de_etapa(alta: str | None, hoy: date | None = None) -> dict | None:
 
 
 def dinamicas_de(et: str | None) -> list[str]:
-    """Lo que un chofer puede ganar en su etapa, en frases cortas para Zoe."""
+    """Lo que un chofer puede ganar en su etapa, en frases cortas para Gaxi."""
     lista = []
     if et == "e1":
         lista.append(f"Bienvenida: {BIENVENIDA_VIAJES} viajes en tus primeros {BIENVENIDA_DIAS} días → {PREMIOS['basico']}")
@@ -273,7 +273,7 @@ def enviar_mi_pin(tel: str) -> dict:
 
 
 def avisar_asesor(tel: str, motivo: str) -> bool:
-    """Avisa al celular de Jesús. Un texto normal solo le llega si Jesús le escribió al número de Zoe en las
+    """Avisa al celular de Jesús. Un texto normal solo le llega si Jesús le escribió al número de Gaxi en las
     últimas 24 h (regla de Meta, y Meta lo rechaza después, no al enviarlo). Por eso, si hay plantilla aprobada,
     se usa siempre: llega a cualquier hora y dentro de las 24 h no se cobra."""
     from . import plantillas
@@ -303,7 +303,7 @@ def _quien_es(tel: str) -> str:
 
 
 def avisar_nuevo_cliente(tel: str, nombre: str, texto: str, anuncio: str = "") -> bool:
-    """Avisa a Jesús que Zoe empezó a atender a alguien: la primera vez que escribe o cuando vuelve a escribir
+    """Avisa a Jesús que Gaxi empezó a atender a alguien: la primera vez que escribe o cuando vuelve a escribir
     después de HORAS_NUEVA_PLATICA sin mensajes. Se llama antes de guardar el mensaje de la persona."""
     if not (CFG.aviso_nuevo_cliente and CFG.asesor_tel):
         return False
@@ -321,11 +321,11 @@ def avisar_nuevo_cliente(tel: str, nombre: str, texto: str, anuncio: str = "") -
     plantilla = plantillas.activa("aviso_cliente")
     if plantilla and whatsapp.enviar_plantilla(CFG.asesor_tel, plantilla, [tel, detalle[:500]]):
         return True
-    lineas = ["🟢 Zoe está atendiendo a un cliente", f"Cel: {tel}"]
+    lineas = ["🟢 Gaxi está atendiendo a un cliente", f"Cel: {tel}"]
     if nombre and nombre.strip():
         lineas.append(f"Nombre en WhatsApp: {nombre.strip()}")
     lineas += [quien, origen, f"Dijo: {dijo}", "",
-               "Si quieres tomar la plática, contéstale desde la app del 663 148 5878 y Zoe se hace a un lado."]
+               "Si quieres tomar la plática, contéstale desde la app del 663 148 5878 y Gaxi se hace a un lado."]
     return whatsapp.enviar_texto(CFG.asesor_tel, "\n".join(lineas))
 
 

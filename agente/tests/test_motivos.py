@@ -1,4 +1,4 @@
-"""Respuestas y motivos (Zoe y Jesús), tabla de premios con el avance de cada chofer y gráficas del comparativo."""
+"""Respuestas y motivos (Gaxi y Jesús), tabla de premios con el avance de cada chofer y gráficas del comparativo."""
 import os
 
 os.environ.setdefault("MOCK_LLM", "1")
@@ -86,7 +86,7 @@ def test_zoe_manda_el_recordatorio_desde_el_panel():
     from app.config import CFG
     limpiar()
     whatsapp.ENVIADOS.clear()
-    # Escribió hace 1 hora: Zoe manda el texto tal cual
+    # Escribió hace 1 hora: Gaxi manda el texto tal cual
     db.guardar_mensaje("6641000009", "user", "Hola")
     r = cli.post("/admin/zoe/enviar", headers=H, json={"grupo": "listo", "mensajes": [
         {"tel": "6641000009", "texto": "Hola Fito 👋 ¿Qué día te conectas?"}]}).json()
@@ -128,7 +128,7 @@ def test_plantillas_desde_el_panel(monkeypatch):
     object.__setattr__(CFG, "wa_token", "tok")
     try:
         monkeypatch.setattr(plantillas.httpx, "post", lambda url, **k: llamadas.append((url, k["json"])) or Resp(200, {"id": "1", "status": "PENDING"}))
-        monkeypatch.setattr(plantillas.httpx, "get", lambda url, **k: Resp(200, {"data": [{"name": "recordatorio_registro_ze2", **estado}]}))
+        monkeypatch.setattr(plantillas.httpx, "get", lambda url, **k: Resp(200, {"data": [{"name": "recordatorio_registro_ze3", **estado}]}))
         # Sin WABA ID no se puede crear con Meta
         assert cli.post("/admin/plantillas/seguimiento/crear", headers=H).status_code == 400
         r = cli.post("/admin/plantillas/waba", headers=H, json={"waba_id": "1234567890"}).json()
@@ -137,13 +137,13 @@ def test_plantillas_desde_el_panel(monkeypatch):
         assert "1234567890/message_templates" in llamadas[0][0] and llamadas[0][1]["language"] == "es_MX"
         assert "respóndeme NO" in llamadas[0][1]["components"][0]["text"]
         assert r["plantillas"][0]["status"] == "PENDING" and plantillas.activa("seguimiento") == ""
-        # Meta la aprueba: Zoe la usa sola, sin tocar el .env
+        # Meta la aprueba: Gaxi la usa sola, sin tocar el .env
         estado["status"] = "APPROVED"
         assert plantillas.estado("seguimiento", forzar=True)["status"] == "APPROVED"
         monkeypatch.setattr(whatsapp, "enviar_plantilla", lambda tel, nombre, v: llamadas.append(("enviar", nombre, v)) or True)
         r = cli.post("/admin/zoe/enviar", headers=H, json={"grupo": "listo", "mensajes": [{"tel": "6641000008", "texto": "x"}]}).json()
         assert r["enviados"] == 1 and r["resultados"][0]["via"] == "plantilla"
-        assert llamadas[-1][1] == "recordatorio_registro_ze2"
+        assert llamadas[-1][1] == "recordatorio_registro_ze3"
         with db.conexion() as con:
             ult = con.execute("SELECT contenido FROM mensajes WHERE tel='6641000008' ORDER BY id DESC").fetchone()["contenido"]
         assert "Gaby" in ult and recordatorios.FRASE_SALIDA in ult  # si contesta NO, sale de la lista

@@ -59,7 +59,7 @@ SIN_LIGA = "Jesús te manda tu registro oficial de DiDi desde su WhatsApp"
 
 
 def sin_liga(texto: str) -> str:
-    """Zoe nunca manda la liga de registro: solo Jesús, desde su número (DiDi pidió quitarla porque la pueden clonar)."""
+    """Gaxi nunca manda la liga de registro: solo Jesús, desde su número (DiDi pidió quitarla porque la pueden clonar)."""
     if CFG.registro_url:
         texto = texto.replace(CFG.registro_url, SIN_LIGA)
     return LIGA_RE.sub(SIN_LIGA, texto)
@@ -119,4 +119,4 @@ def _simulado(tel: str, texto: str) -> str:
         nombre = texto.split("soy", 1)[1].split(",")[0].strip().title() or "Sin nombre"
         herramientas.registrar_interesado(tel, nombre, "Tijuana", "Sí" if " no " not in f" {t} " else "No", "Registro desde prueba")
         return f"¡Gracias, {nombre}! Ya te registré. ¿Prefieres cita en la oficina o videollamada con Jesús?"
-    return "¡Hola! Soy Zoe, de DiDi Aliado Autorizado · Zona Este 👋 ¿Quieres registrarte para manejar con DiDi o ya manejas con nosotros?"
+    return "¡Hola! Soy Gaxi, de DiDi Aliado Autorizado · Zona Este 👋 ¿Quieres registrarte para manejar con DiDi o ya manejas con nosotros?"

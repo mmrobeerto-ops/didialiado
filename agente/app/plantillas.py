@@ -1,7 +1,7 @@
-"""Plantillas de WhatsApp para que Zoe escriba primero (fuera de la ventana de 24 h).
+"""Plantillas de WhatsApp para que Gaxi escriba primero (fuera de la ventana de 24 h).
 
 Meta solo deja que un negocio le escriba primero a alguien que no le ha escrito en 24 horas con una plantilla
-aprobada. Desde el panel se crean en Meta (o en 360dialog) con un botón; cuando Meta las aprueba, Zoe las usa sola.
+aprobada. Desde el panel se crean en Meta (o en 360dialog) con un botón; cuando Meta las aprueba, Gaxi las usa sola.
 Si en `.env` hay un nombre (WA_PLANTILLA_SEGUIMIENTO / WA_PLANTILLA_AVANCE), ese manda.
 """
 import json
@@ -23,26 +23,26 @@ router = APIRouter()
 PLANTILLAS = {
     "seguimiento": {
         "titulo": "Recordatorio de registro",
-        "nombre": "recordatorio_registro_ze2",  # sin liga: la de registro la manda solo Jesús
+        "nombre": "recordatorio_registro_ze3",  # sin liga (la manda solo Jesús); ze3 = ya dice Gaxi
         "categoria": "UTILITY",
-        "cuerpo": ("Hola {{1}} 👋 Soy Zoe de Aliado Zona Este, tu aliado de DiDi. Tu registro para manejar con DiDi sigue"
+        "cuerpo": ("Hola {{1}} 👋 Soy Gaxi de Aliado Zona Este, tu aliado de DiDi. Tu registro para manejar con DiDi sigue"
                    " pendiente.\n\n¿Te ayudamos a terminarlo? Contesta este mensaje y Jesús, tu asesor, te ayuda. Si ya no te"
                    " interesa, respóndeme NO y no te volvemos a escribir."),
         "ejemplo": ["Luis"],
     },
     "avance": {
         "titulo": "Avance hacia el premio",
-        "nombre": "avance_premio_ze",
+        "nombre": "avance_premio_ze2",
         "categoria": "MARKETING",
-        "cuerpo": ("¡Hola {{1}}! 🚗 Llevas {{2}}. Te faltan {{3}} para {{4}}. ¡Tú puedes! 💪 Pregúntale a Zoe por tu avance"
+        "cuerpo": ("¡Hola {{1}}! 🚗 Llevas {{2}}. Te faltan {{3}} para {{4}}. ¡Tú puedes! 💪 Pregúntale a Gaxi por tu avance"
                    " cuando quieras. Si no quieres estos avisos, responde BAJA."),
         "ejemplo": ["Luis", "120 viajes este mes", "230 viajes", "la Meta Plata (cargador o kit de limpieza)"],
     },
     "aviso_cliente": {
-        "titulo": "Aviso a Jesús: Zoe atiende a un cliente",
-        "nombre": "aviso_cliente",
+        "titulo": "Aviso a Jesús: Gaxi atiende a un cliente",
+        "nombre": "aviso_cliente2",
         "categoria": "UTILITY",
-        "cuerpo": ("🟢 Zoe está atendiendo a un cliente. Cel: {{1}}. Detalle: {{2}}. Si quieres tomar la plática, contesta"
+        "cuerpo": ("🟢 Gaxi está atendiendo a un cliente. Cel: {{1}}. Detalle: {{2}}. Si quieres tomar la plática, contesta"
                    " desde la app del 663 148 5878."),
         "ejemplo": ["6641234567", "Juan · Cliente nuevo · Anuncio: Regresa a DiDi · Dijo: Hola, vi el anuncio"],
     },

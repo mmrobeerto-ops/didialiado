@@ -92,7 +92,7 @@ def _atender(ev: dict):
         try:
             from . import herramientas
             herramientas.avisar_nuevo_cliente(ev["tel"], ev.get("nombre", ""), ev["texto"], ev.get("anuncio", ""))
-        except Exception:  # el aviso nunca debe impedir que Zoe conteste
+        except Exception:  # el aviso nunca debe impedir que Gaxi conteste
             log.exception("No se pudo avisar a Jesús del cliente %s", ev.get("tel"))
         texto = agente.responder(ev["tel"], ev["texto"], ev.get("nombre", ""))
         if texto:
@@ -106,7 +106,7 @@ FIRMA_SEGUIMIENTO = "Soy Jesús de Zona Este, tu aliado de DiDi"
 
 def es_mensaje_de_seguimiento(tel: str, texto: str) -> bool:
     """El panel abre WhatsApp con un mensaje ya escrito y marca al chofer como contactado. Ese primer mensaje no
-    significa que Jesús tomó la plática, así que no debe pausar a Zoe."""
+    significa que Jesús tomó la plática, así que no debe pausar a Gaxi."""
     if FIRMA_SEGUIMIENTO in (texto or ""):
         return True
     with db.conexion() as con:
@@ -128,7 +128,7 @@ async def recibir(request: Request, tareas: BackgroundTasks, x_hub_signature_256
     for ev in whatsapp.eventos(await request.json()):
         if ev["tipo"] == "eco_asesor":
             if es_mensaje_de_seguimiento(ev["tel"], ev.get("texto", "")):
-                # Mensaje mandado desde el panel (Seguimiento): Zoe sigue atendiendo y sabe qué se le dijo
+                # Mensaje mandado desde el panel (Seguimiento): Gaxi sigue atendiendo y sabe qué se le dijo
                 db.guardar_mensaje(ev["tel"], "assistant", "[Mensaje que Jesús le mandó] " + ev["texto"])
             else:
                 # Jesús contestó desde su WhatsApp Business: el agente deja de responder en ese chat
@@ -178,8 +178,8 @@ async def subir_reporte(tareas: BackgroundTasks, archivo: UploadFile = File(...)
     try:
         res = reporte.importar(ruta, archivo.filename or "")
         if presupuesto.AVANCE_AUTO and plantillas.activa("avance"):
-            tareas.add_task(presupuesto.enviar_avances)  # Zoe manda a cada chofer su avance (1 vez por semana)
-            res["avisos"] = "Zoe está mandando los avances a los choferes"
+            tareas.add_task(presupuesto.enviar_avances)  # Gaxi manda a cada chofer su avance (1 vez por semana)
+            res["avisos"] = "Gaxi está mandando los avances a los choferes"
         return res
     finally:
         os.unlink(ruta)  # el archivo con datos personales no se queda en el servidor
@@ -240,7 +240,7 @@ def reanudar(tel: str, tareas: BackgroundTasks, x_admin_key: str | None = Header
     _admin(x_admin_key)
     tel = "".join(c for c in tel if c.isdigit())[-10:]
     db.reanudar(tel)
-    # Si el chofer escribió mientras Zoe estaba en pausa y nadie le contestó, Zoe le contesta ahora
+    # Si el chofer escribió mientras Gaxi estaba en pausa y nadie le contestó, Gaxi le contesta ahora
     with db.conexion() as con:
         f = con.execute("SELECT id, rol, contenido, ts FROM mensajes WHERE tel=? ORDER BY id DESC LIMIT 1", (tel,)).fetchone()
         pendiente = f and f["rol"] == "user" and time.time() - f["ts"] < 24 * 3600

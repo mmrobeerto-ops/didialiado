@@ -1,7 +1,7 @@
 """Buscar a una persona por nombre (o parte del nombre, sin importar acentos ni mayúsculas) o por celular.
 
-Busca en todo lo que hay: interesados (Zoe, página, reporte de DiDi), conductores y la lista del último reporte.
-Jesús lo usa en el panel y también por WhatsApp: si le escribe a Zoe desde su número «busca Chacón», ella le contesta.
+Busca en todo lo que hay: interesados (Gaxi, página, reporte de DiDi), conductores y la lista del último reporte.
+Jesús lo usa en el panel y también por WhatsApp: si le escribe a Gaxi desde su número «busca Chacón», ella le contesta.
 """
 import re
 import time
@@ -81,7 +81,7 @@ def buscar(q: str, limite: int = 20) -> dict:
     return {"q": q, "total": len(res), "resultados": out}
 
 
-# ---------- Jesús le pregunta a Zoe por WhatsApp ----------
+# ---------- Jesús le pregunta a Gaxi por WhatsApp ----------
 PEDIDO = re.compile(r"^\s*[¿?]?\s*(?:busca(?:r|me)?|b[uú]scame|quien es|qui[eé]n es|info(?:rmaci[oó]n)?(?: de)?|datos de|"
                     r"(?:ahi|ah[ií]|hay)\s+alg[uú]n[oa]?|tienes a|est[aá])\s+(?:a\s+|al\s+|el\s+|la\s+)?(.+?)"
                     r"(?:\s+(?:en|para)\s+(?:los|el|la)\s+\w+.*)?\s*[?.!]*$", re.I)
@@ -105,7 +105,7 @@ def _hace(ts: float) -> str:
 def texto_para_jesus(q: str) -> str:
     r = buscar(q, 8)
     if not r["resultados"]:
-        return (f"🔎 No encontré a «{q}» en el panel.\n\nPuede que todavía no esté en el reporte de DiDi ni le haya escrito a Zoe."
+        return (f"🔎 No encontré a «{q}» en el panel.\n\nPuede que todavía no esté en el reporte de DiDi ni le haya escrito a Gaxi."
                 " Prueba con un solo apellido o con su celular (ej. «busca 6641234567»).")
     L = [f"🔎 «{q}»: {r['total']} resultado{'s' if r['total'] != 1 else ''}" + ("" if r["resultados"][0]["exacto"] else " parecido(s)")]
     for i, x in enumerate(r["resultados"], 1):
@@ -135,7 +135,7 @@ def texto_para_jesus(q: str) -> str:
         if v:
             L.append(f"   Chatbot DiDi: {'lead potencial' if v['resultado'] == 'potencial' else 'sin potencial'} ({v['tipo']})")
         if m:
-            L.append(f"   Último mensaje a Zoe ({_hace(m['ts'])}): «{(m['contenido'] or '')[:120]}»")
+            L.append(f"   Último mensaje a Gaxi ({_hace(m['ts'])}): «{(m['contenido'] or '')[:120]}»")
     else:
         L.append("\nPara ver más de uno, búscalo por su celular.")
     return "\n".join(L)

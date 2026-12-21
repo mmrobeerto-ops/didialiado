@@ -38,7 +38,7 @@ def test_verificacion_webhook():
 
 def test_saludo_y_registro_de_interesado():
     cli.post("/webhook", json=webhook("6640000001", "Hola", "m1"))
-    assert "Zoe" in ultimo()
+    assert "Gaxi" in ultimo()
     cli.post("/webhook", json=webhook("6640000001", "soy Juan, tengo auto 2015", "m2"))
     assert "Juan" in ultimo()
     with db.conexion() as con:
@@ -167,10 +167,10 @@ def test_mensaje_del_panel_no_pausa_y_reactivar_contesta():
     eco["entry"][0]["changes"][0]["value"]["message_echoes"][0]["text"]["body"] = "Ahorita te marco"
     cli.post("/webhook", json=eco)
     assert db.en_pausa(tel)
-    db.guardar_mensaje(tel, "user", "Hola Zoe, quiero mi PIN para entrar a Mi cuenta")
+    db.guardar_mensaje(tel, "user", "Hola Gaxi, quiero mi PIN para entrar a Mi cuenta")
     r = cli.post(f"/admin/reanudar/{tel}", headers={"x-admin-key": "clave-prueba"})
     assert r.status_code == 200 and r.json()["contesta_pendiente"] is True and not db.en_pausa(tel)
-    assert db.historial(tel, 5)[-1]["role"] == "assistant"  # Zoe ya contestó
+    assert db.historial(tel, 5)[-1]["role"] == "assistant"  # Gaxi ya contestó
 
 
 def test_avisa_a_jesus_cuando_zoe_empieza_a_atender():
@@ -186,14 +186,14 @@ def test_avisa_a_jesus_cuando_zoe_empieza_a_atender():
         avisos = [m for m in whatsapp.ENVIADOS if m["to"].endswith("6640009900")]
         assert len(avisos) == 1
         cuerpo = avisos[0]["text"]["body"]
-        assert "Zoe está atendiendo" in cuerpo and "6640007701" in cuerpo
+        assert "Gaxi está atendiendo" in cuerpo and "6640007701" in cuerpo
         assert "Regresa a DiDi con 0% de comisión" in cuerpo and "Cliente nuevo" in cuerpo
         # La misma plática no vuelve a avisar
         cli.post("/webhook", json=webhook("6640007701", "tengo auto 2015", "aviso2"))
         assert len([m for m in whatsapp.ENVIADOS if m["to"].endswith("6640009900")]) == 1
-        # Si Jesús le escribe a Zoe, no se avisa a sí mismo
+        # Si Jesús le escribe a Gaxi, no se avisa a sí mismo
         cli.post("/webhook", json=webhook("6640009900", "hola", "aviso3"))
-        assert len([m for m in whatsapp.ENVIADOS if m["to"].endswith("6640009900") and "Zoe está atendiendo" in m.get("text", {}).get("body", "")]) == 1
+        assert len([m for m in whatsapp.ENVIADOS if m["to"].endswith("6640009900") and "Gaxi está atendiendo" in m.get("text", {}).get("body", "")]) == 1
         # Con plantilla aprobada se usa la plantilla
         object.__setattr__(config.CFG, "plantilla_cliente", "aviso_cliente")
         cli.post("/webhook", json=webhook("6640007702", "info", "aviso4"))

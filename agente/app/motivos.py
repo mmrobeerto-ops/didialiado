@@ -1,7 +1,7 @@
 """Respuestas y motivos: qué dicen los choferes cuando se les contacta y por qué dejan de manejar o de registrarse.
 
 Llegan por dos caminos:
-- Zoe, cuando alguien le dice por WhatsApp que ya no quiere seguir (o contesta NO al último recordatorio).
+- Gaxi, cuando alguien le dice por WhatsApp que ya no quiere seguir (o contesta NO al último recordatorio).
 - Jesús, desde el panel, cuando anota lo que le respondieron en una llamada, por WhatsApp o en persona.
 
 Cada respuesta guarda el motivo (de una lista fija para poder contarlos), si la persona sigue interesada y
@@ -44,7 +44,7 @@ INTERES = {
     "pendiente": "Lo va a pensar",
     "no": "Ya no le interesa",
 }
-FUENTES = {"zoe": "Zoe (WhatsApp)", "llamada": "Llamada de Jesús", "whatsapp": "WhatsApp de Jesús",
+FUENTES = {"zoe": "Gaxi (WhatsApp)", "llamada": "Llamada de Jesús", "whatsapp": "WhatsApp de Jesús",
            "persona": "En persona"}
 
 

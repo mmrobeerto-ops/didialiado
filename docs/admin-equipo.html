@@ -324,19 +324,19 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
     <div id="vRec" hidden>
       <div class="box">
         <div class="row" style="justify-content:space-between"><b>Recordatorios de registro</b><span class="sub" id="rHoy"></span></div>
-        <p class="sub" style="margin-top:4px">Para los que no terminan su registro. Cada persona recibe máximo <b>3 mensajes, uno cada 2 días</b>, y cada uno usa un gancho distinto: el panel elige solo cuál le toca. Elige abajo quién lo manda: <b>tú</b> (se abre WhatsApp con el mensaje listo) o <b>Zoe</b> (lo manda sola desde su número).</p>
+        <p class="sub" style="margin-top:4px">Para los que no terminan su registro. Cada persona recibe máximo <b>3 mensajes, uno cada 2 días</b>, y cada uno usa un gancho distinto: el panel elige solo cuál le toca. Elige abajo quién lo manda: <b>tú</b> (se abre WhatsApp con el mensaje listo) o <b>Gaxi</b> (lo manda sola desde su número).</p>
         <details class="tips"><summary>💡 Cómo llamar su atención</summary><ul>
           <li><b>Escribe de 12 a 2 pm o de 7 a 9 pm.</b> Es cuando más contestan; temprano en la mañana casi nadie lee.</li>
           <li><b>Su nombre y una sola pregunta al final.</b> "¿Te ayudo a llenarlo ahorita?" se contesta con un "sí".</li>
           <li><b>Un gancho distinto en cada mensaje:</b> 1) le apartaste su lugar, 2) lo que gana si empieza ya (0% de comisión y Bienvenida), 3) ayuda en persona y la opción de decir NO.</li>
           <li><b>No más de 3 mensajes.</b> Si escribes más, se siente spam y te pueden reportar, y WhatsApp limita tu número.</li>
-          <li><b>Si contestó, tú sigues o lo deja a Zoe.</b> Zoe ve el mensaje que mandaste y sigue la plática.</li>
+          <li><b>Si contestó, tú sigues o lo deja a Gaxi.</b> Gaxi ve el mensaje que mandaste y sigue la plática.</li>
           <li><b>Después de 3 sin respuesta, llámale.</b> Una llamada de un minuto convence más que otro mensaje.</li>
         </ul></details>
       </div>
       <div class="box" id="plBox" hidden>
-        <div class="row" style="justify-content:space-between"><b>📨 Plantillas de WhatsApp para Zoe</b><button class="l sm" id="plRev">↻ Revisar si ya las aprobaron</button></div>
-        <p class="sub" style="margin-top:4px">WhatsApp (Meta) solo deja que Zoe le escriba <b>primero</b> a alguien que no le ha escrito en las últimas 24 horas con una <b>plantilla aprobada</b>. Créalas aquí con un botón: Meta las revisa (normalmente en minutos, a veces hasta 24 h) y en cuanto las aprueba Zoe las usa sola.</p>
+        <div class="row" style="justify-content:space-between"><b>📨 Plantillas de WhatsApp para Gaxi</b><button class="l sm" id="plRev">↻ Revisar si ya las aprobaron</button></div>
+        <p class="sub" style="margin-top:4px">WhatsApp (Meta) solo deja que Gaxi le escriba <b>primero</b> a alguien que no le ha escrito en las últimas 24 horas con una <b>plantilla aprobada</b>. Créalas aquí con un botón: Meta las revisa (normalmente en minutos, a veces hasta 24 h) y en cuanto las aprueba Gaxi las usa sola.</p>
         <div id="plC"></div><div class="msg" id="plMsg"></div>
       </div>
       <div class="box" id="vaBox">
@@ -345,8 +345,8 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
         <details class="tips"><summary>📋 Cómo usar el chatbot (4 formas de validar)</summary>
           <div class="tw"><table class="vg"><thead><tr><th>#</th><th>Tipo de check</th><th>Qué le mandas al chatbot</th></tr></thead><tbody>
             <tr><td>1</td><td>Foto de la persona</td><td>Foto del rostro de la persona con el texto <b>check 1</b> (con la persona enfrente y su permiso).</td></tr>
-            <tr><td>2</td><td>Foto del documento (INE o CURP)</td><td>Foto del INE o de la CURP con el texto <b>check 2</b>. Solo en persona, nunca por el chat de Zoe.</td></tr>
-            <tr><td>3</td><td>Placa del vehículo</td><td><b>check 3</b> y la placa, por ejemplo <code>check 3 ABC123D</code>. Zoe puede preguntar la placa y aparece en la ficha.</td></tr>
+            <tr><td>2</td><td>Foto del documento (INE o CURP)</td><td>Foto del INE o de la CURP con el texto <b>check 2</b>. Solo en persona, nunca por el chat de Gaxi.</td></tr>
+            <tr><td>3</td><td>Placa del vehículo</td><td><b>check 3</b> y la placa, por ejemplo <code>check 3 ABC123D</code>. Gaxi puede preguntar la placa y aparece en la ficha.</td></tr>
             <tr><td>4</td><td>Número de CURP</td><td><b>check 4</b> y la CURP, por ejemplo <code>check 4 GAXJ900101HBCLRS09</code>.</td></tr>
           </tbody></table></div>
           <p class="sub" style="margin:8px 0 10px">El chatbot contesta algo como «Cliente potencial, Nuevo» o «Lead potencial, DiDi Express, exconductor con 415 días sin conexión». Pégalo en el formulario y se llena solo.</p>
@@ -429,7 +429,7 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
       </div>
       <div class="box">
         <div class="row" style="justify-content:space-between"><b>🎯 Qué tan cerca va cada chofer de su premio</b><div class="pills" id="premF" style="margin:0"></div></div>
-        <p class="sub" style="margin-top:4px">Viajes del mes contra su siguiente premio. Mándale su avance para recordárselo: lo puedes mandar tú o Zoe.</p>
+        <p class="sub" style="margin-top:4px">Viajes del mes contra su siguiente premio. Mándale su avance para recordárselo: lo puedes mandar tú o Gaxi.</p>
         <div id="pQuien" style="margin-top:12px"></div>
         <div class="row" id="pZoe" style="margin-top:10px" hidden><button id="pZoeBtn"></button></div>
         <div class="msg" id="pZMsg"></div>
@@ -464,7 +464,7 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
     <div id="vResp" hidden>
       <div class="box">
         <div class="row" style="justify-content:space-between"><b>💬 Respuestas y motivos de los choferes</b><span class="sub">Últimos 90 días</span></div>
-        <p class="sub" style="margin-top:4px">Lo que responden cuando ya no quieren seguir o cuando les llamas. <b>Zoe</b> las anota sola cuando alguien le dice por WhatsApp que ya no le interesa o le cuenta por qué. <b>Tú</b> las anotas con el botón <b>📞 Anotar respuesta</b> (en ¿A quién llamo hoy?, las alertas, los grupos o la ficha de cada chofer). Cuenta la respuesta más reciente de cada persona.</p>
+        <p class="sub" style="margin-top:4px">Lo que responden cuando ya no quieren seguir o cuando les llamas. <b>Gaxi</b> las anota sola cuando alguien le dice por WhatsApp que ya no le interesa o le cuenta por qué. <b>Tú</b> las anotas con el botón <b>📞 Anotar respuesta</b> (en ¿A quién llamo hoy?, las alertas, los grupos o la ficha de cada chofer). Cuenta la respuesta más reciente de cada persona.</p>
         <div class="exe" id="rsKpi"></div>
         <div class="row" style="margin-top:14px"><input type="text" id="rsTel" inputmode="numeric" placeholder="Celular de alguien que no aparece en las listas"><button id="rsNueva">📞 Anotar respuesta</button></div>
       </div>
@@ -506,8 +506,8 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
         <div class="row" style="margin-top:10px"><button class="l" id="pGGuardar">Guardar gastos</button><span class="sub" id="pGTot"></span></div>
       </div>
       <div class="box">
-        <b>Avisos de avance de Zoe</b>
-        <p class="sub">Cada vez que suben el reporte, Zoe le manda a cada chofer con viajes cuánto lleva y cuánto le falta para su premio (una vez por semana). Necesita la plantilla <b>avance_premio</b> aprobada por Meta.</p>
+        <b>Avisos de avance de Gaxi</b>
+        <p class="sub">Cada vez que suben el reporte, Gaxi le manda a cada chofer con viajes cuánto lleva y cuánto le falta para su premio (una vez por semana). Necesita la plantilla <b>avance_premio</b> aprobada por Meta.</p>
         <div class="row" style="margin-top:10px"><button class="l" id="pAv">Mandar avances ahora</button></div>
         <div class="msg" id="pAvMsg"></div>
       </div>
@@ -577,8 +577,8 @@ if(new URLSearchParams(location.search).has("demo")){(()=>{
       Object.values(D.rec.grupos).forEach(g=>g.lista.forEach(y=>{if(y.tel===x[1])y.validacion={resultado:v.resultado,tipo_txt:v.tipo_txt,dias:v.dias_sin_conexion}}));
       D.va=D.va||{personas:0,potenciales:0};D.va.personas++;if(pot)D.va.potenciales++;return ok({ok:true})}
     if(p.includes("/admin/plantillas")){D.pl=D.pl||{proveedor:"meta",conectado:true,waba_id:"",necesita_waba:true,plantillas:[
-        {clave:"seguimiento",nombre:"recordatorio_registro_ze2",status:"NO_EXISTE",motivo:"",titulo:"Recordatorio de registro",categoria:"UTILITY",cuerpo:"Hola {{1}} 👋 Soy Zoe de Aliado Zona Este, tu aliado de DiDi. Tu registro para manejar con DiDi sigue pendiente.\n\n¿Te ayudamos a terminarlo? Contesta este mensaje y Jesús, tu asesor, te ayuda. Si ya no te interesa, respóndeme NO y no te volvemos a escribir."},
-        {clave:"avance",nombre:"avance_premio_ze",status:"NO_EXISTE",motivo:"",titulo:"Avance hacia el premio",categoria:"MARKETING",cuerpo:"¡Hola {{1}}! 🚗 Llevas {{2}}. Te faltan {{3}} para {{4}}. ¡Tú puedes! 💪 Pregúntale a Zoe por tu avance cuando quieras. Si no quieres estos avisos, responde BAJA."}]};
+        {clave:"seguimiento",nombre:"recordatorio_registro_ze3",status:"NO_EXISTE",motivo:"",titulo:"Recordatorio de registro",categoria:"UTILITY",cuerpo:"Hola {{1}} 👋 Soy Gaxi de Aliado Zona Este, tu aliado de DiDi. Tu registro para manejar con DiDi sigue pendiente.\n\n¿Te ayudamos a terminarlo? Contesta este mensaje y Jesús, tu asesor, te ayuda. Si ya no te interesa, respóndeme NO y no te volvemos a escribir."},
+        {clave:"avance",nombre:"avance_premio_ze2",status:"NO_EXISTE",motivo:"",titulo:"Avance hacia el premio",categoria:"MARKETING",cuerpo:"¡Hola {{1}}! 🚗 Llevas {{2}}. Te faltan {{3}} para {{4}}. ¡Tú puedes! 💪 Pregúntale a Gaxi por tu avance cuando quieras. Si no quieres estos avisos, responde BAJA."}]};
       if(p.endsWith("/waba"))D.pl.waba_id=JSON.parse(o.body).waba_id;
       if((x=p.match(/plantillas\/(\w+)\/crear$/)))D.pl.plantillas.find(t=>t.clave===x[1]).status="PENDING";
       return ok(D.pl)}
@@ -718,12 +718,12 @@ async function cargarDia(){
     return `<div><small>${esc(nm)}</small><b>${val}${tot?"":` <span>de ${porc?pct(k.meta):k.meta}</span>`}</b><div class="bar"><i style="width:${Math.max(3,c*100)}%;background:${col}"></i></div></div>`}).join("");
   const s=d.resumen;$("dRes").innerHTML=`<span><b>${s.viajes}</b> viajes</span><span><b>$${Number(s.ingreso||0).toLocaleString("es-MX",{maximumFractionDigits:0})}</b> en ganancias</span><span><b>${s.con_viajes}</b> de <b>${s.conductores}</b> choferes con viajes</span>`;
   $("dGrupos").innerHTML=Object.entries(d.grupos).map(([g,v],i)=>`<details class="gr"${i===0&&v.lista.length?" open":""}><summary>${ICO[g]} ${esc(v.titulo)}<span class="n${v.lista.length?"":" cero"}">${v.lista.length}</span></summary>
-    <p class="ay">${AYUDA[g]}</p>${v.lista.map(x=>`<div class="it"><div class="q"><button class="nm" data-f="${esc(x.tel)}">${esc(nom(x.nombre))}</button><small>${esc(x.detalle)}${x.promo&&g!=="pocos"?" · 🎁 "+esc(x.promo):""}</small>${x.con_jesus?`<span class="ok">⏸ Zoe en pausa (lo atiende Jesús)</span> <button class="l" data-re="${esc(x.tel)}" style="padding:3px 10px;font-size:12px">Reactivar Zoe</button> `:""}<span class="ok" data-h="${esc(x.tel)}">${hace(x.contactado)}</span></div>
+    <p class="ay">${AYUDA[g]}</p>${v.lista.map(x=>`<div class="it"><div class="q"><button class="nm" data-f="${esc(x.tel)}">${esc(nom(x.nombre))}</button><small>${esc(x.detalle)}${x.promo&&g!=="pocos"?" · 🎁 "+esc(x.promo):""}</small>${x.con_jesus?`<span class="ok">⏸ Gaxi en pausa (lo atiende Jesús)</span> <button class="l" data-re="${esc(x.tel)}" style="padding:3px 10px;font-size:12px">Reactivar Gaxi</button> `:""}<span class="ok" data-h="${esc(x.tel)}">${hace(x.contactado)}</span></div>
     <div class="acc" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="wa" target="_blank" rel="noopener" data-c="${esc(x.tel)}" href="https://wa.me/52${esc(x.tel)}?text=${encodeURIComponent(msgDia(x))}">WhatsApp</a>${btnRsp(x.tel,x.nombre)}</div></div>`).join("")||`<p class="ay">Nadie en este grupo 🎉</p>`}</details>`).join("");
 }
 $("dGrupos").onclick=async e=>{if(abrirFicha(e))return;const re=e.target.closest("button[data-re]");
   if(re){re.disabled=true;const r=await fetch(API+"/admin/reanudar/"+re.dataset.re,{method:"POST",headers:H()});const d=await r.json().catch(()=>({}));
-    re.parentElement.querySelector(".ok").textContent=r.ok?(d.contesta_pendiente?"▶ Zoe activa: ya le está contestando":"▶ Zoe activa"):"No se pudo";re.remove();return}
+    re.parentElement.querySelector(".ok").textContent=r.ok?(d.contesta_pendiente?"▶ Gaxi activa: ya le está contestando":"▶ Gaxi activa"):"No se pudo";re.remove();return}
   const a=e.target.closest("a[data-c]");if(!a)return;a.classList.add("sent");
   fetch(API+"/admin/dia/contacto/"+a.dataset.c,{method:"POST",headers:H()}).then(()=>{$("dGrupos").querySelectorAll(`[data-h="${a.dataset.c}"]`).forEach(x=>x.textContent="✓ contactado hoy")}).catch(()=>{})};
 // ===== Recordatorios de registro =====
@@ -731,7 +731,7 @@ const FIRMA="Soy Jesús de Zona Este, tu aliado de DiDi.";
 const R_GR={listo:{ico:"🚦",ay:"Ya pueden manejar y no han hecho su primer viaje. Son los más fáciles: su primer viaje te paga el bono de DiDi."},
   registro:{ico:"📝",ay:"Empezaron el registro en DiDi y les faltan documentos."},
   rechazado:{ico:"⛔",ay:"DiDi les rechazó un documento. Casi siempre se arregla con una foto nueva."},
-  sin_empezar:{ico:"🙋",ay:"Hablaron con Zoe o dejaron sus datos en la página, pero todavía no aparecen en el reporte de DiDi."}};
+  sin_empezar:{ico:"🙋",ay:"Hablaron con Gaxi o dejaron sus datos en la página, pero todavía no aparecen en el reporte de DiDi."}};
 const R_TOQ=["1 · Te aparté tu lugar","2 · Lo que ganas","3 · ¿Te ayudo?"];
 const R_TPL={
  sin_empezar:[
@@ -773,20 +773,20 @@ function pintarRec(){
   $("rTpl").value=rTpl(R_G,R_T);
   selQuien("rQuien",RD.plantilla_zoe,"registro");
   const l=RD.grupos[R_G].lista,max=RD.max_toques,hoy=l.filter(p=>p.toca_hoy&&(p.ventana||RD.plantilla_zoe));
-  $("rZoe").hidden=!(QUIEN==="zoe"&&hoy.length);$("rZoeBtn").textContent=`🤖 Mandar con Zoe a ${hoy.length===1?"la persona que le toca":"los "+hoy.length+" que les toca"} hoy`;
+  $("rZoe").hidden=!(QUIEN==="zoe"&&hoy.length);$("rZoeBtn").textContent=`🤖 Mandar con Gaxi a ${hoy.length===1?"la persona que le toca":"los "+hoy.length+" que les toca"} hoy`;
   $("rLista").innerHTML=`<p class="ay" style="padding:14px 18px 10px">${R_GR[R_G].ay}</p>`+(l.map(p=>{
     const t=Math.min(p.toques,max-1),chips=[];
     chips.push(p.toques?`<span class="ch">${p.toques} de ${max} mensajes · último ${rHace(p.ultimo)}</span>`:`<span class="ch o">Sin mensajes todavía</span>`);
     if(p.respondio)chips.push(`<span class="ch v">💬 Ya contestó</span>`);
-    if(p.con_jesus)chips.push(`<span class="ch">⏸ Lo atiendes tú (Zoe en pausa)</span>`);
+    if(p.con_jesus)chips.push(`<span class="ch">⏸ Lo atiendes tú (Gaxi en pausa)</span>`);
     if(p.desde)chips.push(`<span class="ch g">Interesado ${rHace(p.desde)}</span>`);
     if(p.validacion)chips.push(`<span class="chip ${p.validacion.resultado==="potencial"?"sigue":"no"}">${p.validacion.resultado==="potencial"?"✓ Potencial":"Sin potencial"} · ${esc(p.validacion.tipo_txt)}${p.validacion.dias?` (${p.validacion.dias} días sin conexión)`:""}</span>`);
     let acc;
     if(p.toques>=max)acc=`<a class="tel" href="tel:+52${esc(p.tel)}">📞 Llámale</a>`;
     else{const espera=!p.toca_hoy&&p.ultimo?Math.max(1,Math.ceil(RD.dias_entre_toques-(Date.now()/1000-p.ultimo)/86400)):0;
       acc=(espera?`<span class="sub" style="font-size:12.5px">Espera ${espera} día${espera===1?"":"s"}</span> `:"")+
-        (QUIEN==="zoe"&&!p.ventana&&!RD.plantilla_zoe?`<span class="chip pendiente" title="No le ha escrito a Zoe en 24 h y Meta todavía no aprueba la plantilla">sin plantilla: mándalo tú</span> <a class="wa${espera?" ol":""}" target="_blank" rel="noopener" data-rt="${esc(p.tel)}" href="https://wa.me/52${esc(p.tel)}?text=${encodeURIComponent(rTexto(p,t))}">WhatsApp · mensaje ${t+1}</a>`
-        :QUIEN==="zoe"?`<span class="chip ${p.ventana?"sigue":"pendiente"}" title="${p.ventana?"Escribió en las últimas 24 h: va tu texto":"No ha escrito en 24 h: va la plantilla de Meta"}">${p.ventana?"texto":"plantilla"}</span> <button class="sm${espera?" l":""}" data-zt="${esc(p.tel)}" data-ti="${t}">🤖 Mandar con Zoe · mensaje ${t+1}</button>`
+        (QUIEN==="zoe"&&!p.ventana&&!RD.plantilla_zoe?`<span class="chip pendiente" title="No le ha escrito a Gaxi en 24 h y Meta todavía no aprueba la plantilla">sin plantilla: mándalo tú</span> <a class="wa${espera?" ol":""}" target="_blank" rel="noopener" data-rt="${esc(p.tel)}" href="https://wa.me/52${esc(p.tel)}?text=${encodeURIComponent(rTexto(p,t))}">WhatsApp · mensaje ${t+1}</a>`
+        :QUIEN==="zoe"?`<span class="chip ${p.ventana?"sigue":"pendiente"}" title="${p.ventana?"Escribió en las últimas 24 h: va tu texto":"No ha escrito en 24 h: va la plantilla de Meta"}">${p.ventana?"texto":"plantilla"}</span> <button class="sm${espera?" l":""}" data-zt="${esc(p.tel)}" data-ti="${t}">🤖 Mandar con Gaxi · mensaje ${t+1}</button>`
         :`<a class="wa${espera?" ol":""}" target="_blank" rel="noopener" data-rt="${esc(p.tel)}" href="https://wa.me/52${esc(p.tel)}?text=${encodeURIComponent(rTexto(p,t))}">WhatsApp · mensaje ${t+1}</a>`)}
     return `<div class="rp2"><div class="q"><button class="nm" data-f="${esc(p.tel)}">${esc(nom(p.nombre)||"(sin nombre)")}</button><small>${esc(p.detalle||"")}</small>${chips.join("")}</div>
       <div class="ac">${acc}${p.validacion?"":`<button class="l sm" data-val="${esc(p.tel)}" data-n="${esc(p.nombre||"")}">🔎 Validar</button>`}<button class="x" data-rsp="${esc(p.tel)}" data-n="${esc(p.nombre||"")}" data-pre="no" title="Anota el motivo y ya no se le vuelve a escribir">Ya no le interesa</button></div></div>`}).join("")||`<p class="ay" style="padding:0 18px 18px">Nadie en este grupo 🎉</p>`)}
@@ -804,7 +804,7 @@ $("rLista").onclick=async e=>{if(abrirFicha(e))return;
   const a=e.target.closest("a[data-rt]");if(!a)return;a.classList.add("sent");a.textContent="Enviado ✓";
   fetch(API+`/admin/recordatorios/${a.dataset.rt}/enviado?grupo=${R_G}`,{method:"POST",headers:H()}).then(()=>setTimeout(cargarRec,1500)).catch(()=>{})};
 $("rZoeBtn").onclick=async()=>{const l=RD.grupos[R_G].lista.filter(p=>p.toca_hoy&&(p.ventana||RD.plantilla_zoe));
-  if(!confirm(`Zoe le mandará su recordatorio a ${l.length} persona${l.length===1?"":"s"} de «${RD.grupos[R_G].titulo}». ¿Continuar?`))return;
+  if(!confirm(`Gaxi le mandará su recordatorio a ${l.length} persona${l.length===1?"":"s"} de «${RD.grupos[R_G].titulo}». ¿Continuar?`))return;
   const btns=[$("rZoeBtn"),...$("rLista").querySelectorAll("button[data-zt]")].filter(b=>b.id==="rZoeBtn"||l.some(p=>p.tel===b.dataset.zt));
   await mandarZoe("recordatorio",R_G,l.map(p=>({tel:p.tel,texto:rTexto(p,Math.min(p.toques,RD.max_toques-1))})),$("rMsg2"),btns);setTimeout(cargarRec,2500)};
 // ===== Centro de mando: meta, prioridad, alertas y ficha =====
@@ -933,19 +933,19 @@ async function ficha(tel){$("fMd").hidden=false;$("fC").innerHTML=`<p class="emp
   const fecha=t=>new Date(t*1000).toLocaleDateString("es-MX",{day:"numeric",month:"short"});
   $("fC").innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3>${esc(nom(f.nombre)||"(sin nombre)")}</h3><p class="sub">${esc(f.tel)} · ${esc(f.estatus||"")}${f.etapa?" · "+esc(f.etapa):""}</p></div><button class="l" data-x aria-label="Cerrar">✕</button></div>
     ${f.detalle?`<p style="margin-top:8px"><span class="ch o">${esc(G_TXT[f.grupo]||f.grupo||"")}</span> ${esc(f.detalle)}${f.promo?" · 🎁 "+esc(f.promo):""}</p>`:""}
-    <p class="sub" style="margin-top:6px">${[f.alta?"Primer viaje o regreso: "+esc(f.alta):"",f.ultimo_viaje?"Último viaje: "+esc(f.ultimo_viaje):"",f.zona?esc(f.zona):"",f.tiene_auto?"Auto: "+esc(f.tiene_auto):"",f.contactos.length?`Contactado ${f.contactos.length} ${f.contactos.length===1?"vez":"veces"} (último ${fecha(f.contactos[0])})`:"Sin contactos registrados",f.con_jesus?"⏸ Zoe en pausa":"",f.no_recordar?"🚫 Pidió no recibir recordatorios":""].filter(Boolean).join(" · ")}</p>
+    <p class="sub" style="margin-top:6px">${[f.alta?"Primer viaje o regreso: "+esc(f.alta):"",f.ultimo_viaje?"Último viaje: "+esc(f.ultimo_viaje):"",f.zona?esc(f.zona):"",f.tiene_auto?"Auto: "+esc(f.tiene_auto):"",f.contactos.length?`Contactado ${f.contactos.length} ${f.contactos.length===1?"vez":"veces"} (último ${fecha(f.contactos[0])})`:"Sin contactos registrados",f.con_jesus?"⏸ Gaxi en pausa":"",f.no_recordar?"🚫 Pidió no recibir recordatorios":""].filter(Boolean).join(" · ")}</p>
     ${f.semanas.length?`<h4>Viajes por semana</h4><div class="hist">${f.semanas.map(s=>`<div><b>${s.viajes}</b><i style="height:${Math.max(3,(s.viajes||0)/mx*60)}px"></i>${fCorta(s.semana)}</div>`).join("")}</div>`:""}
-    <h4>📝 Notas</h4><p class="sub">Lo que te dijo o lo que debes recordar. Zoe también las lee para no preguntarle lo mismo.</p>
+    <h4>📝 Notas</h4><p class="sub">Lo que te dijo o lo que debes recordar. Gaxi también las lee para no preguntarle lo mismo.</p>
     <div id="fNotas">${f.notas.map(n=>`<div class="nt"><p>${esc(n.texto)}<small>${fecha(n.creado)}</small></p><button data-dn="${n.id}" title="Borrar nota">✕</button></div>`).join("")||""}</div>
     <textarea id="fNota" maxlength="500" placeholder="Ej. Carro en taller, regresa el lunes"></textarea>
     <div class="row" style="margin-top:8px"><button id="fGuardar" data-t="${esc(f.tel)}">Guardar nota</button>
       <a class="wa" target="_blank" rel="noopener" data-pc="${esc(f.tel)}" href="https://wa.me/52${esc(f.tel)}?text=${encodeURIComponent(`Hola ${nom(f.nombre).split(" ")[0]||""} 👋 ${FIRMA} `)}">WhatsApp</a><a class="tel" href="tel:+52${esc(f.tel)}">📞 Llamar</a></div>
     <h4>🔎 Validación con el chatbot de DiDi</h4>${(f.validaciones||[]).map(v=>`<div class="nt"><p><span class="chip ${v.resultado==="potencial"?"sigue":"no"}">${esc(v.resultado_txt)}</span> <b>${esc(v.tipo_txt)}</b>${v.dias_sin_conexion!=null?` · ${v.dias_sin_conexion} días sin conexión`:""}${v.producto?" · "+esc(v.producto):""}<small>${fecha(v.creado)}${v.check_txt?" · check "+v.check_tipo+": "+esc(v.check_txt):""}${v.respuesta_bot?" · «"+esc(v.respuesta_bot)+"»":""}</small></p></div>`).join("")||`<p class="sub">Todavía no lo validas.</p>`}
     <div class="row" style="margin-top:8px"><button class="l sm" data-val="${esc(f.tel)}" data-n="${esc(f.nombre||"")}">🔎 Anotar validación</button>${f.placa?`<span class="sub">Placa: <b>${esc(f.placa)}</b></span><button class="l sm" data-cp="check 3 ${esc(f.placa)}">📋 Copiar «check 3 ${esc(f.placa)}»</button>`:""}</div>
-    <h4>📞 Respuestas y motivos</h4>${(f.respuestas||[]).map(x=>`<div class="nt"><p><span class="chip ${esc(x.interes)}">${esc(x.interes_txt)}</span> <b>${esc(x.motivo_txt)}</b>${x.texto?" · "+esc(x.texto):""}<small>${fecha(x.creado)} · ${esc(x.fuente==="zoe"?"🤖 Zoe":x.fuente_txt)}</small></p></div>`).join("")||`<p class="sub">Sin respuestas anotadas.</p>`}
+    <h4>📞 Respuestas y motivos</h4>${(f.respuestas||[]).map(x=>`<div class="nt"><p><span class="chip ${esc(x.interes)}">${esc(x.interes_txt)}</span> <b>${esc(x.motivo_txt)}</b>${x.texto?" · "+esc(x.texto):""}<small>${fecha(x.creado)} · ${esc(x.fuente==="zoe"?"🤖 Gaxi":x.fuente_txt)}</small></p></div>`).join("")||`<p class="sub">Sin respuestas anotadas.</p>`}
     <div class="row" style="margin-top:8px">${btnRsp(f.tel,f.nombre)}</div>
     ${f.premio?`<h4>🏆 Su siguiente premio</h4><p style="font-size:14px">${esc(f.premio.dinamica)}: lleva ${miles(f.premio.lleva)} de ${miles(f.premio.meta)} viajes${f.premio.faltan?` · le faltan ${miles(f.premio.faltan)}`:" · ✅ ya lo alcanzó"} → ${esc(f.premio.premio)}</p><div class="bar" style="background:#F2F4F7"><i style="width:${Math.max(2,f.premio.pct*100)}%;background:${COL.s1}"></i></div>`:""}
-    ${f.mensajes.length?`<h4>💬 Últimos mensajes con Zoe</h4>${f.mensajes.map(m=>`<div class="cv ${m.rol==="user"?"user":"assistant"}"><small>${m.rol==="user"?"Chofer":"Zoe / Jesús"} · ${fecha(m.ts)}</small>${esc(m.contenido.slice(0,400))}</div>`).join("")}`:""}`}
+    ${f.mensajes.length?`<h4>💬 Últimos mensajes con Gaxi</h4>${f.mensajes.map(m=>`<div class="cv ${m.rol==="user"?"user":"assistant"}"><small>${m.rol==="user"?"Chofer":"Gaxi / Jesús"} · ${fecha(m.ts)}</small>${esc(m.contenido.slice(0,400))}</div>`).join("")}`:""}`}
 $("fMd").onclick=async e=>{
   if(e.target===$("fMd")||e.target.closest("[data-x]")){$("fMd").hidden=true;return}
   const d=e.target.closest("button[data-dn]");if(d){if(!confirm("¿Borrar esta nota?"))return;await fetch(API+"/admin/conductor/nota/"+d.dataset.dn,{method:"DELETE",headers:H()});d.closest(".nt").remove();return}
@@ -1080,11 +1080,11 @@ function pintarResp(){const R=RS,I=R.intereses,tot=R.personas;
   grafica("rsSem",e=>{columnas(e,{labels:W.map(s=>fCorta(s.semana)),series:ser,stack:true,fmt:v=>String(Math.round(v)),
     tip:i=>`${W[i].no+W[i].pendiente+W[i].sigue} respuestas · semana del ${fRango(W[i].semana)}\nYa no le interesa: ${W[i].no}\nLo va a pensar: ${W[i].pendiente}\nSigue: ${W[i].sigue}`});
     e.insertAdjacentHTML("beforeend",`<div class="lgd">${ser.map(s=>`<span><i style="background:${s.color}"></i>${s.name}</span>`).join("")}</div>`)});
-  $("rsF").innerHTML=[["","Todas"],["zoe","Zoe"],["jesus","Jesús"]].map(([k,t])=>`<button data-rf="${k}" class="${RS_F===k?"on":""}">${t}</button>`).join("");
+  $("rsF").innerHTML=[["","Todas"],["zoe","Gaxi"],["jesus","Jesús"]].map(([k,t])=>`<button data-rf="${k}" class="${RS_F===k?"on":""}">${t}</button>`).join("");
   const l=R.lista.filter(x=>!RS_F||(RS_F==="zoe")===(x.fuente==="zoe"));
   $("rsBody").innerHTML=l.map(x=>`<tr${x.actual?"":` style="opacity:.6"`}><td>${fFecha(x.creado)}</td><td><button class="nm" data-f="${esc(x.tel)}">${esc(nom(x.nombre)||x.tel)}</button><small>${x.conductor?"Chofer":"Registro"}</small></td>
     <td style="min-width:200px">${esc(x.texto)||'<span class="sub">—</span>'}</td><td>${esc(x.motivo_txt)}</td><td><span class="chip ${esc(x.interes)}">${esc(x.interes_txt)}</span></td>
-    <td><small style="color:inherit;font-size:13px">${esc(x.fuente==="zoe"?"🤖 Zoe":x.fuente_txt)}</small></td><td><button class="x" data-rd="${x.id}" title="Borrar" style="background:none;color:#667085;padding:4px">✕</button></td></tr>`).join("")
+    <td><small style="color:inherit;font-size:13px">${esc(x.fuente==="zoe"?"🤖 Gaxi":x.fuente_txt)}</small></td><td><button class="x" data-rd="${x.id}" title="Borrar" style="background:none;color:#667085;padding:4px">✕</button></td></tr>`).join("")
     ||`<tr><td colspan="7" class="empty">Sin respuestas todavía.</td></tr>`}
 $("rsF").onclick=e=>{const b=e.target.closest("[data-rf]");if(!b)return;RS_F=b.dataset.rf;pintarResp()};
 $("rsBody").onclick=async e=>{if(abrirFicha(e))return;const d=e.target.closest("[data-rd]");if(!d)return;if(!confirm("¿Borrar esta respuesta?"))return;
@@ -1104,14 +1104,14 @@ function pintarPrem(){let et="";
   $("premF").innerHTML=F.map(([k,t,n])=>`<button data-pf="${k}" class="${PREM_F===k?"on":""}">${t} <i class="${n?"":"cero"}">${n}</i></button>`).join("");
   const l=C.filter(c=>!PREM_F||(PREM_F==="cerca"?c.pct>=.7&&c.faltan>0:c.dinamica==="Bienvenida"));
   selQuien("pQuien",PREM.plantilla_zoe,"avance de premios");const env=l.filter(c=>!c.no_recordar&&c.faltan>0);
-  $("pZoe").hidden=!(QUIEN==="zoe"&&env.length&&PREM.plantilla_zoe);$("pZoeBtn").textContent=`🤖 Mandar su avance con Zoe a ${env.length===1?"1 chofer":"los "+env.length+" choferes"} de esta lista`;
+  $("pZoe").hidden=!(QUIEN==="zoe"&&env.length&&PREM.plantilla_zoe);$("pZoeBtn").textContent=`🤖 Mandar su avance con Gaxi a ${env.length===1?"1 chofer":"los "+env.length+" choferes"} de esta lista`;
   const ORD={};l.forEach(c=>{ORD[c.etapa]=(ORD[c.etapa]||0)+1});let etq="";
   l.sort((a,b)=>String(a.etapa).localeCompare(String(b.etapa))||b.pct-a.pct);
   $("premLista").innerHTML=l.map(c=>{const hd=c.etapa!==etq?`<div class="etg">${esc(c.etapa)}<small>${ORD[c.etapa]} chofer${ORD[c.etapa]===1?"":"es"}</small></div>`:"";etq=c.etapa;const col=c.pct>=.7?COL.sigue:c.pct>=.4?COL.s1:"#98A2B3";
     return hd+`<div class="pr"><div class="q"><button class="nm" data-f="${esc(c.tel)}">${esc(nom(c.nombre))}</button> <span class="ch">${PRM_ICO[c.dinamica.split(" (")[0]]||""} ${esc(c.dinamica)}</span>
       <small>Lleva ${miles(c.lleva)} de ${miles(c.meta)} viajes${c.faltan?` · le faltan <b style="color:var(--ink)">${miles(c.faltan)}</b>`:" · ✅ ya lo alcanzó"}${c.dias?` · quedan ${c.dias} días`:""} → ${esc(c.premio)}</small>
       <div class="bar" style="background:#F2F4F7;max-width:420px"><i style="width:${Math.max(2,c.pct*100)}%;background:${col}"></i></div></div>
-      ${c.no_recordar?`<span class="chip no">Ya no le interesa</span>`:QUIEN==="zoe"&&PREM.plantilla_zoe?`<button class="sm" data-zt="${esc(c.tel)}">🤖 Mandar con Zoe</button>`:`<a class="wa" target="_blank" rel="noopener" data-pc="${esc(c.tel)}" href="https://wa.me/52${esc(c.tel)}?text=${encodeURIComponent(msgPremio(c))}">Recordarle su premio</a>`}</div>`}).join("")
+      ${c.no_recordar?`<span class="chip no">Ya no le interesa</span>`:QUIEN==="zoe"&&PREM.plantilla_zoe?`<button class="sm" data-zt="${esc(c.tel)}">🤖 Mandar con Gaxi</button>`:`<a class="wa" target="_blank" rel="noopener" data-pc="${esc(c.tel)}" href="https://wa.me/52${esc(c.tel)}?text=${encodeURIComponent(msgPremio(c))}">Recordarle su premio</a>`}</div>`}).join("")
     ||`<p class="empty">${C.length?"Nadie en este filtro.":"Sube el reporte de DiDi para ver el avance de cada chofer."}</p>`}
 function msgPremio(c){const n=nom(c.nombre).split(" ")[0]||"";
   if(c.dinamica==="Bienvenida")return `Hola ${n} 👋 ${FIRMA} Llevas ${miles(c.lleva)} viajes desde tu alta 🚗 Te faltan ${miles(c.faltan)} en ${c.dias} días para tu premio de Bienvenida: ${c.premio} 🎁 ¿Te paso los retos de 4 horas de hoy?`;
@@ -1121,13 +1121,13 @@ function msgPremio(c){const n=nom(c.nombre).split(" ")[0]||"";
 function textoPremios(){const L=[`🏆 *Premios Zona Este · ${MESES[new Date().getMonth()]}*`,"Tus premios dependen de cuánto tiempo llevas con nosotros:"];let et="";
   PREM.tabla.forEach(f=>{if(f.etapa!==et){L.push("",`*${f.etapa==="Todas"?"Para todos":f.etapa+" ("+f.cuando+")"}*`);et=f.etapa}
     L.push(`${PRM_ICO[f.dinamica]||"🎁"} ${f.dinamica}: ${f.meta} → ${f.premio.split(": ")[1]||f.premio}`)});
-  L.push("",PREM.reglas,"","¿Quieres saber cuánto te falta? Escríbele a Zoe: «¿cuántos viajes llevo?»");return L.join("\n")}
+  L.push("",PREM.reglas,"","¿Quieres saber cuánto te falta? Escríbele a Gaxi: «¿cuántos viajes llevo?»");return L.join("\n")}
 $("premF").onclick=e=>{const b=e.target.closest("[data-pf]");if(!b)return;PREM_F=b.dataset.pf;pintarPrem()};
 $("premLista").onclick=async e=>{if(abrirFicha(e))return;
   const z=e.target.closest("button[data-zt]");if(z){const c=PREM.choferes.find(x=>x.tel===z.dataset.zt);await mandarZoe("premio","",[{tel:c.tel,texto:msgPremio(c)}],$("pZMsg"),[z]);return}const a=e.target.closest("a[data-pc]");if(!a)return;a.classList.add("sent");a.textContent="Enviado ✓";
   fetch(API+"/admin/dia/contacto/"+a.dataset.pc,{method:"POST",headers:H()}).catch(()=>{})};
 $("pZoeBtn").onclick=async()=>{const l=[...$("premLista").querySelectorAll("button[data-zt]")].map(b=>PREM.choferes.find(c=>c.tel===b.dataset.zt)).filter(c=>c&&c.faltan>0);
-  if(!confirm(`Zoe le mandará su avance a ${l.length} chofer${l.length===1?"":"es"}. ¿Continuar?`))return;
+  if(!confirm(`Gaxi le mandará su avance a ${l.length} chofer${l.length===1?"":"es"}. ¿Continuar?`))return;
   await mandarZoe("premio","",l.map(c=>({tel:c.tel,texto:msgPremio(c)})),$("pZMsg"),[$("pZoeBtn"),...$("premLista").querySelectorAll("button[data-zt]")])};
 $("premCop").onclick=async()=>{if(!PREM)return;const t=textoPremios();
   try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){};a.remove()}
@@ -1182,11 +1182,11 @@ function vistaActual(){const b=$("secs").querySelector("button.on");return b?b.d
 function refrescar(){const v=vistaActual();if(v==="dia")cargarControl();if(v==="rec")cargarRec();if(v==="resp")verResp();if(v==="prem")verPrem();if(v==="bono")verBono();if(v==="comp")verComp(CP&&CP.mes);if(v==="gan")verGan()}
 const btnRsp=(tel,nombre,pre)=>`<button class="l sm" data-rsp="${esc(tel)}" data-n="${esc(nombre||"")}"${pre?` data-pre="${pre}"`:""}>📞 Anotar respuesta</button>`;
 
-// ===== ¿Quién manda los mensajes? Jesús (abre WhatsApp) o Zoe (los manda sola) =====
+// ===== ¿Quién manda los mensajes? Jesús (abre WhatsApp) o Gaxi (los manda sola) =====
 let QUIEN="jesus";try{QUIEN=localStorage.getItem("zeQuien")||"jesus"}catch(e){}
 function selQuien(id,plantilla,tipo){const el=$(id);if(!el)return;
-  el.innerHTML=`<div class="row" style="gap:10px"><b style="font-size:14px">¿Quién lo manda?</b><div class="opts">${[["jesus","👤 Jesús (abre tu WhatsApp)"],["zoe","🤖 Zoe (lo manda sola)"]].map(([k,t])=>`<label><input type="radio" name="q_${id}" value="${k}"${QUIEN===k?" checked":""}><span>${t}</span></label>`).join("")}</div></div>`+
-    (QUIEN==="zoe"?`<p class="sub" style="margin-top:6px">${tipo==="registro"?"<b>Zoe nunca manda la liga de registro:</b> si el texto la trae, la cambia por «Jesús te manda tu registro oficial de DiDi desde su WhatsApp». La liga solo la mandas tú. ":""}Zoe lo manda desde su número y sigue la plática si le contestan. Si la persona le escribió en las últimas 24 h, manda tu texto tal cual (<span class="chip sigue">texto</span>); si no, WhatsApp solo deja mandar la plantilla aprobada por Meta${plantilla?` (<span class="chip pendiente">plantilla</span>, ya configurada ✓)`:` — <b>la plantilla de ${tipo} todavía no está aprobada</b> (créala en «📨 Plantillas de WhatsApp para Zoe», en Recordatorios); mientras, a esas personas mándales tú`}.</p>`:"")}
+  el.innerHTML=`<div class="row" style="gap:10px"><b style="font-size:14px">¿Quién lo manda?</b><div class="opts">${[["jesus","👤 Jesús (abre tu WhatsApp)"],["zoe","🤖 Gaxi (lo manda sola)"]].map(([k,t])=>`<label><input type="radio" name="q_${id}" value="${k}"${QUIEN===k?" checked":""}><span>${t}</span></label>`).join("")}</div></div>`+
+    (QUIEN==="zoe"?`<p class="sub" style="margin-top:6px">${tipo==="registro"?"<b>Gaxi nunca manda la liga de registro:</b> si el texto la trae, la cambia por «Jesús te manda tu registro oficial de DiDi desde su WhatsApp». La liga solo la mandas tú. ":""}Gaxi lo manda desde su número y sigue la plática si le contestan. Si la persona le escribió en las últimas 24 h, manda tu texto tal cual (<span class="chip sigue">texto</span>); si no, WhatsApp solo deja mandar la plantilla aprobada por Meta${plantilla?` (<span class="chip pendiente">plantilla</span>, ya configurada ✓)`:` — <b>la plantilla de ${tipo} todavía no está aprobada</b> (créala en «📨 Plantillas de WhatsApp para Gaxi», en Recordatorios); mientras, a esas personas mándales tú`}.</p>`:"")}
 document.addEventListener("change",e=>{const i=e.target;if(!i.name||!i.name.startsWith("q_"))return;QUIEN=i.value;try{localStorage.setItem("zeQuien",QUIEN)}catch(_){};
   if(RD)pintarRec();if(PREM)pintarPrem();if(PL)pintarPl()});
 async function mandarZoe(tipo,grupo,mensajes,msgEl,btns){if(!mensajes.length)return;
@@ -1194,18 +1194,18 @@ async function mandarZoe(tipo,grupo,mensajes,msgEl,btns){if(!mensajes.length)ret
   let d={};try{const r=await fetch(API+"/admin/zoe/enviar",{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify({tipo,grupo,mensajes})});d=await r.json();if(!r.ok)throw d}
   catch(e){btns.forEach(b=>{b.disabled=false;b.textContent=b.dataset.t0});msgEl.textContent=(e&&e.detail)||"No se pudo enviar.";msgEl.className="msg err";return}
   const mal=(d.resultados||[]).filter(x=>!x.ok),bien=(d.resultados||[]).filter(x=>x.ok);
-  btns.forEach(b=>{const x=(d.resultados||[]).find(r=>r.tel===b.dataset.zt);if(x){b.textContent=x.ok?`✓ Zoe lo mandó (${x.via})`:"No se mandó";b.title=x.motivo||"";b.classList.toggle("sent",x.ok)}else{b.disabled=false;b.textContent=b.dataset.t0}});
-  msgEl.innerHTML=(bien.length?`✓ Zoe mandó ${bien.length} mensaje${bien.length===1?"":"s"}.`:"")+(mal.length?` ${mal.length} no se mandaron: ${[...new Set(mal.map(x=>x.motivo))].map(esc).join("; ")}.`:"");
+  btns.forEach(b=>{const x=(d.resultados||[]).find(r=>r.tel===b.dataset.zt);if(x){b.textContent=x.ok?`✓ Gaxi lo mandó (${x.via})`:"No se mandó";b.title=x.motivo||"";b.classList.toggle("sent",x.ok)}else{b.disabled=false;b.textContent=b.dataset.t0}});
+  msgEl.innerHTML=(bien.length?`✓ Gaxi mandó ${bien.length} mensaje${bien.length===1?"":"s"}.`:"")+(mal.length?` ${mal.length} no se mandaron: ${[...new Set(mal.map(x=>x.motivo))].map(esc).join("; ")}.`:"");
   msgEl.className="msg "+(mal.length?"err":"ok")}
 
-// ===== Plantillas de WhatsApp (para que Zoe escriba primero) =====
+// ===== Plantillas de WhatsApp (para que Gaxi escriba primero) =====
 let PL=null;
-const PL_ST={APPROVED:["sigue","✓ Aprobada: Zoe ya la usa"],PENDING:["pendiente","⏳ En revisión de Meta"],IN_APPEAL:["pendiente","⏳ En apelación"],
+const PL_ST={APPROVED:["sigue","✓ Aprobada: Gaxi ya la usa"],PENDING:["pendiente","⏳ En revisión de Meta"],IN_APPEAL:["pendiente","⏳ En apelación"],
   REJECTED:["no","✕ Rechazada"],PAUSED:["no","Pausada por Meta"],DISABLED:["no","Desactivada por Meta"],NO_EXISTE:["","No creada todavía"]};
 async function cargarPl(forzar){const r=await fetch(API+"/admin/plantillas",{headers:H()});if(!r.ok){$("plBox").hidden=true;return}PL=await r.json();pintarPl()}
 function pintarPl(){const P=PL,falta=P.plantillas.some(t=>t.status!=="APPROVED");$("plBox").hidden=!(QUIEN==="zoe"||falta);
   let h="";
-  if(!P.conectado)h+=`<p class="msg err">Zoe todavía no tiene WhatsApp conectado en el servidor (falta WA_TOKEN).</p>`;
+  if(!P.conectado)h+=`<p class="msg err">Gaxi todavía no tiene WhatsApp conectado en el servidor (falta WA_TOKEN).</p>`;
   else if(P.necesita_waba&&!P.waba_id)h+=`<div style="margin-top:12px;background:#F9FAFB;border:1px solid var(--ln);border-radius:12px;padding:12px">
     <b style="font-size:14px">Paso 1 · ID de la cuenta de WhatsApp Business</b>
     <p class="sub">Entra a <b>business.facebook.com</b> → WhatsApp Manager → Configuración de la cuenta. Copia el <b>Identificador de la cuenta de WhatsApp Business</b> (solo números; no es el del número de teléfono).</p>
@@ -1220,7 +1220,7 @@ $("plC").onclick=async e=>{const b=e.target.closest("[data-pl],#plWabaOk");if(!b
     :await fetch(API+`/admin/plantillas/${b.dataset.pl}/crear`,{method:"POST",headers:H()});
   const d=await r.json().catch(()=>({}));b.disabled=false;
   if(!r.ok){$("plMsg").textContent=d.detail||"No se pudo.";$("plMsg").className="msg err";return}
-  PL=d;pintarPl();if(b.dataset.pl){$("plMsg").textContent="✓ Enviada a Meta. Cuando la aprueben, Zoe la usa sola; toca «Revisar» más tarde.";$("plMsg").className="msg ok"}};
+  PL=d;pintarPl();if(b.dataset.pl){$("plMsg").textContent="✓ Enviada a Meta. Cuando la aprueben, Gaxi la usa sola; toca «Revisar» más tarde.";$("plMsg").className="msg ok"}};
 $("plRev").onclick=async()=>{$("plRev").disabled=true;await cargarPl(true);$("plRev").disabled=false;cargarRec()};
 
 // ===== Validación de leads con el chatbot de DiDi =====
@@ -1269,7 +1269,7 @@ const busTxt=x=>[x.grupo_txt||x.estatus,x.detalle,x.ultimo_viaje&&!/viaje/i.test
 $("qBus").addEventListener("input",()=>{clearTimeout(busT);const q=$("qBus").value.trim();if(q.length<2){$("busR").hidden=true;return}
   busT=setTimeout(async()=>{const n=++busN;let d;try{const r=await fetch(API+"/admin/buscar?q="+encodeURIComponent(q),{headers:H()});d=await r.json();if(!r.ok)throw d}catch(e){d=null}
     if(n!==busN)return;const R=d&&d.resultados||[];$("busR").hidden=false;
-    $("busR").innerHTML=!d?`<p>No hay conexión con el agente.</p>`:!R.length?`<p>No encontramos a «${esc(q)}». Prueba con un solo apellido o con su celular. Si no sale, todavía no está en el reporte de DiDi ni le ha escrito a Zoe: valídalo en Recordatorios → 🔎 Validar leads.</p>`:
+    $("busR").innerHTML=!d?`<p>No hay conexión con el agente.</p>`:!R.length?`<p>No encontramos a «${esc(q)}». Prueba con un solo apellido o con su celular. Si no sale, todavía no está en el reporte de DiDi ni le ha escrito a Gaxi: valídalo en Recordatorios → 🔎 Validar leads.</p>`:
       (R[0].exacto?"":`<p>No hay coincidencia exacta; estos se parecen:</p>`)+R.map(x=>`<button data-bf="${esc(x.tel)}"><b>${esc(nom(x.nombre)||"Sin nombre")}</b> · ${esc(x.tel)}<small>${esc(busTxt(x)||"Sin estatus")}</small></button>`).join("")+
       (d.total>R.length?`<p>Y ${d.total-R.length} más: escribe más del nombre.</p>`:"")},250)});
 $("busR").onclick=e=>{const b=e.target.closest("[data-bf]");if(!b)return;$("busR").hidden=true;ficha(b.dataset.bf)};
@@ -1395,7 +1395,7 @@ async function guardarPres(cuerpo,msg){
 $("pGuardar").onclick=()=>{const v=num($("pPago").value);if(!v){$("pMsg").textContent="Escribe el pago de DiDi.";$("pMsg").className="msg err";return}guardarPres({semana:PRES.semana,pago:v},"Pago guardado.")};
 $("pCostos").onclick=()=>{const c={};document.querySelectorAll("[data-costo]").forEach(i=>c[i.dataset.costo]=num(i.value));guardarPres({costos:c},"Costos guardados.")};
 $("pGGuardar").onclick=()=>{const g={};document.querySelectorAll("[data-gasto]").forEach(i=>g[i.dataset.gasto]=num(i.value));guardarPres({gastos:g},"Gastos guardados.")};
-$("pAv").onclick=async()=>{if(!confirm("Zoe le mandará su avance a cada chofer que no lo haya recibido esta semana. ¿Continuar?"))return;$("pAv").disabled=true;
+$("pAv").onclick=async()=>{if(!confirm("Gaxi le mandará su avance a cada chofer que no lo haya recibido esta semana. ¿Continuar?"))return;$("pAv").disabled=true;
   const r=await fetch(API+"/admin/avances/enviar",{method:"POST",headers:H()}),d=await r.json().catch(()=>({}));
   $("pAvMsg").textContent=r.ok?(d.motivo?d.motivo:`Listo: ${d.enviados} avisos enviados.`):"No se pudo enviar.";$("pAvMsg").className="msg "+(r.ok&&!d.motivo?"ok":"err");$("pAv").disabled=false};
 $("secs").onclick=e=>{const b=e.target.closest("button[data-s]");if(!b)return;[...$("secs").children].forEach(x=>x.classList.toggle("on",x===b));

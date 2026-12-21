@@ -1,9 +1,9 @@
 # Agente de WhatsApp · Aliado Zona Este
 
-**Zoe** es la asistente de IA que contesta el WhatsApp **663 148 5878** (los avisos para pasar con asesor le llegan a Jesús al 664 451 2083):
+**Gaxi** es la asistente de IA que contesta el WhatsApp **663 148 5878** (los avisos para pasar con asesor le llegan a Jesús al 664 451 2083):
 
 - Resuelve dudas de registro, requisitos, la promoción de 28 días y las dinámicas.
-- Registra a los interesados y avisa a Jesús para que él les mande su registro oficial de DiDi. **Zoe nunca manda la liga de registro** (DiDi pidió quitarla porque la pueden clonar); la manda solo Jesús desde su WhatsApp.
+- Registra a los interesados y avisa a Jesús para que él les mande su registro oficial de DiDi. **Gaxi nunca manda la liga de registro** (DiDi pidió quitarla porque la pueden clonar); la manda solo Jesús desde su WhatsApp.
 - Le dice a cada conductor **cuántos viajes lleva** y cuánto le falta para su premio, usando el reporte de Celia.
 - Pasa la conversación a Jesús cuando hace falta y **se pausa sola** cuando Jesús contesta desde su celular.
 
@@ -23,7 +23,7 @@ Conductor ──WhatsApp──> Meta (Cloud API) ──webhook──> este servi
 
 | Archivo | Qué hace |
 |---|---|
-| `prompts/sistema.md` | Guion y reglas de Zoe. **Aquí se cambian promociones, metas y premios.** |
+| `prompts/sistema.md` | Guion y reglas de Gaxi. **Aquí se cambian promociones, metas y premios.** |
 | `app/main.py` | Servidor: webhook de WhatsApp y rutas de administración |
 | `app/agente.py` | Llama a Claude y ejecuta las herramientas |
 | `app/herramientas.py` | registrar_interesado, liga_enviada, registro_llenado, consultar_mis_viajes, agendar_induccion, pasar_con_asesor |
@@ -40,8 +40,8 @@ MOCK_LLM=1 DB_PATH=/tmp/prueba.db pytest -q
 
 ## 2. Conectar el número 663 148 5878 (Coexistence)
 
-El **663 148 5878** sigue en **WhatsApp Business** en el celular y Zoe se conecta al mismo número. Si alguien contesta
-desde el celular, Zoe se pausa 12 horas en ese chat.
+El **663 148 5878** sigue en **WhatsApp Business** en el celular y Gaxi se conecta al mismo número. Si alguien contesta
+desde el celular, Gaxi se pausa 12 horas en ese chat.
 
 1. En el celular, WhatsApp Business debe estar en la versión 2.24.17 o más nueva.
 2. Crea una cuenta en **Meta Business** (business.facebook.com) a nombre del negocio.
@@ -60,26 +60,26 @@ desde el celular, Zoe se pausa 12 horas en ese chat.
 6. Al conectarse, WhatsApp Web y las computadoras ligadas a ese número se desconectan; solo queda el celular principal.
 
 El aviso a Jesús (`ASESOR_TEL`) como texto normal solo llega si Jesús le escribió al 663 148 5878 en las últimas 24 horas
-(regla de Meta). Para que llegue siempre, créala desde el panel (📨 Plantillas de WhatsApp para Zoe → «Aviso a Jesús: pasar con asesor»), o a mano en
+(regla de Meta). Para que llegue siempre, créala desde el panel (📨 Plantillas de WhatsApp para Gaxi → «Aviso a Jesús: pasar con asesor»), o a mano en
 WhatsApp Manager como plantilla **Utilidad**, español (México), llamada `aviso_asesor`, y pon `WA_PLANTILLA_AVISO=aviso_asesor` en `.env`:
 
 > 🔔 Pasar con asesor. Cliente: {{1}}. Motivo: {{2}}. Contesta desde la app del 663 148 5878.
 
 De todos modos, la conversación queda en el celular del 663 148 5878 y en `/admin/pendientes`.
 
-**Aviso de cliente nuevo.** Cada vez que alguien le escribe a Zoe por primera vez, o vuelve a escribir después de
-`HORAS_NUEVA_PLATICA` horas (12 por defecto), Zoe le manda a Jesús (`ASESOR_TEL`):
+**Aviso de cliente nuevo.** Cada vez que alguien le escribe a Gaxi por primera vez, o vuelve a escribir después de
+`HORAS_NUEVA_PLATICA` horas (12 por defecto), Gaxi le manda a Jesús (`ASESOR_TEL`):
 
-> 🟢 Zoe está atendiendo a un cliente · Cel · nombre de WhatsApp · si es cliente nuevo, interesado o conductor ·
+> 🟢 Gaxi está atendiendo a un cliente · Cel · nombre de WhatsApp · si es cliente nuevo, interesado o conductor ·
 > el anuncio de Facebook/Instagram por el que llegó (o «Escribió directo») · lo primero que dijo.
 
-Si Jesús quiere tomar la plática, le contesta desde la app del 663 148 5878 y Zoe se pausa en ese chat. Se apaga con
+Si Jesús quiere tomar la plática, le contesta desde la app del 663 148 5878 y Gaxi se pausa en ese chat. Se apaga con
 `AVISO_NUEVO_CLIENTE=0`. Igual que el otro aviso, como texto normal solo llega si Jesús le escribió al 663 148 5878 en
-las últimas 24 horas. Para que llegue siempre, créala desde el panel («Aviso a Jesús: Zoe atiende a un cliente»); en
-cuanto Meta la aprueba, Zoe la usa sola. También se puede crear a mano como `aviso_cliente` y poner
-`WA_PLANTILLA_CLIENTE=aviso_cliente` en `.env`:
+las últimas 24 horas. Para que llegue siempre, créala desde el panel («Aviso a Jesús: Gaxi atiende a un cliente»); en
+cuanto Meta la aprueba, Gaxi la usa sola. También se puede crear a mano como `aviso_cliente2` y poner
+`WA_PLANTILLA_CLIENTE=aviso_cliente2` en `.env`:
 
-> 🟢 Zoe está atendiendo a un cliente. Cel: {{1}}. Detalle: {{2}}. Si quieres tomar la plática, contesta desde la app del 663 148 5878.
+> 🟢 Gaxi está atendiendo a un cliente. Cel: {{1}}. Detalle: {{2}}. Si quieres tomar la plática, contesta desde la app del 663 148 5878.
 
 ## 3. Publicar el servidor
 
@@ -102,7 +102,7 @@ curl -H "x-admin-key: TU_CLAVE" https://TU-SERVIDOR/admin/interesados
 curl -H "x-admin-key: TU_CLAVE" https://TU-SERVIDOR/admin/seguimiento
 # Mandarles recordatorio (máximo 2 por persona, cada 2 días)
 curl -X POST -H "x-admin-key: TU_CLAVE" https://TU-SERVIDOR/admin/seguimiento/enviar
-# Reactivar a Zoe en un chat que tomó Jesús
+# Reactivar a Gaxi en un chat que tomó Jesús
 curl -X POST -H "x-admin-key: TU_CLAVE" https://TU-SERVIDOR/admin/reanudar/6640000000
 ```
 
@@ -114,18 +114,18 @@ El Excel se borra del servidor en cuanto se importa, y la CURP nunca se guarda.
 - **🤖 ¿A quién llamo hoy?:** lista ordenada por el dinero en juego (bono por nuevo con primer viaje y lo que dejan los viajes de quien deja de manejar, tomados del último "Cálculo Recompensa"). "Pedirle a la IA" usa Claude para leer las notas, explicar cada caso y proponer el mensaje. Nada se envía solo.
 - **🚨 Alertas de la semana:** quién dejó de manejar, quién bajó a menos de la mitad, quién volvió y quién hizo su primer viaje (desde el 3.er día con datos).
 - **📊 Comparativo semana contra semana:** % de choferes con viaje, viajes, viajes por chofer, nuevos, volvieron, dejaron y pago de DiDi de cada semana. Debajo, la estrategia de la semana (se arma sola con las alertas y se puede editar) y el botón "Copiar reporte para DiDi" para pegarlo en el grupo.
-- **Ficha del chofer:** toca cualquier nombre para ver sus viajes por semana, contactos, mensajes con Zoe y **notas**. Zoe lee las notas como contexto.
+- **Ficha del chofer:** toca cualquier nombre para ver sus viajes por semana, contactos, mensajes con Gaxi y **notas**. Gaxi lee las notas como contexto.
 - **📈 Productividad en gráficas:** viajes por semana, % de choferes con viaje, viajes por chofer contra la meta de DiDi, movimiento de choferes (nuevos, volvieron, dejaron), cuántos viajes hace cada chofer y pago de DiDi por semana. Al pasar el dedo o el mouse se ve cada dato.
 - **🏆 Premios (pestaña):** la tabla de premios por etapa (con botón para copiarla al grupo de choferes) y qué tan cerca va cada chofer de su siguiente premio, con el mensaje para recordárselo.
-- **💬 Respuestas (pestaña):** lo que responden los choferes y el motivo (otro trabajo, no le conviene lo que gana, otra app, sin auto, documentos, inseguridad…). Zoe las anota sola con la herramienta `registrar_motivo` cuando alguien le dice que ya no quiere seguir (y al contestar NO al último recordatorio). Jesús las anota con **📞 Anotar respuesta** después de una llamada. Si "ya no le interesa", deja de recibir recordatorios y sale de "¿A quién llamo hoy?". El motivo más común entra en la estrategia y en el reporte para DiDi.
-- **🔎 Validar leads con el chatbot de DiDi** (Recordatorios): guía de los 4 checks (foto, INE/CURP, `check 3 <placa>`, `check 4 <CURP>`), glosario de DiDi (Potential Lead, Exdriver, DFT, BGC…) y botón **🔎 Validar** por persona. Se pega lo que contestó el chatbot y el formulario se llena solo. Solo se guarda el resultado (nunca la CURP, el INE ni las fotos; si el texto trae una CURP, se borra). "Sin potencial" lo saca de recordatorios y de "¿A quién llamo hoy?". Zoe puede preguntar la placa (opcional) para el check 3.
-- **¿Quién lo manda? Jesús o Zoe:** en Recordatorios y Premios eliges si el mensaje lo mandas tú (se abre WhatsApp) o Zoe (lo manda desde su número, uno por uno o a todos los que les toca hoy). Si la persona escribió en las últimas 24 h, Zoe manda el texto tal cual; si no, WhatsApp solo permite la plantilla aprobada (`WA_PLANTILLA_SEGUIMIENTO` para registro y `WA_PLANTILLA_AVANCE` para premios). Sin plantilla, a esas personas hay que escribirles desde el WhatsApp de Jesús.
+- **💬 Respuestas (pestaña):** lo que responden los choferes y el motivo (otro trabajo, no le conviene lo que gana, otra app, sin auto, documentos, inseguridad…). Gaxi las anota sola con la herramienta `registrar_motivo` cuando alguien le dice que ya no quiere seguir (y al contestar NO al último recordatorio). Jesús las anota con **📞 Anotar respuesta** después de una llamada. Si "ya no le interesa", deja de recibir recordatorios y sale de "¿A quién llamo hoy?". El motivo más común entra en la estrategia y en el reporte para DiDi.
+- **🔎 Validar leads con el chatbot de DiDi** (Recordatorios): guía de los 4 checks (foto, INE/CURP, `check 3 <placa>`, `check 4 <CURP>`), glosario de DiDi (Potential Lead, Exdriver, DFT, BGC…) y botón **🔎 Validar** por persona. Se pega lo que contestó el chatbot y el formulario se llena solo. Solo se guarda el resultado (nunca la CURP, el INE ni las fotos; si el texto trae una CURP, se borra). "Sin potencial" lo saca de recordatorios y de "¿A quién llamo hoy?". Gaxi puede preguntar la placa (opcional) para el check 3.
+- **¿Quién lo manda? Jesús o Gaxi:** en Recordatorios y Premios eliges si el mensaje lo mandas tú (se abre WhatsApp) o Gaxi (lo manda desde su número, uno por uno o a todos los que les toca hoy). Si la persona escribió en las últimas 24 h, Gaxi manda el texto tal cual; si no, WhatsApp solo permite la plantilla aprobada (`WA_PLANTILLA_SEGUIMIENTO` para registro y `WA_PLANTILLA_AVANCE` para premios). Sin plantilla, a esas personas hay que escribirles desde el WhatsApp de Jesús.
 - **Demo:** `didialiadotijuana.com/admin-equipo.html?demo` muestra el panel con datos ficticios (`docs/demo/datos.json`), sin clave y sin abrir WhatsApp.
 
 ## Buscar a una persona
 
 - **En el panel:** el buscador de arriba encuentra por nombre o parte del nombre (sin importar acentos ni mayúsculas: «chacon», «joaq chac») o por celular. Busca en conductores, interesados y en el último reporte de DiDi (registros en proceso). Al tocar un resultado se abre su ficha.
-- **Por WhatsApp:** si Jesús le escribe a Zoe desde su número (`ASESOR_TEL`) «busca Chacón», «¿hay algún Joaquín Chacón?» o «info 6641234567», Zoe le contesta con lo que hay: estatus, qué le falta, último viaje, nota, respuesta y validación. A cualquier otro número no le da datos de nadie.
+- **Por WhatsApp:** si Jesús le escribe a Gaxi desde su número (`ASESOR_TEL`) «busca Chacón», «¿hay algún Joaquín Chacón?» o «info 6641234567», Gaxi le contesta con lo que hay: estatus, qué le falta, último viaje, nota, respuesta y validación. A cualquier otro número no le da datos de nadie.
 
 ## Bonos de la alianza (pestaña Bonos del panel)
 
@@ -175,21 +175,21 @@ Datos y fotos quedan en `/var/lib/zona-este/`.
 
 ## 5. Plantilla de recordatorio (Meta)
 
-**Lo más fácil: desde el panel.** En *Recordatorios → 📨 Plantillas de WhatsApp para Zoe* pega una vez el ID de la cuenta de
-WhatsApp Business (WABA ID; con 360dialog no hace falta) y toca **Crear en Meta**. Se crean `recordatorio_registro_ze` y
-`avance_premio_ze`; cuando Meta las aprueba, Zoe las usa sola sin tocar `.env`. El token de Meta necesita el permiso
+**Lo más fácil: desde el panel.** En *Recordatorios → 📨 Plantillas de WhatsApp para Gaxi* pega una vez el ID de la cuenta de
+WhatsApp Business (WABA ID; con 360dialog no hace falta) y toca **Crear en Meta**. Se crean `recordatorio_registro_ze3` y
+`avance_premio_ze2`; cuando Meta las aprueba, Gaxi las usa sola sin tocar `.env`. El token de Meta necesita el permiso
 `whatsapp_business_management`. Si prefieres hacerlo a mano:
 
 WhatsApp solo permite escribir primero a alguien que no te ha escrito en 24 horas usando una **plantilla aprobada**. Crea en WhatsApp Manager una plantilla de tipo *Utility*, idioma español (México), por ejemplo:
 
-> Hola {{1}}, soy Zoe de Aliado Zona Este. ¿Pudiste llenar tu registro oficial de DiDi? Aquí está la liga: {{2}}. Si tienes dudas, responde este mensaje y te ayudamos.
+> Hola {{1}}, soy Gaxi de Aliado Zona Este. ¿Pudiste llenar tu registro oficial de DiDi? Aquí está la liga: {{2}}. Si tienes dudas, responde este mensaje y te ayudamos.
 
 Cuando la aprueben, pon su nombre en `WA_PLANTILLA_SEGUIMIENTO`.
 
-### Avisos de avance (Zoe motiva a los choferes al subir el reporte)
+### Avisos de avance (Gaxi motiva a los choferes al subir el reporte)
 Plantilla **Marketing**, español (México), llamada `avance_premio`:
 
-> ¡Hola {{1}}! 🚗 Llevas {{2}}. Te faltan {{3}} para {{4}}. ¡Tú puedes! 💪 Pregúntale a Zoe por tu avance cuando quieras. Si no quieres estos avisos, responde BAJA.
+> ¡Hola {{1}}! 🚗 Llevas {{2}}. Te faltan {{3}} para {{4}}. ¡Tú puedes! 💪 Pregúntale a Gaxi por tu avance cuando quieras. Si no quieres estos avisos, responde BAJA.
 
 Ejemplos de variables (cambian según la etapa del chofer, contada desde su alta con nosotros):
 - Etapa 1, primeros 30 días: `Luis`, `50 viajes desde tu alta`, `70 viajes en 10 días`, `tu premio de Bienvenida (lavado general, corte de pelo o recarga de celular de $150)`.
@@ -211,4 +211,4 @@ deja de recibirlos; con ALTA AVISOS vuelve.
 
 - Probar con un **reporte de otra semana** para validar la suma mensual.
 - Conectar el panel web de Chuy a estas rutas, en lugar de usar `curl`.
-- Notas de voz: hoy Zoe pide que escriban; se puede agregar transcripción.
+- Notas de voz: hoy Gaxi pide que escriban; se puede agregar transcripción.

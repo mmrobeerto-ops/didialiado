@@ -1,6 +1,6 @@
 """Centro de mando: notas por chofer, alertas semanales, meta del mes y "¿a quién llamo hoy?".
 
-- Notas: lo que el equipo sabe de cada persona ("carro en taller"). Zoe las lee como contexto.
+- Notas: lo que el equipo sabe de cada persona ("carro en taller"). Gaxi las lee como contexto.
 - Alertas: compara la semana actual (proporcional a los días con datos) contra la anterior.
 - Meta del mes: primeros viajes, choferes con viajes y viajes del mes, con proyección al ritmo actual.
 - Prioridad: a quién contactar primero según el dinero en juego para el aliado; con IA, además, la razón
