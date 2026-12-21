@@ -276,10 +276,11 @@ def avisar_asesor(tel: str, motivo: str) -> bool:
     """Avisa al celular de Jesús. Un texto normal solo le llega si Jesús le escribió al número de Zoe en las
     últimas 24 h (regla de Meta, y Meta lo rechaza después, no al enviarlo). Por eso, si hay plantilla aprobada,
     se usa siempre: llega a cualquier hora y dentro de las 24 h no se cobra."""
-    if CFG.plantilla_aviso:
+    from . import plantillas
+    if plantilla := plantillas.activa("aviso_asesor"):
         # Las variables de plantilla no aceptan saltos de línea ni tabuladores
         limpio = " ".join(motivo.split())[:500] or "Sin motivo"
-        if whatsapp.enviar_plantilla(CFG.asesor_tel, CFG.plantilla_aviso, [tel, limpio]):
+        if whatsapp.enviar_plantilla(CFG.asesor_tel, plantilla, [tel, limpio]):
             return True
     return whatsapp.enviar_texto(CFG.asesor_tel, f"🔔 Pasar con asesor\nCliente: {tel}\nMotivo: {motivo}")
 
@@ -316,7 +317,9 @@ def avisar_nuevo_cliente(tel: str, nombre: str, texto: str, anuncio: str = "") -
     dijo = " ".join((texto or "").split())[:200]
     origen = f"Anuncio: {anuncio}" if anuncio else "Escribió directo"
     detalle = " · ".join(x for x in [nombre.strip() if nombre else "", quien, origen, f"Dijo: {dijo}"] if x)
-    if CFG.plantilla_cliente and whatsapp.enviar_plantilla(CFG.asesor_tel, CFG.plantilla_cliente, [tel, detalle[:500]]):
+    from . import plantillas
+    plantilla = plantillas.activa("aviso_cliente")
+    if plantilla and whatsapp.enviar_plantilla(CFG.asesor_tel, plantilla, [tel, detalle[:500]]):
         return True
     lineas = ["🟢 Zoe está atendiendo a un cliente", f"Cel: {tel}"]
     if nombre and nombre.strip():
