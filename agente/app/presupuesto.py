@@ -5,7 +5,7 @@ Reparto de lo que DiDi le paga al aliado cada semana:
   20 % socio · 10 % publicidad en redes.
 El fondo de premios del mes se compara con lo que costaría la dinámica según el ritmo de viajes de cada chofer.
 
-Avisos de avance: al subir el reporte, Zoe le manda a cada chofer con viajes en el mes cuánto lleva y cuánto le
+Avisos de avance: al subir el reporte, Gaxi le manda a cada chofer con viajes en el mes cuánto lleva y cuánto le
 falta para su siguiente premio, una vez por semana y solo con plantilla aprobada (WA_PLANTILLA_AVANCE).
 Quien responde BAJA deja de recibirlos.
 """

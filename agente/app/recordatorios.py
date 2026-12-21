@@ -4,7 +4,7 @@ Grupos (del más fácil de convertir al más difícil):
 - listo:       ya puede manejar y no ha hecho su primer viaje (el primer viaje paga el bono de DiDi)
 - registro:    empezó el registro en DiDi y le faltan documentos
 - rechazado:   DiDi le rechazó el registro o un documento
-- sin_empezar: habló con Zoe o llenó la página, pero no aparece en el reporte de DiDi
+- sin_empezar: habló con Gaxi o llenó la página, pero no aparece en el reporte de DiDi
 
 Cada persona recibe máximo 3 recordatorios ("toques"), con al menos 2 días entre uno y otro. Quien contesta NO
 a un recordatorio sale de la lista y no se le vuelve a escribir.
@@ -145,7 +145,7 @@ def quitar(tel: str, x_admin_key: str | None = Header(default=None)):
     return {"ok": True}
 
 
-# ---------- Zoe manda el mensaje desde el panel ----------
+# ---------- Gaxi manda el mensaje desde el panel ----------
 def _ultimo_del_chofer(tel: str) -> float | None:
     with db.conexion() as con:
         f = con.execute("SELECT MAX(ts) t FROM mensajes WHERE tel=? AND rol='user'", (tel,)).fetchone()
@@ -153,7 +153,7 @@ def _ultimo_del_chofer(tel: str) -> float | None:
 
 
 def enviar_con_zoe(tel: str, texto: str, tipo: str = "recordatorio", grupo: str = "", ahora: float | None = None) -> dict:
-    """Zoe manda el mensaje por WhatsApp desde su número.
+    """Gaxi manda el mensaje por WhatsApp desde su número.
 
     Dentro de las 24 h desde el último mensaje de la persona, Meta deja mandar el texto tal cual.
     Fuera de esa ventana solo deja mandar una plantilla aprobada: la de seguimiento (registro) o la de avance (premios).
@@ -210,7 +210,7 @@ class LoteZoe(BaseModel):
 
 @router.post("/admin/zoe/enviar")
 def zoe_enviar(lote: LoteZoe, x_admin_key: str | None = Header(default=None)):
-    """El panel arma el texto de cada persona y Zoe lo manda (uno o varios)."""
+    """El panel arma el texto de cada persona y Gaxi lo manda (uno o varios)."""
     _admin(x_admin_key)
     tipo = "premio" if lote.tipo == "premio" else "recordatorio"
     res = []

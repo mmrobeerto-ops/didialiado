@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Conecta el WhatsApp de Zoe (663 148 5878) y la clave de Claude al agente del servidor.
+# Conecta el WhatsApp de Gaxi (663 148 5878) y la clave de Claude al agente del servidor.
 # Uso (como root):  bash /opt/sitios/didialiado/agente/configurar-whatsapp.sh
 # Las claves se escriben sin mostrarse en pantalla y quedan solo en agente/.env (permiso 600).
 # Si dejas un dato vacío (Enter), se conserva el que ya estaba.
@@ -28,7 +28,7 @@ dato() {  # dato CLAVE "Texto" valor_por_defecto
   poner "$1" "${v:-$def}"
 }
 
-echo "== WhatsApp de Zoe: 663 148 5878"
+echo "== WhatsApp de Gaxi: 663 148 5878"
 echo "   1) 360dialog  (recomendado para Coexistence: sigues usando WhatsApp Business en el celular)"
 echo "   2) Meta Cloud API directo"
 read -r -p "Proveedor [1]: " op

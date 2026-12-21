@@ -1,4 +1,4 @@
-"""Buscar a alguien por nombre o celular, en el panel y por WhatsApp (Jesús le pregunta a Zoe)."""
+"""Buscar a alguien por nombre o celular, en el panel y por WhatsApp (Jesús le pregunta a Gaxi)."""
 import os
 
 os.environ.setdefault("MOCK_LLM", "1")
