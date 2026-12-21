@@ -38,8 +38,24 @@ PLANTILLAS = {
                    " cuando quieras. Si no quieres estos avisos, responde BAJA."),
         "ejemplo": ["Luis", "120 viajes este mes", "230 viajes", "la Meta Plata (cargador o kit de limpieza)"],
     },
+    "aviso_cliente": {
+        "titulo": "Aviso a Jesús: Zoe atiende a un cliente",
+        "nombre": "aviso_cliente",
+        "categoria": "UTILITY",
+        "cuerpo": ("🟢 Zoe está atendiendo a un cliente. Cel: {{1}}. Detalle: {{2}}. Si quieres tomar la plática, contesta"
+                   " desde la app del 663 148 5878."),
+        "ejemplo": ["6641234567", "Juan · Cliente nuevo · Anuncio: Regresa a DiDi · Dijo: Hola, vi el anuncio"],
+    },
+    "aviso_asesor": {
+        "titulo": "Aviso a Jesús: pasar con asesor",
+        "nombre": "aviso_asesor",
+        "categoria": "UTILITY",
+        "cuerpo": "🔔 Pasar con asesor. Cliente: {{1}}. Motivo: {{2}}. Contesta desde la app del 663 148 5878.",
+        "ejemplo": ["6641234567", "Pidió hablar con una persona"],
+    },
 }
-ENV = {"seguimiento": lambda: CFG.plantilla_seguimiento, "avance": lambda: CFG.plantilla_avance}
+ENV = {"seguimiento": lambda: CFG.plantilla_seguimiento, "avance": lambda: CFG.plantilla_avance,
+       "aviso_cliente": lambda: CFG.plantilla_cliente, "aviso_asesor": lambda: CFG.plantilla_aviso}
 REVISAR_CADA = 300  # segundos entre consultas a Meta del estado de una plantilla pendiente
 
 

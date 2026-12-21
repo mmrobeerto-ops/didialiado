@@ -60,8 +60,8 @@ desde el celular, Zoe se pausa 12 horas en ese chat.
 6. Al conectarse, WhatsApp Web y las computadoras ligadas a ese número se desconectan; solo queda el celular principal.
 
 El aviso a Jesús (`ASESOR_TEL`) como texto normal solo llega si Jesús le escribió al 663 148 5878 en las últimas 24 horas
-(regla de Meta). Para que llegue siempre, crea en WhatsApp Manager una plantilla **Utilidad**, español (México), llamada
-`aviso_asesor`, con este cuerpo, y cuando la aprueben pon `WA_PLANTILLA_AVISO=aviso_asesor` en `.env`:
+(regla de Meta). Para que llegue siempre, créala desde el panel (📨 Plantillas de WhatsApp para Zoe → «Aviso a Jesús: pasar con asesor»), o a mano en
+WhatsApp Manager como plantilla **Utilidad**, español (México), llamada `aviso_asesor`, y pon `WA_PLANTILLA_AVISO=aviso_asesor` en `.env`:
 
 > 🔔 Pasar con asesor. Cliente: {{1}}. Motivo: {{2}}. Contesta desde la app del 663 148 5878.
 
@@ -75,8 +75,9 @@ De todos modos, la conversación queda en el celular del 663 148 5878 y en `/adm
 
 Si Jesús quiere tomar la plática, le contesta desde la app del 663 148 5878 y Zoe se pausa en ese chat. Se apaga con
 `AVISO_NUEVO_CLIENTE=0`. Igual que el otro aviso, como texto normal solo llega si Jesús le escribió al 663 148 5878 en
-las últimas 24 horas. Para que llegue siempre, crea otra plantilla **Utilidad**, español (México), llamada
-`aviso_cliente`, y cuando la aprueben pon `WA_PLANTILLA_CLIENTE=aviso_cliente` en `.env`:
+las últimas 24 horas. Para que llegue siempre, créala desde el panel («Aviso a Jesús: Zoe atiende a un cliente»); en
+cuanto Meta la aprueba, Zoe la usa sola. También se puede crear a mano como `aviso_cliente` y poner
+`WA_PLANTILLA_CLIENTE=aviso_cliente` en `.env`:
 
 > 🟢 Zoe está atendiendo a un cliente. Cel: {{1}}. Detalle: {{2}}. Si quieres tomar la plática, contesta desde la app del 663 148 5878.
 

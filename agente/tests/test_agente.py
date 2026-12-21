@@ -203,3 +203,11 @@ def test_avisa_a_jesus_cuando_zoe_empieza_a_atender():
     finally:
         object.__setattr__(config.CFG, "asesor_tel", "")
         object.__setattr__(config.CFG, "plantilla_cliente", "")
+
+
+def test_zoe_trae_la_guia_de_dudas_de_conductores():
+    from app import agente
+    p = agente._sistema("6640000001", "")
+    assert "## Dudas de conductores" in p and "Retos y bonos" in p
+    assert p.index("## Dudas de conductores") < p.index("Hoy es ") and "{fecha_hoy}" not in p
+    assert "DiDi Aliado Autorizado · Zona Este" in p

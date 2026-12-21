@@ -10,7 +10,11 @@ from . import db, herramientas
 from .config import CFG
 
 log = logging.getLogger("agente")
-PROMPT = (Path(__file__).resolve().parent.parent / "prompts" / "sistema.md").read_text(encoding="utf-8")
+_PROMPTS = Path(__file__).resolve().parent.parent / "prompts"
+PROMPT = (_PROMPTS / "sistema.md").read_text(encoding="utf-8")
+if (_PROMPTS / "dudas_conductores.md").exists():  # guía de dudas de la app; Jesús la puede ir completando
+    PROMPT = PROMPT.replace("\nHoy es {fecha_hoy}.", "\n" + (_PROMPTS / "dudas_conductores.md").read_text(encoding="utf-8")
+                            + "\nHoy es {fecha_hoy}.")
 MAX_VUELTAS = 5  # máximo de llamadas a herramientas por mensaje
 
 
@@ -115,4 +119,4 @@ def _simulado(tel: str, texto: str) -> str:
         nombre = texto.split("soy", 1)[1].split(",")[0].strip().title() or "Sin nombre"
         herramientas.registrar_interesado(tel, nombre, "Tijuana", "Sí" if " no " not in f" {t} " else "No", "Registro desde prueba")
         return f"¡Gracias, {nombre}! Ya te registré. ¿Prefieres cita en la oficina o videollamada con Jesús?"
-    return "¡Hola! Soy Zoe, de Aliado Zona Este 👋 ¿Quieres registrarte para manejar con DiDi o ya manejas con nosotros?"
+    return "¡Hola! Soy Zoe, de DiDi Aliado Autorizado · Zona Este 👋 ¿Quieres registrarte para manejar con DiDi o ya manejas con nosotros?"
