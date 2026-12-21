@@ -171,3 +171,35 @@ def test_mensaje_del_panel_no_pausa_y_reactivar_contesta():
     r = cli.post(f"/admin/reanudar/{tel}", headers={"x-admin-key": "clave-prueba"})
     assert r.status_code == 200 and r.json()["contesta_pendiente"] is True and not db.en_pausa(tel)
     assert db.historial(tel, 5)[-1]["role"] == "assistant"  # Zoe ya contestó
+
+
+def test_avisa_a_jesus_cuando_zoe_empieza_a_atender():
+    from app import config
+    object.__setattr__(config.CFG, "asesor_tel", "6640009900")
+    object.__setattr__(config.CFG, "plantilla_cliente", "")
+    try:
+        whatsapp.ENVIADOS.clear()
+        p = webhook("6640007701", "Hola, vi el anuncio", "aviso1")
+        p["entry"][0]["changes"][0]["value"]["messages"][0]["referral"] = {
+            "source_type": "ad", "source_id": "52608161557708", "headline": "Regresa a DiDi con 0% de comisión"}
+        cli.post("/webhook", json=p)
+        avisos = [m for m in whatsapp.ENVIADOS if m["to"].endswith("6640009900")]
+        assert len(avisos) == 1
+        cuerpo = avisos[0]["text"]["body"]
+        assert "Zoe está atendiendo" in cuerpo and "6640007701" in cuerpo
+        assert "Regresa a DiDi con 0% de comisión" in cuerpo and "Cliente nuevo" in cuerpo
+        # La misma plática no vuelve a avisar
+        cli.post("/webhook", json=webhook("6640007701", "tengo auto 2015", "aviso2"))
+        assert len([m for m in whatsapp.ENVIADOS if m["to"].endswith("6640009900")]) == 1
+        # Si Jesús le escribe a Zoe, no se avisa a sí mismo
+        cli.post("/webhook", json=webhook("6640009900", "hola", "aviso3"))
+        assert len([m for m in whatsapp.ENVIADOS if m["to"].endswith("6640009900") and "Zoe está atendiendo" in m.get("text", {}).get("body", "")]) == 1
+        # Con plantilla aprobada se usa la plantilla
+        object.__setattr__(config.CFG, "plantilla_cliente", "aviso_cliente")
+        cli.post("/webhook", json=webhook("6640007702", "info", "aviso4"))
+        m = whatsapp.ENVIADOS[-2] if whatsapp.ENVIADOS[-1]["to"].endswith("6640007702") else whatsapp.ENVIADOS[-1]
+        assert m["type"] == "template" and m["template"]["name"] == "aviso_cliente"
+        assert all("\n" not in p["text"] for p in m["template"]["components"][0]["parameters"])
+    finally:
+        object.__setattr__(config.CFG, "asesor_tel", "")
+        object.__setattr__(config.CFG, "plantilla_cliente", "")

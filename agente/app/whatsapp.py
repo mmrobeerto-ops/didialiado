@@ -103,5 +103,9 @@ def eventos(payload: dict):
                     texto = "[La persona envió una nota de voz. Pídele amablemente que escriba su mensaje.]"
                 else:
                     texto = f"[Mensaje de tipo {tipo}]"
+                ref = m.get("referral") or {}  # viene cuando la persona escribe desde un anuncio de Facebook/Instagram
+                anuncio = (ref.get("headline") or ref.get("body") or "").strip() if ref else ""
+                if ref and not anuncio:
+                    anuncio = f"anuncio {ref.get('source_id', '')}".strip()
                 yield {"tipo": "mensaje", "id": m.get("id"), "tel": str(m.get("from", ""))[-10:],
-                       "nombre": nombres.get(m.get("from"), ""), "texto": texto}
+                       "nombre": nombres.get(m.get("from"), ""), "texto": texto, "anuncio": anuncio[:120]}

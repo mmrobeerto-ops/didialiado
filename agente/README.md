@@ -67,6 +67,19 @@ El aviso a Jesús (`ASESOR_TEL`) como texto normal solo llega si Jesús le escri
 
 De todos modos, la conversación queda en el celular del 663 148 5878 y en `/admin/pendientes`.
 
+**Aviso de cliente nuevo.** Cada vez que alguien le escribe a Zoe por primera vez, o vuelve a escribir después de
+`HORAS_NUEVA_PLATICA` horas (12 por defecto), Zoe le manda a Jesús (`ASESOR_TEL`):
+
+> 🟢 Zoe está atendiendo a un cliente · Cel · nombre de WhatsApp · si es cliente nuevo, interesado o conductor ·
+> el anuncio de Facebook/Instagram por el que llegó (o «Escribió directo») · lo primero que dijo.
+
+Si Jesús quiere tomar la plática, le contesta desde la app del 663 148 5878 y Zoe se pausa en ese chat. Se apaga con
+`AVISO_NUEVO_CLIENTE=0`. Igual que el otro aviso, como texto normal solo llega si Jesús le escribió al 663 148 5878 en
+las últimas 24 horas. Para que llegue siempre, crea otra plantilla **Utilidad**, español (México), llamada
+`aviso_cliente`, y cuando la aprueben pon `WA_PLANTILLA_CLIENTE=aviso_cliente` en `.env`:
+
+> 🟢 Zoe está atendiendo a un cliente. Cel: {{1}}. Detalle: {{2}}. Si quieres tomar la plática, contesta desde la app del 663 148 5878.
+
 ## 3. Publicar el servidor
 
 Sirve cualquier servicio con Docker. En Render:

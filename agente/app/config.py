@@ -38,6 +38,9 @@ class Config:
     plantilla_avance: str = os.getenv("WA_PLANTILLA_AVANCE", "")          # plantilla aprobada: avance hacia el premio
     asesor_tel: str = os.getenv("ASESOR_TEL", "")                # celular personal de Jesús para avisos (opcional)
     horas_pausa: int = int(os.getenv("HORAS_PAUSA", "12"))       # horas sin responder tras pasar con asesor
+    aviso_nuevo_cliente: bool = os.getenv("AVISO_NUEVO_CLIENTE", "1") == "1"  # avisar a Jesús cuando Zoe empieza a atender a alguien
+    horas_nueva_platica: int = int(os.getenv("HORAS_NUEVA_PLATICA", "12"))  # silencio que cuenta como plática nueva
+    plantilla_cliente: str = os.getenv("WA_PLANTILLA_CLIENTE", "")         # plantilla aprobada para ese aviso (opcional)
     db_path: str = os.getenv("DB_PATH", "zona_este.db")
     tz: str = os.getenv("TZ_NEGOCIO", "America/Tijuana")
 
