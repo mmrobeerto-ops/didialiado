@@ -220,6 +220,13 @@ table th{text-transform:uppercase;letter-spacing:.04em;font-size:11px;color:#667
 .gn-a{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 @media(max-width:640px){#cpKpi,#gnKpi{grid-template-columns:1fr 1fr}#cpKpi b,#gnKpi b{font-size:21px}.cp-v{font-size:17px;min-width:0}}
 #cpSel{padding:8px 10px;border-radius:10px;border:1px solid var(--ln);font:inherit}
+#sopQ{padding:11px 14px;border:1px solid var(--ln);border-radius:12px;font:inherit;box-sizing:border-box}
+.sp-c{border-top:1px solid var(--ln);padding:10px 0}.sp-c summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.sp-c summary::-webkit-details-marker{display:none}.sp-c summary:after{content:"＋";color:var(--tx2)}.sp-c[open] summary:after{content:"－"}
+.sp-c ol,.sp-c ul{margin:8px 0 0 20px;line-height:1.5}.sp-c li{margin:3px 0}.sp-c .sp-e{margin-top:8px;font-size:13px;background:#FFF4EC;border-radius:10px;padding:8px 10px}
+.sp-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:10px;margin-top:12px}.sp-f label{min-width:0;display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}.sp-f .sp-w{grid-column:1/-1;width:auto;max-width:none;margin:0}.sp-f [hidden]{display:none}
+.sp-f input,.sp-f select{min-width:0;max-width:100%;width:100%;padding:9px 10px;border:1px solid var(--ln);border-radius:10px;font:inherit}
+.sp-chk{margin-top:12px;font-size:14px;line-height:1.6}.sp-out{white-space:pre-wrap;background:#F2F4F7;border-radius:12px;padding:12px;margin:12px 0;font:14px/1.5 ui-monospace,monospace}
 .chip{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
 .chip.sigue{background:rgba(21,128,61,.12);color:#15803D}.chip.pendiente{background:rgba(183,121,31,.14);color:#93600F}.chip.no{background:rgba(180,35,24,.1);color:#B42318}
 button.sm{padding:6px 11px;font-size:12.5px}
@@ -262,7 +269,7 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
       <div class="hact" id="hAct" hidden><span class="dt" id="hCorte"></span><label class="hbtn pri" for="xls" title="Excel Dashboard diario o Cálculo Recompensa semanal">⬆ Subir reporte de DiDi</label><button class="hbtn" id="salir2">Salir</button></div>
     </div>
     <div class="srch" id="srch" hidden><input id="qBus" type="search" autocomplete="off" placeholder="🔎 Buscar persona por nombre o celular (ej. Chacón o 6641…)" aria-label="Buscar persona por nombre o celular"><div class="busr" id="busR" hidden></div></div>
-    <nav class="sec" id="secs" hidden><button class="on" data-s="dia">Resumen y seguimiento</button><button data-s="bono">Bonos</button><button data-s="comp">Competencia</button><button data-s="gan">Ganadores</button><button data-s="prem">Premios</button><button data-s="resp">Respuestas</button><button data-s="rec">Recordatorios</button><button data-s="cuentas">Cuentas</button><button data-s="fotos">Muro</button><button data-s="pres">Presupuesto</button></nav>
+    <nav class="sec" id="secs" hidden><button class="on" data-s="dia">Resumen y seguimiento</button><button data-s="bono">Bonos</button><button data-s="comp">Competencia</button><button data-s="gan">Ganadores</button><button data-s="prem">Premios</button><button data-s="resp">Respuestas</button><button data-s="sop">Soporte DiDi</button><button data-s="rec">Recordatorios</button><button data-s="cuentas">Cuentas</button><button data-s="fotos">Muro</button><button data-s="pres">Presupuesto</button></nav>
   </div></header>
 <section class="hero" id="hero" hidden><div class="hw"><small id="hSal">Buen día</small><h1>Panel de operación</h1><p id="hSub">Aliado Autorizado DiDi · Zona Este, Tijuana</p></div></section>
 <div class="w">
@@ -458,6 +465,30 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
         <div class="exe" id="gnKpi"></div>
         <div class="msg" id="gnMsg"></div>
         <div id="gnLista"></div>
+      </div>
+    </div>
+
+    <div id="vSop" hidden>
+      <div class="box">
+        <b>🛟 Soporte DiDi · casos frecuentes</b>
+        <p class="sub" style="margin-top:4px">Del material oficial de DiDi Academy para aliados. También puedes preguntarle a Gaxi desde tu WhatsApp (ej. «CURP ya registrada», «no le llega el SMS»). DiDi cambia pantallas seguido: si algo ya no se ve así, pregunta en el grupo de DiDi Alianza.</p>
+        <input id="sopQ" type="search" placeholder="🔎 Buscar caso: curp, sms, bloqueo, clabe, auto, mujer…" style="width:100%;margin-top:12px">
+        <div id="sopLista" style="margin-top:6px"></div>
+      </div>
+      <div class="box">
+        <b>📨 Armar reporte para el grupo de DiDi Alianza</b>
+        <p class="sub" style="margin-top:4px">Llena los datos con el conductor y copia el mensaje. <b>No se guarda nada</b>: ni la CURP ni el correo salen de este navegador.</p>
+        <div class="sp-f">
+          <label>Ciudad<input id="spCiu" value="Tijuana"></label>
+          <label>CURP<input id="spCurp" maxlength="18" autocomplete="off" style="text-transform:uppercase"></label>
+          <label>Teléfono<input id="spTel" inputmode="numeric" maxlength="10" autocomplete="off"></label>
+          <label>Correo<input id="spMail" type="email" autocomplete="off"></label>
+          <label class="sp-w">Motivo<select id="spMot"><option>No puede recuperar su cuenta (CURP ya registrada)</option><option>No puede abrir la app / no le llega el código</option><option>Cambio de número: el número está en otra cuenta de DiDi</option><option>Documentos rechazados o en revisión mucho tiempo</option><option>DiDi Mujer no aparece después de varios viajes</option><option>Posible robo de identidad</option><option>Homónimo en el registro</option><option value="">Otro (escríbelo)</option></select></label>
+          <label class="sp-w" id="spOtroL" hidden>Escribe el motivo<input id="spOtro"></label>
+        </div>
+        <div id="spChk" class="sp-chk"></div>
+        <pre id="spOut" class="sp-out"></pre>
+        <div class="row"><button id="spCop">📋 Copiar mensaje</button><button id="spBorra" style="background:#fff;color:#000;border:1px solid var(--ln)">Borrar datos</button><span class="msg" id="spMsg"></span></div>
       </div>
     </div>
 
@@ -1178,6 +1209,34 @@ $("gnLista").onclick=async e=>{if(abrirFicha(e))return;const b=e.target.closest(
   let u,body="{}";if(b.dataset.ge){const nota=prompt("¿Qué se le entregó? (opcional, p. ej. «lavado en Autolavado X»)","");if(nota===null)return;u="/admin/ganadores/"+b.dataset.ge+"/entregar";body=JSON.stringify({nota})}else u="/admin/ganadores/"+b.dataset.gp+"/pendiente";
   b.disabled=true;const r=await fetch(API+u,{method:"POST",headers:{...H(),"Content-Type":"application/json"},body});
   $("gnMsg").textContent=r.ok?"":"No se pudo guardar.";$("gnMsg").className="msg err";if(r.ok)verGan();else b.disabled=false};
+// ===== Soporte DiDi (material de DiDi Academy; todo local, no se guarda nada) =====
+const SOP=[
+ {t:"«La CURP ya está registrada»",k:"curp registrada identificacion ocupada vieja",p:["Casi siempre es una cuenta vieja (DiDi está en México desde 2018 y no borra cuentas).","Pregunta: ¿alguna vez descargó DiDi o empezó un registro, aunque no lo terminara? → Sí o no se acuerda: <b>recuperar la cuenta</b>.","¿No la reconoce y hay viajes, ganancias o fotos que no son suyas? → <b>robo de identidad</b>."],e:"Si la recuperación falla: captura del error + reporte al grupo (abajo)."},
+ {t:"Recuperar cuenta (ya no tiene el número)",k:"recuperar cuenta numero perdio cambio celular facial",p:["Inicio de la app → código +52 → abajo, en gris: <b>«Recuperar cuenta original»</b>.","CURP <b>toda en MAYÚSCULAS</b> (con minúscula falla la verificación).","Verificación facial: cara descubierta, buena luz. La cuenta necesita <b>foto de perfil aprobada</b>.","Número nuevo: no debe estar en otra cuenta de DiDi (pasajero, repartidor, préstamos).","Varios intentos fallidos la bloquean <b>24 horas</b>.","Ya dentro: agregar su correo en Menú → foto → Configuración."],e:"DiDi pide la <b>captura del intento de recuperación</b> antes de revisar el caso."},
+ {t:"No le llega el SMS",k:"sms codigo no llega verificacion whatsapp correo llamada",p:["Escribir su número registrado → «Olvidé mi contraseña» si la pide.","Esperar el tiempo y tocar <b>«Cambiar canal de recepción»</b>: llamada, WhatsApp o correo.","Si ya no tiene el número pero sí el correo registrado → elegir Email."]},
+ {t:"«No es posible conectarse»",k:"conectar documentos vencidos licencia tarjeta pendientes auto seleccionado",p:["Tocar el aviso rojo, o Menú → foto → Configuración → <b>Documentos pendientes</b>.","Lo más común: licencia vencida; luego tarjeta de circulación.","Si no hay documentos pendientes: revisar en Configuración → <b>Autos</b> que su auto tenga la palomita verde.","Si nada de eso: puede ser bloqueo."]},
+ {t:"Bloqueos y BGC",k:"bloqueo bloqueada 999 suspendida bgc antecedentes apelar",p:["<b>Temporal</b>: por tiempo, lo dice la app (rechazos, cancelaciones, calificación, reportes).","<b>Permanente</b>: si dice <b>999</b>. Si hay investigación, lo llama Safety de DiDi.","BGC rechazado: lo revisa la agencia; ni el aliado ni Driver Center lo cambian.","Solo el conductor apela desde su app. Con la cuenta bloqueada <b>sí puede retirar su saldo</b>."]},
+ {t:"Robo de identidad",k:"robo identidad no reconoce clonada fraude",p:["Solo si no reconoce la cuenta (viajes, ganancias o fotos que no son suyas).","Se levanta en persona en el Centro de Experiencia / Driver Center con INE, licencia, teléfono y correo. La denuncia ante la fiscalía ayuda (no es obligatoria).","No paga la deuda de esa cuenta: si sale a su favor, DiDi la borra y puede registrarse otra vez."]},
+ {t:"El número está en otra cuenta de DiDi",k:"pasajero repartidor prestamo finanzas tarjeta otra cuenta eliminar",p:["<b>Pasajero</b>: Mi perfil → Editar → Eliminar mi cuenta (3 días sin pedir viajes).","<b>Finanzas</b>: Mi perfil → Admin. de la cuenta → Eliminar cuenta financiera (sin préstamos ni saldo).","<b>Repartidor</b>: Configuración → Cuenta y seguridad → Eliminar (15 días sin pedidos)."]},
+ {t:"Billetera: CLABE, retiros, negativos",k:"clabe banco retiro cobrar negativo saldo pagar oxxo transferencia",p:["CLABE: Ganancias → Cuenta bancaria (solo CLABE; cambiarla pide SMS).","Retiro: Ganancias → Saldo → Cobrar. Llega de <b>0 a 72 horas</b>.","Negativo: desde <b>$50</b>, Ganancias → Saldo → Pagar (tarjeta, SPEI u OXXO), monto exacto. Con negativo no deja hacer cambios."]},
+ {t:"DiDi Mujer no aparece",k:"didi mujer conductora mujeres",p:["Preferencias → Configuración de los viajes → DiDi Mujer.","A veces aparece hasta después de 2 o 3 viajes en Express.","Si ya hizo viajes y no sale: puede estar registrada con otro género → pedir revisión a DiDi Alianza."]},
+ {t:"Autos, motos y flotillas",k:"auto moto multimodal flotilla fleet agregar eliminar placa",p:["Configuración → Autos → Agregar (tarjeta de circulación y color). Borrar autos que ya no usa.","Multimodal (Express + Moto): solo si se registró primero como Express. Si vence cualquiera de las dos licencias, se bloquea toda la cuenta.","Dueño de flotilla que quiere manejar: DiDi Fleet → Mi perfil → Mis documentos → licencia.","Agregar chofer a la flotilla: DiDi Fleet → Conductores → Invitar conductor."]},
+ {t:"Requisitos de registro que más fallan",k:"registro requisitos ine pasaporte licencia foto perfil rfc 625 seguro",p:["INE/IFE (frente, que se vea la CURP) o FM2. <b>No aceptan pasaporte ni cartilla</b>.","Licencia vigente de automovilista o chofer (no de moto ni de taxi) con el mismo nombre del registro.","Tarjeta de circulación de uso particular; auto de 4 puertas, con bolsas de aire y aire acondicionado.","Foto de perfil de frente, sin lentes oscuros, gorra, audífonos ni filtros.","BGC normalmente en menos de 24 horas.","Después: Constancia Fiscal con <b>Régimen 625</b> (retención 10.1% en vez de 36%) y seguro del auto."]},
+ {t:"Chatbot V3 de DiDi (consultar leads)",k:"chatbot check lead potencial validar 14 dias",p:["check 1 + foto del rostro · check 2 + foto de INE/CURP · check 3 + placa · check 4 + número de identificación.","Te dice si es lead potencial o no potencial, su rol y su estado.","El que lo consulta primero se lo queda <b>14 días</b>.","Guarda el resultado en la ficha con «Validar en el bot de DiDi»."]},
+ {t:"DiDi Élite (niveles)",k:"elite nivel diamantes gasolina puntos descuento",p:["Nivel el día 1 de cada mes: diamantes por km (1 normal, 2 con dinámica), tasa de viajes finalizados y calificación.","Menú → Sistema de niveles: todos los requisitos en verde.","Puntos DiDi (se reclaman cada 14 días) y descuento en gasolina por nivel; Tijuana está en la lista."]}];
+function pintarSop(){const q=($("sopQ").value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+  const l=SOP.filter(c=>!q||q.split(/\s+/).every(w=>(c.t+" "+c.k).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().includes(w)));
+  $("sopLista").innerHTML=l.map((c,i)=>`<details class="sp-c" ${q&&i===0?"open":""}><summary>${c.t}</summary><ol>${c.p.map(x=>`<li>${x}</li>`).join("")}</ol>${c.e?`<div class="sp-e">📌 ${c.e}</div>`:""}</details>`).join("")||`<p class="empty">No está en la guía. Pregúntalo en el grupo de DiDi Alianza.</p>`;
+  armarSop()}
+function armarSop(){const cu=$("spCurp").value.toUpperCase().trim(),mot=$("spMot").value||$("spOtro").value.trim();$("spOtroL").hidden=!!$("spMot").value;
+  const ok=/^[A-Z]{4}\d{6}[HMX][A-Z]{5}[A-Z0-9]\d$/.test(cu),tel=$("spTel").value.replace(/\D/g,"");
+  $("spChk").innerHTML=[[ok,"CURP de 18 caracteres en mayúsculas"],[tel.length===10,"Teléfono de 10 dígitos (el que usa ahora)"],[/@/.test($("spMail").value),"Correo del conductor"],[!!mot,"Motivo"],[null,"Adjunta en el grupo la <b>captura del intento</b> (por ejemplo, «Recuperar cuenta original» con el error): DiDi siempre la pide"]]
+    .map(([v,t])=>`${v===null?"📎":v?"✅":"⬜"} ${t}`).join("<br>");
+  $("spOut").textContent=`CIUDAD: ${$("spCiu").value.trim()}\nCURP: ${cu}\nTELÉFONO: ${tel}\nMOTIVO: ${mot}\nCORREO: ${$("spMail").value.trim()}`}
+$("sopQ").addEventListener("input",pintarSop);["spCiu","spCurp","spTel","spMail","spOtro"].forEach(i=>$(i).addEventListener("input",armarSop));$("spMot").onchange=armarSop;
+$("spCop").onclick=async()=>{const t=$("spOut").textContent;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){};a.remove()}
+  $("spMsg").textContent="✓ Copiado. Pégalo en el grupo con la captura.";$("spMsg").className="msg ok";setTimeout(()=>$("spMsg").textContent="",4000)};
+$("spBorra").onclick=()=>{["spCurp","spTel","spMail","spOtro"].forEach(i=>$(i).value="");$("spMot").selectedIndex=0;armarSop()};
 function vistaActual(){const b=$("secs").querySelector("button.on");return b?b.dataset.s:"dia"}
 function refrescar(){const v=vistaActual();if(v==="dia")cargarControl();if(v==="rec")cargarRec();if(v==="resp")verResp();if(v==="prem")verPrem();if(v==="bono")verBono();if(v==="comp")verComp(CP&&CP.mes);if(v==="gan")verGan()}
 const btnRsp=(tel,nombre,pre)=>`<button class="l sm" data-rsp="${esc(tel)}" data-n="${esc(nombre||"")}"${pre?` data-pre="${pre}"`:""}>📞 Anotar respuesta</button>`;
@@ -1399,8 +1458,8 @@ $("pAv").onclick=async()=>{if(!confirm("Gaxi le mandará su avance a cada chofer
   const r=await fetch(API+"/admin/avances/enviar",{method:"POST",headers:H()}),d=await r.json().catch(()=>({}));
   $("pAvMsg").textContent=r.ok?(d.motivo?d.motivo:`Listo: ${d.enviados} avisos enviados.`):"No se pudo enviar.";$("pAvMsg").className="msg "+(r.ok&&!d.motivo?"ok":"err");$("pAv").disabled=false};
 $("secs").onclick=e=>{const b=e.target.closest("button[data-s]");if(!b)return;[...$("secs").children].forEach(x=>x.classList.toggle("on",x===b));
-  const v=b.dataset.s;$("vDia").hidden=v!=="dia";$("vPrem").hidden=v!=="prem";$("vComp").hidden=v!=="comp";$("vGan").hidden=v!=="gan";$("vBono").hidden=v!=="bono";$("vResp").hidden=v!=="resp";$("vCuentas").hidden=v!=="cuentas";$("vFotos").hidden=v!=="fotos";$("vPres").hidden=v!=="pres";$("vRec").hidden=v!=="rec";
-  if(v==="cuentas")cargarCuentas();if(v==="dia"){cargarDia();cargarControl()}if(v==="pres")cargarPres();if(v==="rec")cargarRec();if(v==="prem")verPrem();if(v==="resp")verResp();if(v==="bono")verBono();if(v==="comp")verComp();if(v==="gan")verGan()};
+  const v=b.dataset.s;$("vDia").hidden=v!=="dia";$("vPrem").hidden=v!=="prem";$("vSop").hidden=v!=="sop";$("vComp").hidden=v!=="comp";$("vGan").hidden=v!=="gan";$("vBono").hidden=v!=="bono";$("vResp").hidden=v!=="resp";$("vCuentas").hidden=v!=="cuentas";$("vFotos").hidden=v!=="fotos";$("vPres").hidden=v!=="pres";$("vRec").hidden=v!=="rec";
+  if(v==="cuentas")cargarCuentas();if(v==="dia"){cargarDia();cargarControl()}if(v==="pres")cargarPres();if(v==="rec")cargarRec();if(v==="prem")verPrem();if(v==="resp")verResp();if(v==="bono")verBono();if(v==="comp")verComp();if(v==="gan")verGan();if(v==="sop")pintarSop()};
 if(KEY)cargar();
 </script>
 </body>

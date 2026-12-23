@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
-from . import agente, cuentas, db, equipo, reporte, whatsapp
+from . import asesor, agente, cuentas, db, equipo, reporte, whatsapp
 from . import bonos, buscar, control, ganadores, motivos, plantillas, validacion, presupuesto, recordatorios
 from . import seguimiento as seg_dia
 from .config import CFG
@@ -68,6 +68,9 @@ def _atender(ev: dict):
     try:
         if buscar.es_jesus(ev["tel"]) and (q := buscar.pedido(ev["texto"])):
             whatsapp.enviar_texto(ev["tel"], buscar.texto_para_jesus(q))  # Jesús busca a alguien desde su WhatsApp
+            return
+        if buscar.es_jesus(ev["tel"]):
+            whatsapp.enviar_texto(ev["tel"], asesor.responder(ev["tel"], ev["texto"]))  # Jesús pide ayuda de soporte
             return
         if presupuesto.es_baja(ev["texto"]):
             presupuesto.dar_de_baja(ev["tel"])

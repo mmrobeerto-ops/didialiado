@@ -45,3 +45,26 @@ def test_jesus_le_pregunta_a_zoe_por_whatsapp():
         assert all("6649990001" not in m.get("text", {}).get("body", "") for m in whatsapp.ENVIADOS)
     finally:
         object.__setattr__(CFG, "asesor_tel", "")
+
+
+def test_gaxi_ayuda_a_jesus_con_soporte_de_didi():
+    from app import asesor
+    object.__setattr__(CFG, "asesor_tel", "526641112233")
+    try:
+        whatsapp.ENVIADOS.clear()
+        main._atender({"tel": "6641112233", "texto": "Me dice que la CURP ABCD740530HDFSNL01 ya está registrada, correo x@gmail.com"})
+        t = whatsapp.ENVIADOS[-1]["text"]["body"]
+        assert "Recuperar cuenta" in t or "recuperación de cuenta" in t
+        assert "CIUDAD" in t and "captura" in t
+        assert "ABCD740530HDFSNL01" not in t and "x@gmail.com" not in t and "No guardé la CURP" in t
+        whatsapp.ENVIADOS.clear()
+        main._atender({"tel": "6641112233", "texto": "ayuda"})
+        assert "busca" in whatsapp.ENVIADOS[-1]["text"]["body"]
+        assert "999" in asesor.sin_ia("cuenta bloqueada")
+        assert "Cambiar canal" in asesor.sin_ia("no le llega el sms")
+        # A un conductor no le contesta el modo asesor
+        whatsapp.ENVIADOS.clear()
+        main._atender({"tel": "6640000077", "texto": "CURP ya registrada"})
+        assert all("CIUDAD:" not in m.get("text", {}).get("body", "") for m in whatsapp.ENVIADOS)
+    finally:
+        object.__setattr__(CFG, "asesor_tel", "")
