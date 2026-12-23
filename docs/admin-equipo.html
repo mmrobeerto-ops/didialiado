@@ -224,6 +224,29 @@ table th{text-transform:uppercase;letter-spacing:.04em;font-size:11px;color:#667
 .sp-c{border-top:1px solid var(--ln);padding:10px 0}.sp-c summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}
 .sp-c summary::-webkit-details-marker{display:none}.sp-c summary:after{content:"＋";color:var(--tx2)}.sp-c[open] summary:after{content:"－"}
 .sp-c ol,.sp-c ul{margin:8px 0 0 20px;line-height:1.5}.sp-c li{margin:3px 0}.sp-c .sp-e{margin-top:8px;font-size:13px;background:#FFF4EC;border-radius:10px;padding:8px 10px}
+#agKpi{grid-template-columns:repeat(3,minmax(0,1fr))}
+button.emb-x{background:#fff;color:var(--tx2);border:1px solid var(--ln)}
+.emb-f{margin-top:16px;display:grid;gap:10px}
+.emb-st{display:grid;grid-template-columns:minmax(0,210px) 1fr;gap:12px;align-items:center}
+.emb-st small{font-weight:600;color:var(--tx2);font-size:13px;line-height:1.3}
+.emb-bw{background:#F5EDEB;border-radius:10px;height:34px;position:relative;overflow:hidden}
+.emb-bw i{display:block;height:100%;background:#FF5F14;border-radius:10px;min-width:4px}
+.emb-bw b{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px}
+.emb-bw em{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12.5px;font-weight:600;color:var(--tx2)}
+.emb-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:10px;margin-top:14px}
+.emb-form input,.emb-form select{padding:10px 12px;border:1px solid var(--ln);border-radius:10px;font:inherit;min-width:0;width:100%;box-sizing:border-box}
+.emb-t{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+.emb-t th{text-align:left;font-size:12px;color:var(--tx2);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--ln)}
+.emb-t td{padding:9px 6px;border-bottom:1px solid var(--ln)}
+.emb-tw{overflow-x:auto}
+.emb-rep{margin-top:12px;display:grid;gap:0}
+.emb-rep div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.emb-rep div b{white-space:nowrap}
+.ag-g{margin-bottom:18px}.ag-g h4{margin:0 0 8px;font-size:14px}
+.ag-c{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-top:8px;flex-wrap:wrap}
+.ag-c.v{border-color:#FDA29B;background:#FFFBFA}.ag-c.h{opacity:.6}
+.ag-c p{margin:2px 0 0;font-size:13px;color:var(--tx2)}
+@media(max-width:640px){.emb-st{grid-template-columns:1fr;gap:4px}}
 .sp-m{margin-top:10px;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;background:#F6FEF9}.sp-m small{display:block;color:var(--tx2);font-size:12px;font-weight:600}.sp-m p{margin:6px 0 8px;line-height:1.5}
 .sp-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:10px;margin-top:12px}.sp-f label{min-width:0;display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}.sp-f .sp-w{grid-column:1/-1;width:auto;max-width:none;margin:0}.sp-f [hidden]{display:none}
 .sp-f input,.sp-f select{min-width:0;max-width:100%;width:100%;padding:9px 10px;border:1px solid var(--ln);border-radius:10px;font:inherit}
@@ -270,7 +293,7 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
       <div class="hact" id="hAct" hidden><span class="dt" id="hCorte"></span><label class="hbtn pri" for="xls" title="Excel Dashboard diario o Cálculo Recompensa semanal">⬆ Subir reporte de DiDi</label><button class="hbtn" id="salir2">Salir</button></div>
     </div>
     <div class="srch" id="srch" hidden><input id="qBus" type="search" autocomplete="off" placeholder="🔎 Buscar persona por nombre o celular (ej. Chacón o 6641…)" aria-label="Buscar persona por nombre o celular"><div class="busr" id="busR" hidden></div></div>
-    <nav class="sec" id="secs" hidden><button class="on" data-s="dia">Resumen y seguimiento</button><button data-s="bono">Bonos</button><button data-s="comp">Competencia</button><button data-s="gan">Ganadores</button><button data-s="prem">Premios</button><button data-s="resp">Respuestas</button><button data-s="sop">Soporte DiDi</button><button data-s="rec">Recordatorios</button><button data-s="cuentas">Cuentas</button><button data-s="fotos">Muro</button><button data-s="pres">Presupuesto</button></nav>
+    <nav class="sec" id="secs" hidden><button class="on" data-s="dia">Resumen y seguimiento</button><button data-s="bono">Bonos</button><button data-s="comp">Competencia</button><button data-s="gan">Ganadores</button><button data-s="prem">Premios</button><button data-s="resp">Respuestas</button><button data-s="sop">Soporte DiDi</button><button data-s="emb">Embudo y DiDi</button><button data-s="age">Agenda</button><button data-s="rec">Recordatorios</button><button data-s="cuentas">Cuentas</button><button data-s="fotos">Muro</button><button data-s="pres">Presupuesto</button></nav>
   </div></header>
 <section class="hero" id="hero" hidden><div class="hw"><small id="hSal">Buen día</small><h1>Panel de operación</h1><p id="hSub">Aliado Autorizado DiDi · Zona Este, Tijuana</p></div></section>
 <div class="w">
@@ -469,6 +492,38 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
       </div>
     </div>
 
+    <div id="vEmb" hidden>
+      <div class="box">
+        <div class="row" style="justify-content:space-between"><b>🔻 Embudo del mes · <span id="embMes"></span></b><select id="embSel" aria-label="Mes"></select></div>
+        <p class="sub" style="margin-top:4px">Así mide DiDi a un aliado: cuántos de los que nos escriben llegan a su primer viaje y siguen manejando. Los prospectos son los que escribieron a Gaxi en el mes; cuenta, viajes y altas salen del reporte oficial de DiDi.</p>
+        <div id="embBar" class="emb-f"></div>
+        <div class="exe" id="embKpi"></div>
+      </div>
+      <div class="box">
+        <b>📣 Campañas del mes · costo por conductor</b>
+        <p class="sub" style="margin-top:4px">Anota cuánto gastaste en cada anuncio y una palabra que traiga su mensaje de WhatsApp (por ejemplo «estudiante» si el anuncio abre «Hola Gaxi, soy estudiante…»). Con eso se cuenta cuántos prospectos trajo y cuánto te costó cada conductor que ya hizo su primer viaje.</p>
+        <div id="embCamp"></div>
+        <div class="emb-form"><input id="ecNom" placeholder="Nombre (ej. Estudiantes enero)" maxlength="80"><input id="ecPal" placeholder="Palabra del mensaje" maxlength="60"><input id="ecGas" type="number" min="0" step="1" placeholder="Gasto $"><button id="ecAdd">Agregar campaña</button></div>
+        <div class="msg" id="ecMsg"></div>
+      </div>
+      <div class="box">
+        <div class="row" style="justify-content:space-between"><b>📄 Reporte del mes para DiDi</b><div class="row"><button class="sm" id="erCop">📋 Copiar para WhatsApp</button><button class="sm" id="erImp">🖨️ Imprimir o guardar PDF</button></div></div>
+        <p class="sub" style="margin-top:4px">Solo totales, sin nombres ni teléfonos. Mándalo a Celia o al grupo de DiDi Alianza al cerrar cada mes.</p>
+        <div id="embRep" class="emb-rep"></div>
+      </div>
+    </div>
+
+    <div id="vAge" hidden>
+      <div class="box">
+        <b>📅 Agenda de la rutina diaria</b>
+        <p class="sub" style="margin-top:4px">Lo que DiDi recomienda a cada aliado: todos los días llamar, visitar y registrar. Anota a quién vas a buscar y cuándo; márcalo como hecho al terminar.</p>
+        <div class="exe" id="agKpi"></div>
+        <div class="emb-form ag-form"><input id="agNom" placeholder="Nombre" maxlength="80"><input id="agTel" placeholder="Celular (opcional)" maxlength="20" inputmode="tel"><input id="agDia" type="date"><input id="agHora" type="time"><select id="agTipo"><option value="llamar">Llamar</option><option value="visita">Visita</option><option value="registro">Registro en la app</option><option value="seguimiento">Seguimiento</option></select><input id="agNota" placeholder="Nota (ej. trae su licencia)" maxlength="300"><button id="agAdd">Agendar</button></div>
+        <div class="msg" id="agMsg"></div>
+      </div>
+      <div class="box"><div id="agLista"></div></div>
+    </div>
+
     <div id="vSop" hidden>
       <div class="box">
         <b>🛟 Soporte DiDi · casos frecuentes</b>
@@ -589,6 +644,14 @@ if(new URLSearchParams(location.search).has("demo")){(()=>{
       c.filas.forEach(y=>y.mayor_ganador=y.tel===b.tel);D.gan.filas=D.gan.filas.filter(g=>!(g.mes===b.mes&&g.dinamica==="Premio Mayor"&&g.estado==="pendiente"));
       D.gan.filas.unshift({id:++nid,tel:f.tel,nombre:f.nombre,mes:b.mes,nombre_mes:c.nombre_mes,dinamica:"Premio Mayor",premio:"Premio Mayor: hasta $3,000 en afinación completa, servicio mecánico mayor o detallado completo",viajes:f.viajes,etapa:f.etapa,etapa_nombre:f.etapa_nombre,estado:"pendiente"});return ok({ok:true})}
     if((x=p.match(/\/admin\/ganadores\/(\d+)\/(entregar|pendiente)$/))){const g=D.gan.filas.find(y=>y.id==x[1]);if(g){if(x[2]==="entregar"){g.estado="entregado";g.entregado_en=Date.now()/1000;g.nota=JSON.parse(o.body||"{}").nota||null}else{g.estado="pendiente";g.entregado_en=null;g.nota=null}}return ok({ok:true})}
+    if(p.endsWith("/admin/embudo"))return ok(D.emb);
+    if(p.endsWith("/admin/reporte-didi"))return ok(D.repdidi);
+    if(p.endsWith("/admin/campanas")&&m==="POST"){const b=JSON.parse(o.body);D.emb.campanas.campanas.push({id:++nid,nombre:b.nombre,palabra:b.palabra,gasto:b.gasto,prospectos:0,cuenta:0,primer_viaje:0,por_prospecto:null,por_conductor:null});D.emb.campanas.gasto+=b.gasto;return ok(D.emb.campanas)}
+    if((x=p.match(/\/admin\/campanas\/(\d+)$/))){D.emb.campanas.campanas=D.emb.campanas.campanas.filter(c=>c.id!=x[1]);return ok(D.emb.campanas)}
+    if(p.endsWith("/admin/agenda")&&m==="GET")return ok(D.agenda);
+    if(p.endsWith("/admin/agenda")&&m==="POST"){const b=JSON.parse(o.body),T={llamar:"Llamar",visita:"Visita",registro:"Registro en la app",seguimiento:"Seguimiento"};D.agenda.citas.push({id:++nid,nombre:b.nombre,tel:(b.tel||"").replace(/\D/g,""),cuando:b.cuando,cuando_dia:b.cuando.slice(0,10),tipo:b.tipo,tipo_nombre:T[b.tipo],nota:b.nota,hecho:null,vencida:false});D.agenda.citas.sort((a,c)=>a.cuando<c.cuando?-1:1);D.agenda.pendientes++;if(b.cuando.slice(0,10)===D.agenda.hoy)D.agenda.para_hoy++;return ok(D.agenda)}
+    if((x=p.match(/\/admin\/agenda\/(\d+)\/hecho/))){const c=D.agenda.citas.find(y=>y.id==x[1]),un=u.includes("deshacer");if(c){c.hecho=un?null:Date.now()/1000;D.agenda.pendientes+=un?1:-1;if(c.vencida)D.agenda.vencidas+=un?1:-1;if(c.cuando_dia===D.agenda.hoy)D.agenda.para_hoy+=un?1:-1}return ok(D.agenda)}
+    if((x=p.match(/\/admin\/agenda\/(\d+)$/))){D.agenda.citas=D.agenda.citas.filter(y=>y.id!=x[1]);return ok(D.agenda)}
     if(p.endsWith("/admin/ganadores"))return ok(D.gan);
     if(p.endsWith("/admin/premios"))return ok(D.prem);
     if(p.endsWith("/admin/bonos"))return ok(D.bono);
@@ -1462,9 +1525,67 @@ $("pGGuardar").onclick=()=>{const g={};document.querySelectorAll("[data-gasto]")
 $("pAv").onclick=async()=>{if(!confirm("Gaxi le mandará su avance a cada chofer que no lo haya recibido esta semana. ¿Continuar?"))return;$("pAv").disabled=true;
   const r=await fetch(API+"/admin/avances/enviar",{method:"POST",headers:H()}),d=await r.json().catch(()=>({}));
   $("pAvMsg").textContent=r.ok?(d.motivo?d.motivo:`Listo: ${d.enviados} avisos enviados.`):"No se pudo enviar.";$("pAvMsg").className="msg "+(r.ok&&!d.motivo?"ok":"err");$("pAv").disabled=false};
+// ===== Embudo, campañas y reporte para DiDi =====
+let EMB=null,EMB_MES="";
+function embMeses(){const r=[],d=new Date();for(let i=0;i<6;i++){const x=new Date(d.getFullYear(),d.getMonth()-i,1);r.push(x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0"))}return r}
+const embNM=m=>{const [a,b]=m.split("-");return ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][b-1]+" "+a};
+async function verEmb(mes){EMB_MES=mes||EMB_MES||embMeses()[0];
+  const [r1,r2]=await Promise.all([fetch(API+"/admin/embudo?mes="+EMB_MES,{headers:H()}),fetch(API+"/admin/reporte-didi?mes="+EMB_MES,{headers:H()})]);
+  if(!r1.ok){$("embBar").innerHTML=`<p class="empty">No hay conexión con el agente.</p>`;return}
+  EMB=await r1.json();EMB.rep=r2.ok?await r2.json():null;pintarEmb()}
+function pintarEmb(){const d=EMB,pc=x=>x==null?"—":Math.round(x*100)+"%";$("embMes").textContent=d.nombre_mes;
+  $("embSel").innerHTML=embMeses().map(m=>`<option value="${m}" ${m===EMB_MES?"selected":""}>${embNM(m)}</option>`).join("");
+  const top=Math.max(1,d.etapas[0].n);
+  $("embBar").innerHTML=d.etapas.map((e,i)=>`<div class="emb-st"><small>${esc(e.nombre)}</small><div class="emb-bw"><i style="width:${Math.max(1,e.n/top*100)}%"></i><b>${miles(e.n)}</b>${i?`<em>${pc(e.pasa)} pasa</em>`:""}</div></div>`).join("");
+  $("embKpi").innerHTML=[["Altas nuevas en DiDi",miles(d.altas),`${miles(d.altas_con_viaje)} ya viajaron`],["Primeros viajes",miles(d.primeros_viajes),"en el mes"],
+    ["Días del alta al primer viaje",d.dias_a_primer_viaje==null?"—":d.dias_a_primer_viaje,"promedio"],["Conductores activos",miles(d.activos),`${d.viajes_por_activo==null?"—":d.viajes_por_activo} viajes c/u`],
+    ["Registros en proceso hoy",miles(d.hoy.registro),`${miles(d.hoy.rechazado)} rechazados`],["Listos sin primer viaje",miles(d.hoy.listo),"llámalos hoy"]]
+    .map(([t,v,s])=>`<div class="kpi"><small>${t}</small><b>${v}</b><i>${s}</i></div>`).join("");
+  pintarCamp(d.campanas);
+  const R=d.rep;$("embRep").innerHTML=R?R.filas.map(f=>`<div><span>${esc(f.nombre)}</span><b>${esc(String(f.valor))}</b></div>`).join(""):`<p class="empty">Sin reporte.</p>`}
+function pintarCamp(c){const $m=v=>v==null?"—":"$"+miles(v);
+  $("embCamp").innerHTML=c.campanas.length?`<div class="emb-tw"><table class="emb-t"><thead><tr><th>Campaña</th><th>Palabra</th><th>Gasto</th><th>Prospectos</th><th>Con cuenta</th><th>Primer viaje</th><th>$ por prospecto</th><th>$ por conductor</th><th></th></tr></thead><tbody>${
+    c.campanas.map(x=>`<tr><td><b>${esc(x.nombre)}</b></td><td>${esc(x.palabra||"—")}</td><td>${$m(x.gasto)}</td><td>${miles(x.prospectos)}</td><td>${miles(x.cuenta)}</td><td>${miles(x.primer_viaje)}</td><td>${$m(x.por_prospecto)}</td><td><b>${$m(x.por_conductor)}</b></td><td><button class="sm emb-x" data-ecdel="${x.id}">Quitar</button></td></tr>`).join("")
+    }</tbody></table></div><p class="sub" style="margin-top:8px">Gasto total ${$m(c.gasto)} · ${miles(c.prospectos)} prospectos en el mes, ${miles(c.sin_campana)} sin campaña identificada · costo por conductor con primer viaje: <b>${$m(c.por_conductor_total)}</b></p>`
+    :`<p class="sub" style="margin-top:10px">Aún no hay campañas en este mes.</p>`}
+$("embSel").onchange=e=>verEmb(e.target.value);
+$("ecAdd").onclick=async()=>{const n=$("ecNom").value.trim(),g=+$("ecGas").value||0;if(!n){$("ecMsg").textContent="Ponle nombre a la campaña.";$("ecMsg").className="msg err";return}
+  const r=await fetch(API+"/admin/campanas",{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify({mes:EMB_MES,nombre:n,palabra:$("ecPal").value.trim(),gasto:g})});
+  if(!r.ok){$("ecMsg").textContent="No se pudo guardar.";$("ecMsg").className="msg err";return}
+  EMB.campanas=await r.json();pintarCamp(EMB.campanas);["ecNom","ecPal","ecGas"].forEach(i=>$(i).value="");$("ecMsg").textContent="Guardada.";$("ecMsg").className="msg ok"};
+$("embCamp").onclick=async e=>{const b=e.target.closest("[data-ecdel]");if(!b||!confirm("¿Quitar esta campaña?"))return;
+  const r=await fetch(API+"/admin/campanas/"+b.dataset.ecdel,{method:"DELETE",headers:H()});if(r.ok){EMB.campanas=await r.json();pintarCamp(EMB.campanas)}};
+$("erCop").onclick=async()=>{const t=EMB&&EMB.rep?EMB.rep.texto:"";if(!t)return;try{await navigator.clipboard.writeText(t)}catch(_){}$("erCop").textContent="✓ Copiado";setTimeout(()=>$("erCop").textContent="📋 Copiar para WhatsApp",2500)};
+$("erImp").onclick=()=>{const R=EMB&&EMB.rep;if(!R)return;const w=window.open("","_blank");if(!w)return;
+  const fun=R.embudo.map(e=>`<tr><td>${esc(e.nombre)}</td><td style="text-align:right"><b>${miles(e.n)}</b></td><td style="text-align:right;color:#667085">${e.pasa==null?"":Math.round(e.pasa*100)+"% pasa"}</td></tr>`).join("");
+  w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Reporte ${esc(R.nombre_mes)} · Zona Este</title><style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1d1d1f;max-width:720px;margin:32px auto;padding:0 24px}h1{font-size:22px;margin:0}h2{font-size:15px;margin:26px 0 8px;color:#FF5F14}.b{height:6px;background:#FF5F14;border-radius:4px;margin:14px 0 20px;width:35%}table{width:100%;border-collapse:collapse;font-size:14px}td{padding:8px 4px;border-bottom:1px solid #eee}p{font-size:12.5px;color:#667085;line-height:1.5}</style></head><body>
+    <h1>DiDi Aliado Autorizado · Zona Este, Tijuana</h1><div style="color:#667085;margin-top:4px">Reporte de ${esc(R.nombre_mes)}</div><div class="b"></div>
+    <h2>Resumen del mes</h2><table>${R.filas.map(f=>`<tr><td>${esc(f.nombre)}</td><td style="text-align:right"><b>${esc(String(f.valor))}</b></td></tr>`).join("")}</table>
+    <h2>Embudo</h2><table>${fun}</table>
+    <p style="margin-top:24px">Todos los registros se hacen en la app oficial de DiDi. No guardamos CURP, INE ni fotos de documentos. Los premios son de Zona Este, con recursos propios. Datos: reporte oficial de DiDi y conversaciones de WhatsApp.</p>
+    <script>print()<\/script></body></html>`);w.document.close()};
+// ===== Agenda =====
+let AGE=null;
+async function verAge(){const r=await fetch(API+"/admin/agenda",{headers:H()});if(!r.ok){$("agLista").innerHTML=`<p class="empty">No hay conexión con el agente.</p>`;return}AGE=await r.json();pintarAge()}
+function pintarAge(){const d=AGE;if(!$("agDia").value)$("agDia").value=d.hoy;
+  $("agKpi").innerHTML=[["Para hoy",d.para_hoy],["Vencidas",d.vencidas],["Pendientes",d.pendientes]].map(([t,v])=>`<div class="kpi"><small>${t}</small><b>${miles(v)}</b></div>`).join("");
+  const C=d.citas,pend=C.filter(c=>!c.hecho),G=[["⚠️ Vencidas",pend.filter(c=>c.vencida)],["Hoy",pend.filter(c=>c.cuando_dia===d.hoy)],["Próximas",pend.filter(c=>c.cuando_dia>d.hoy)],["✓ Hechas (últimos 7 días)",C.filter(c=>c.hecho)]];
+  const fecha=c=>{const [a,m,dd]=c.cuando_dia.split("-");return `${+dd}/${+m}`+(c.cuando.length>10?" · "+c.cuando.slice(11,16):"")};
+  const card=c=>`<div class="ag-c ${c.vencida?"v":""} ${c.hecho?"h":""}"><div><b>${esc(c.nombre)}</b> <span class="ch">${esc(c.tipo_nombre)}</span> <span class="ch">${fecha(c)}</span>${c.nota?`<p>${esc(c.nota)}</p>`:""}</div>
+    <div class="row">${c.tel?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/52${esc(c.tel.slice(-10))}">WhatsApp</a>`:""}${c.hecho?`<button class="sm emb-x" data-agu="${c.id}">Deshacer</button>`:`<button class="sm" data-agh="${c.id}">✓ Hecho</button>`}<button class="sm emb-x" data-agb="${c.id}">Borrar</button></div></div>`;
+  $("agLista").innerHTML=G.filter(([,l])=>l.length).map(([t,l])=>`<div class="ag-g"><h4>${t}</h4>${l.map(card).join("")}</div>`).join("")||`<p class="empty">No hay citas. Agenda la primera arriba.</p>`}
+$("agAdd").onclick=async()=>{const n=$("agNom").value.trim(),dia=$("agDia").value;if(!n||!dia){$("agMsg").textContent="Pon nombre y fecha.";$("agMsg").className="msg err";return}
+  const h=$("agHora").value,r=await fetch(API+"/admin/agenda",{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify({nombre:n,tel:$("agTel").value,cuando:dia+(h?"T"+h:""),tipo:$("agTipo").value,nota:$("agNota").value})});
+  if(!r.ok){$("agMsg").textContent="No se pudo agendar.";$("agMsg").className="msg err";return}
+  AGE=await r.json();pintarAge();["agNom","agTel","agHora","agNota"].forEach(i=>$(i).value="");$("agMsg").textContent="Agendado.";$("agMsg").className="msg ok"};
+$("agLista").onclick=async e=>{const b=e.target.closest("[data-agh],[data-agu],[data-agb]");if(!b)return;let r;
+  if(b.dataset.agh)r=await fetch(API+`/admin/agenda/${b.dataset.agh}/hecho`,{method:"POST",headers:H()});
+  else if(b.dataset.agu)r=await fetch(API+`/admin/agenda/${b.dataset.agu}/hecho?deshacer=true`,{method:"POST",headers:H()});
+  else{if(!confirm("¿Borrar esta cita?"))return;r=await fetch(API+`/admin/agenda/${b.dataset.agb}`,{method:"DELETE",headers:H()})}
+  if(r&&r.ok){AGE=await r.json();pintarAge()}};
 $("secs").onclick=e=>{const b=e.target.closest("button[data-s]");if(!b)return;[...$("secs").children].forEach(x=>x.classList.toggle("on",x===b));
-  const v=b.dataset.s;$("vDia").hidden=v!=="dia";$("vPrem").hidden=v!=="prem";$("vSop").hidden=v!=="sop";$("vComp").hidden=v!=="comp";$("vGan").hidden=v!=="gan";$("vBono").hidden=v!=="bono";$("vResp").hidden=v!=="resp";$("vCuentas").hidden=v!=="cuentas";$("vFotos").hidden=v!=="fotos";$("vPres").hidden=v!=="pres";$("vRec").hidden=v!=="rec";
-  if(v==="cuentas")cargarCuentas();if(v==="dia"){cargarDia();cargarControl()}if(v==="pres")cargarPres();if(v==="rec")cargarRec();if(v==="prem")verPrem();if(v==="resp")verResp();if(v==="bono")verBono();if(v==="comp")verComp();if(v==="gan")verGan();if(v==="sop")pintarSop()};
+  const v=b.dataset.s;$("vDia").hidden=v!=="dia";$("vPrem").hidden=v!=="prem";$("vSop").hidden=v!=="sop";$("vEmb").hidden=v!=="emb";$("vAge").hidden=v!=="age";$("vComp").hidden=v!=="comp";$("vGan").hidden=v!=="gan";$("vBono").hidden=v!=="bono";$("vResp").hidden=v!=="resp";$("vCuentas").hidden=v!=="cuentas";$("vFotos").hidden=v!=="fotos";$("vPres").hidden=v!=="pres";$("vRec").hidden=v!=="rec";
+  if(v==="cuentas")cargarCuentas();if(v==="dia"){cargarDia();cargarControl()}if(v==="pres")cargarPres();if(v==="rec")cargarRec();if(v==="prem")verPrem();if(v==="resp")verResp();if(v==="bono")verBono();if(v==="comp")verComp();if(v==="gan")verGan();if(v==="sop")pintarSop();if(v==="emb")verEmb();if(v==="age")verAge()};
 if(KEY)cargar();
 </script>
 </body>
