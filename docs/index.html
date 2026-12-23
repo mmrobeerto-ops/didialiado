@@ -897,6 +897,35 @@ section.alt{background:#E9E9E9}
 .gnw{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:22px}
 .gnw>div{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 6px 20px rgba(16,24,40,.07);display:flex;gap:12px;align-items:center}
 .gnw .gi{font-size:30px;flex:none}.gnw b{display:block}.gnw small{display:block;color:#667085;font-size:13px}
+
+/* ===== Ajustes al manual de marca DiDi: naranja 30–40 %, fondo claro #F5EDEB, poco negro, sin textos en mayúsculas ===== */
+.kick,.h2k,.bh2 small,.race .k2,.prz .tag,.cd span,.cflyer span{text-transform:none!important;letter-spacing:.01em!important}
+.trust{background:var(--or);border-top:0}
+.trg div{border-color:rgba(255,255,255,.28)}.trg b i{color:#fff;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.trg small{color:rgba(255,255,255,.9)}
+.cflyer span{background:var(--or)}.cflyer span:after{color:#fff}
+.bens2{background:#F5EDEB;color:var(--tx)}
+.bens2:before{background:radial-gradient(closest-side,rgba(255,95,20,.12),transparent)}
+.bh2 h2{color:#000}.bh2 p{color:var(--tx2)}
+.bx{background:#fff;border-color:rgba(0,0,0,.07);box-shadow:0 24px 50px -36px rgba(0,0,0,.35)}
+.bxt{border-top-color:rgba(0,0,0,.06)}.bxt h3{color:#000}.bxt p{color:var(--tx2)}
+.vsec{background:var(--or)}
+.vsec .kick{color:#fff;opacity:.9}.vgrid h2 span{color:#000}.vgrid p{color:rgba(255,255,255,.95)}
+.vlist li{color:#fff}.vlist li:before{background:#fff}
+.vsec .pill.or{background:#fff;color:var(--or)}.vsec .pill.or:hover{background:#000;color:#fff}
+.vbox{border-color:rgba(255,255,255,.35);box-shadow:0 40px 80px -30px rgba(120,30,0,.55)}
+.gp{background:linear-gradient(140deg,#FF5F14,#FF7A3D)}
+.gp::before{background:rgba(255,255,255,.12)}
+.gp .tag{background:rgba(255,255,255,.2)}.cd div{background:rgba(255,255,255,.18)}
+.gp .acu{color:#fff}
+.redsec{background:#F5EDEB;color:var(--tx)}
+.redsec h2,.redsec h3{color:#000}.redsec .sub{color:var(--tx2)}
+.redsec .rstep{background:#fff;border-color:rgba(0,0,0,.08);box-shadow:0 14px 30px -24px rgba(0,0,0,.35)}
+.redsec .rstep b{background:var(--or);color:#fff}.redsec .rstep p{color:var(--tx2)}
+.redsec .fine{color:var(--mut)}.redsec .rnext{background:#fff}
+.com{background:var(--or)}
+.mstep b,.rstep b{background:var(--or);color:#fff}
+.zpremios{margin:14px auto 0;max-width:760px;font-size:13px;color:var(--mut);text-align:center;line-height:1.5}
 </style>
 </head>
 <body>
@@ -1143,7 +1172,7 @@ section.alt{background:#E9E9E9}
           <span class="tag">🏆 Cada mes · Conductor más eficaz</span>
           <h2>Premio Mayor del mes</h2>
           <p>Hasta $3,000 en servicios para tu auto para el 1.er lugar general del mes, con mínimo 950 viajes completados.</p>
-          <div class="acu">✦ Un solo ganador al mes, de cualquier etapa.</div>
+          <div class="acu">✦ Un solo ganador al mes, de cualquier etapa. Premio de Zona Este, no de DiDi.</div>
           <div class="cd"><div><b class="cdD">00</b><span>Días</span></div><div><b class="cdH">00</b><span>Horas</span></div><div><b class="cdM">00</b><span>Min</span></div><div><b class="cdS">00</b><span>Seg</span></div></div>
         </div>
         <div class="leadc">
@@ -1227,6 +1256,7 @@ section.alt{background:#E9E9E9}
         <div><b>Premio Mayor</b><span>Hasta $3,000: afinación completa · Servicio mecánico mayor · Detallado completo</span></div>
       </div>
       <a href="#" class="lk" data-bases>Ver bases de las dinámicas →</a>
+      <p class="zpremios">Los premios, la carrera del mes y las dinámicas son de DiDi Aliado Autorizado · Zona Este, con recursos propios. No son promociones de DiDi; las promociones oficiales de DiDi se consultan en su app.</p>
     </div>
   </div>
 </section>
@@ -1234,7 +1264,7 @@ section.alt{background:#E9E9E9}
 <!-- GANADORES -->
 <section id="ganadores" style="background:var(--light)">
   <div class="w">
-    <div class="c rv"><h2>Ganadores del mes</h2><p class="sub">Cada premio se entrega en persona y, con tu permiso, lo grabamos para que todos vean que los premios son reales.</p></div>
+    <div class="c rv"><h2>Ganadores del mes</h2><p class="sub">Cada premio se entrega en persona y, con tu permiso, lo grabamos para que todos vean que los premios son reales. Los da Zona Este, no DiDi.</p></div>
     <div class="soon rv"><span>🎬</span><div><b>Primeras entregas: enero 2027</b><small>Las dinámicas arrancan el 1 de diciembre y los premios se entregan en los primeros 7 días del mes siguiente.</small></div></div>
     <div class="gnw rv" id="gnPub" hidden></div>
     <div class="car" hidden><div class="trackc" id="vids"></div></div>

@@ -4,6 +4,9 @@ import os
 os.environ.setdefault("MOCK_LLM", "1")
 os.environ["ADMIN_KEY"] = "clave-prueba"
 
+from datetime import date  # noqa: E402
+
+import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app import config, db, presupuesto, whatsapp  # noqa: E402
@@ -13,12 +16,26 @@ cli = TestClient(app)
 H = {"x-admin-key": "clave-prueba"}
 
 
+class _Hoy(date):
+    """El reporte de prueba es del 3 de diciembre de 2026: las cuentas de días se hacen con esa fecha."""
+    @classmethod
+    def today(cls):
+        return cls(2026, 12, 3)
+
+
+@pytest.fixture(autouse=True)
+def _fecha_fija(monkeypatch):
+    from app import herramientas
+    monkeypatch.setattr(herramientas, "date", _Hoy)
+    monkeypatch.setattr(presupuesto, "date", _Hoy)
+
+
 def preparar():
     presupuesto.iniciar()
     with db.conexion() as con:
         for t in ("viajes_semana", "conductores", "pagos", "ajustes", "avances", "sin_avisos"):
             con.execute(f"DELETE FROM {t}")
-        con.execute("INSERT INTO conductores(tel,nombre,alta) VALUES ('6642220001','LUIS SOTO', date('now','-20 days'))")
+        con.execute("INSERT INTO conductores(tel,nombre,alta) VALUES ('6642220001','LUIS SOTO', '2026-11-13')")
         con.execute("INSERT INTO viajes_semana(tel,corte,viajes,horas) VALUES ('6642220001','2026-12-02',50,8)")
 
 
