@@ -70,7 +70,8 @@ def _atender(ev: dict):
             whatsapp.enviar_texto(ev["tel"], buscar.texto_para_jesus(q))  # Jesús busca a alguien desde su WhatsApp
             return
         if buscar.es_jesus(ev["tel"]):
-            whatsapp.enviar_texto(ev["tel"], asesor.responder(ev["tel"], ev["texto"]))  # Jesús pide ayuda de soporte
+            for parte in asesor.responder(ev["tel"], ev["texto"]):  # Jesús pide ayuda: guía + mensaje para reenviar
+                whatsapp.enviar_texto(ev["tel"], parte)
             return
         if presupuesto.es_baja(ev["texto"]):
             presupuesto.dar_de_baja(ev["tel"])

@@ -53,14 +53,19 @@ def test_gaxi_ayuda_a_jesus_con_soporte_de_didi():
     try:
         whatsapp.ENVIADOS.clear()
         main._atender({"tel": "6641112233", "texto": "Me dice que la CURP ABCD740530HDFSNL01 ya está registrada, correo x@gmail.com"})
-        t = whatsapp.ENVIADOS[-1]["text"]["body"]
+        t, m = whatsapp.ENVIADOS[-2]["text"]["body"], whatsapp.ENVIADOS[-1]["text"]["body"]
         assert "Recuperar cuenta" in t or "recuperación de cuenta" in t
-        assert "CIUDAD" in t and "captura" in t
-        assert "ABCD740530HDFSNL01" not in t and "x@gmail.com" not in t and "No guardé la CURP" in t
+        assert "CIUDAD" in t and "captura" in t and "reenvíes" in t and asesor.SEP not in t
+        assert "ABCD740530HDFSNL01" not in t + m and "x@gmail.com" not in t + m and "No guardé la CURP" in t
+        # El segundo mensaje es para reenviarlo tal cual al conductor: sin CURP, sin ligas
+        assert m.startswith("Hola") and "Recuperar cuenta original" in m and "captura" in m
+        assert "CURP:" not in m and "http" not in m
         whatsapp.ENVIADOS.clear()
         main._atender({"tel": "6641112233", "texto": "ayuda"})
         assert "busca" in whatsapp.ENVIADOS[-1]["text"]["body"]
-        assert "999" in asesor.sin_ia("cuenta bloqueada")
+        assert "999" in asesor.sin_ia("cuenta bloqueada") and asesor.SEP in asesor.sin_ia("cuenta bloqueada")
+        assert asesor.partir("guía\n===MENSAJE===\nHola, tu CURP ABCD740530HDFSNL01")[1] == "Hola, tu CURP [CURP]"
+        assert len(asesor.partir("solo guía")) == 1
         assert "Cambiar canal" in asesor.sin_ia("no le llega el sms")
         # A un conductor no le contesta el modo asesor
         whatsapp.ENVIADOS.clear()
