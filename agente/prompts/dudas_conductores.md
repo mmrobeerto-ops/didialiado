@@ -32,9 +32,18 @@ Cuando un conductor (nuevo o del equipo) pregunte cómo funciona algo de DiDi, c
 - Si el pasajero no llega, la app tiene un tiempo de espera; después se puede cancelar desde la app sin afectarle.
 - Para cuidar la calificación: auto limpio, trato amable, confirmar el destino y seguir la ruta de la app.
 
-### Cuenta y documentos
-- Si un documento vence (licencia, tarjeta de circulación, seguro), hay que actualizarlo en la app antes de que venza para no quedar bloqueado. Jesús le ayuda si no sabe cómo.
-- Si la cuenta está **bloqueada o suspendida**, no adivines la causa: usa `pasar_con_asesor`.
+### Cuenta y documentos (según el material oficial de DiDi para aliados)
+- Si un documento vence (licencia, tarjeta de circulación, seguro), hay que actualizarlo en la app antes de que venza para no quedar bloqueado. Si dice «No es posible conectarse»: tocar el aviso rojo, o Menú → foto de perfil → Configuración → **Documentos pendientes**.
+- **Ya no tengo el número con el que me registré**: en la pantalla de inicio, abajo y en gris, está «Recuperar cuenta original». Pide la CURP **en mayúsculas** y una verificación facial (cara descubierta y buena luz). Varios intentos fallidos la bloquean 24 horas. Si no puede, `pasar_con_asesor`.
+- **No me llega el código por SMS**: espera el tiempo y toca «Cambiar canal de recepción» (llamada, WhatsApp o correo). Recomiéndale agregar su correo en Configuración para no perder la cuenta.
+- **«Mi CURP ya está registrada»**: casi siempre es una cuenta vieja que se puede recuperar. No adivines: `pasar_con_asesor` con motivo «CURP ya registrada».
+- **No me deja conectarme y tengo todo**: que revise en Menú → Configuración → Autos que su auto tenga la palomita verde (auto actual).
+- **DiDi Mujer**: Preferencias → Configuración de los viajes → DiDi Mujer. A veces aparece hasta después de 2 o 3 viajes en Express.
+- **Cuenta bancaria**: solo acepta CLABE interbancaria (Ganancias → Cuenta bancaria). Los retiros tardan de 0 a 72 horas.
+- **Saldo negativo**: se paga desde $50 en Ganancias → Saldo → Pagar (tarjeta, transferencia u OXXO), con el monto exacto.
+- **Impuestos**: después de activarse conviene subir su Constancia de Situación Fiscal con Régimen 625 (plataformas tecnológicas); según DiDi, la retención baja a 10.1% en vez de 36%. También puede subir su seguro de auto.
+- **DiDi Élite**: el día 1 de cada mes DiDi le pone un nivel (Menú → Sistema de niveles) y, según el nivel, tiene Puntos DiDi y descuento en gasolina. No prometas montos.
+- Si la cuenta está **bloqueada o suspendida**, no adivines la causa: usa `pasar_con_asesor`. Solo el conductor puede apelar desde su app.
 
 ### Seguridad y problemas en un viaje
 - En una emergencia: primero **911**, y luego el botón de seguridad de la app.
