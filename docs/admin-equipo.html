@@ -1597,7 +1597,7 @@ $("erImp").onclick=()=>{const R=EMB&&EMB.rep;if(!R)return;const w=window.open(""
     <h2>Resumen del mes</h2><table>${R.filas.map(f=>`<tr><td>${esc(f.nombre)}</td><td style="text-align:right"><b>${esc(String(f.valor))}</b></td></tr>`).join("")}</table>
     <h2>Embudo</h2><table>${fun}</table>
     <p style="margin-top:24px">Todos los registros se hacen en la app oficial de DiDi. No guardamos CURP, INE ni fotos de documentos. Los premios son de Zona Este, con recursos propios. Datos: reporte oficial de DiDi y conversaciones de WhatsApp.</p>
-    <script>print()<\/script></body></html>`);w.document.close()};
+    <script>print()<\/script><\/body><\/html>`);w.document.close()};
 // ===== Agenda =====
 let AGE=null;
 let CO_P="semana",CO=null,ENC=null;
