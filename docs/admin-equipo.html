@@ -227,6 +227,13 @@ table th{text-transform:uppercase;letter-spacing:.04em;font-size:11px;color:#667
 #agKpi{grid-template-columns:repeat(3,minmax(0,1fr))}
 button.emb-x{background:#fff;color:var(--tx2);border:1px solid var(--ln)}
 .emb-f{margin-top:16px;display:grid;gap:10px}
+.en-q{margin-top:18px}.en-q h4{margin:0 0 8px;font-size:15px}.en-q h4 small{font-weight:400;color:var(--tx2)}
+.en-r{display:grid;grid-template-columns:minmax(0,230px) 1fr 44px;gap:10px;align-items:center;margin:5px 0;font-size:14px}
+.en-b{background:#F5EDEB;border-radius:8px;height:20px;overflow:hidden}.en-b i{display:block;height:100%;background:var(--or,#FF5F14);border-radius:8px}
+.en-r b{text-align:right}
+.en-p{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.en-c{padding:10px 0;border-bottom:1px solid var(--ln)}.en-c small{color:var(--tx2)}
+@media(max-width:600px){.en-r{grid-template-columns:1fr 44px}.en-r .en-b{grid-column:1/-1;order:3}}
 .emb-st{display:grid;grid-template-columns:minmax(0,210px) 1fr;gap:12px;align-items:center}
 .emb-st small{font-weight:600;color:var(--tx2);font-size:13px;line-height:1.3}
 .emb-bw{background:#F5EDEB;border-radius:10px;height:34px;position:relative;overflow:hidden}
@@ -293,7 +300,7 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
       <div class="hact" id="hAct" hidden><span class="dt" id="hCorte"></span><label class="hbtn pri" for="xls" title="Excel Dashboard diario o Cálculo Recompensa semanal">⬆ Subir reporte de DiDi</label><button class="hbtn" id="salir2">Salir</button></div>
     </div>
     <div class="srch" id="srch" hidden><input id="qBus" type="search" autocomplete="off" placeholder="🔎 Buscar persona por nombre o celular (ej. Chacón o 6641…)" aria-label="Buscar persona por nombre o celular"><div class="busr" id="busR" hidden></div></div>
-    <nav class="sec" id="secs" hidden><button class="on" data-s="dia">Resumen y seguimiento</button><button data-s="bono">Bonos</button><button data-s="comp">Competencia</button><button data-s="gan">Ganadores</button><button data-s="prem">Premios</button><button data-s="resp">Respuestas</button><button data-s="sop">Soporte DiDi</button><button data-s="emb">Embudo y DiDi</button><button data-s="age">Agenda</button><button data-s="rec">Recordatorios</button><button data-s="cuentas">Cuentas</button><button data-s="fotos">Muro</button><button data-s="pres">Presupuesto</button></nav>
+    <nav class="sec" id="secs" hidden><button class="on" data-s="dia">Resumen y seguimiento</button><button data-s="bono">Bonos</button><button data-s="comp">Competencia</button><button data-s="gan">Ganadores</button><button data-s="prem">Premios</button><button data-s="resp">Respuestas</button><button data-s="sop">Soporte DiDi</button><button data-s="emb">Embudo y DiDi</button><button data-s="age">Agenda</button><button data-s="com">Grupo y encuesta</button><button data-s="rec">Recordatorios</button><button data-s="cuentas">Cuentas</button><button data-s="fotos">Muro</button><button data-s="pres">Presupuesto</button></nav>
   </div></header>
 <section class="hero" id="hero" hidden><div class="hw"><small id="hSal">Buen día</small><h1>Panel de operación</h1><p id="hSub">Aliado Autorizado DiDi · Zona Este, Tijuana</p></div></section>
 <div class="w">
@@ -513,6 +520,31 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
       </div>
     </div>
 
+    <div id="vCom" hidden>
+      <div class="box">
+        <b>💬 Mensaje para el grupo de choferes</b>
+        <p class="sub" style="margin-top:4px">Comparte cómo le fue al grupo para abrir la charla. Compara contra el periodo anterior y termina con una pregunta. Solo trae totales y nombre + inicial: nunca teléfonos, y respeta a quien se ocultó del podio.</p>
+        <div class="row" style="margin-top:10px;gap:6px" id="coPer"><button data-p="dia" class="l">Día</button><button data-p="semana">Semana</button><button data-p="mes" class="l">Mes</button></div>
+        <textarea id="coTxt" rows="12" style="width:100%;margin-top:12px;font:inherit;font-size:15px;padding:12px;border:1px solid var(--ln);border-radius:12px"></textarea>
+        <div class="row" style="margin-top:8px;gap:6px"><button id="coCop">📋 Copiar para el grupo</button><button class="emb-x" id="coOtra">🔄 Otra pregunta</button><span class="msg" id="coMsg" style="margin:0"></span></div>
+      </div>
+      <div class="box">
+        <b>📋 Encuesta para choferes</b>
+        <p class="sub" style="margin-top:4px">Pregunta cómo manejan, si tienen mecánico y contador de confianza y qué servicios les ayudarían. Con eso eliges qué premios y apoyos ofrecer. Comparte la liga en el grupo:</p>
+        <div class="row" style="margin-top:8px;gap:6px"><input id="enLiga" readonly value="https://didialiadotijuana.com/encuesta.html" style="flex:1;min-width:220px;font:inherit;padding:10px 12px;border:1px solid var(--ln);border-radius:10px"><button id="enCop">📋 Copiar invitación</button><span class="msg" id="enMsg" style="margin:0"></span></div>
+        <div class="exe" id="enKpi" style="margin-top:14px"></div>
+        <div id="enRes"></div>
+      </div>
+      <div class="box">
+        <b>🔧 Quieren que les recomiendes mecánico o contador</b>
+        <p class="sub" style="margin-top:4px">Dejaron su celular en la encuesta. Escríbeles con la recomendación.</p>
+        <div id="enAyuda"></div>
+      </div>
+      <div class="box">
+        <b>🗣️ Lo que nos escribieron</b>
+        <div id="enCom"></div>
+      </div>
+    </div>
     <div id="vAge" hidden>
       <div class="box">
         <b>📅 Agenda de la rutina diaria</b>
@@ -648,6 +680,8 @@ if(new URLSearchParams(location.search).has("demo")){(()=>{
     if(p.endsWith("/admin/reporte-didi"))return ok(D.repdidi);
     if(p.endsWith("/admin/campanas")&&m==="POST"){const b=JSON.parse(o.body);D.emb.campanas.campanas.push({id:++nid,nombre:b.nombre,palabra:b.palabra,gasto:b.gasto,prospectos:0,cuenta:0,primer_viaje:0,por_prospecto:null,por_conductor:null});D.emb.campanas.gasto+=b.gasto;return ok(D.emb.campanas)}
     if((x=p.match(/\/admin\/campanas\/(\d+)$/))){D.emb.campanas.campanas=D.emb.campanas.campanas.filter(c=>c.id!=x[1]);return ok(D.emb.campanas)}
+    if(p.endsWith("/admin/encuesta"))return ok(D.encuesta);
+    if(p.includes("/admin/grupo/metricas")){const per=new URL(u,location.href).searchParams.get("periodo");return ok(D.grupo[per])}
     if(p.endsWith("/admin/agenda")&&m==="GET")return ok(D.agenda);
     if(p.endsWith("/admin/agenda")&&m==="POST"){const b=JSON.parse(o.body),T={llamar:"Llamar",visita:"Visita",registro:"Registro en la app",seguimiento:"Seguimiento"};D.agenda.citas.push({id:++nid,nombre:b.nombre,tel:(b.tel||"").replace(/\D/g,""),cuando:b.cuando,cuando_dia:b.cuando.slice(0,10),tipo:b.tipo,tipo_nombre:T[b.tipo],nota:b.nota,hecho:null,vencida:false});D.agenda.citas.sort((a,c)=>a.cuando<c.cuando?-1:1);D.agenda.pendientes++;if(b.cuando.slice(0,10)===D.agenda.hoy)D.agenda.para_hoy++;return ok(D.agenda)}
     if((x=p.match(/\/admin\/agenda\/(\d+)\/hecho/))){const c=D.agenda.citas.find(y=>y.id==x[1]),un=u.includes("deshacer");if(c){c.hecho=un?null:Date.now()/1000;D.agenda.pendientes+=un?1:-1;if(c.vencida)D.agenda.vencidas+=un?1:-1;if(c.cuando_dia===D.agenda.hoy)D.agenda.para_hoy+=un?1:-1}return ok(D.agenda)}
@@ -1566,6 +1600,24 @@ $("erImp").onclick=()=>{const R=EMB&&EMB.rep;if(!R)return;const w=window.open(""
     <script>print()<\/script></body></html>`);w.document.close()};
 // ===== Agenda =====
 let AGE=null;
+let CO_P="semana",CO=null,ENC=null;
+async function verCom(){pedirGrupo(CO_P);const r=await fetch(API+"/admin/encuesta",{headers:H()});if(!r.ok){$("enRes").innerHTML=`<p class="empty">No hay conexión con el agente.</p>`;return}ENC=await r.json();pintarEnc()}
+async function pedirGrupo(p){CO_P=p;document.querySelectorAll("#coPer button").forEach(b=>b.className=b.dataset.p===p?"":"l");
+  const r=await fetch(API+"/admin/grupo/metricas?periodo="+p,{headers:H()});if(!r.ok){$("coTxt").value="No hay conexión con el agente.";return}
+  CO=await r.json();$("coTxt").value=CO.hay_datos?CO.texto:(p==="dia"?"Todavía no hay reporte del día. Súbelo en Resumen y seguimiento.":"Todavía no hay reportes semanales. Súbelos en Resumen y seguimiento.")}
+$("coPer").onclick=e=>{const b=e.target.closest("button[data-p]");if(b)pedirGrupo(b.dataset.p)};
+$("coOtra").onclick=()=>{if(!CO?.hay_datos)return;const q=CO.preguntas_charla,act=q.find(x=>$("coTxt").value.includes(x));let n=q[Math.floor(Math.random()*q.length)];if(n===act)n=q[(q.indexOf(n)+1)%q.length];
+  $("coTxt").value=act?$("coTxt").value.replace(act,n):$("coTxt").value+"\n\n💬 "+n};
+$("coCop").onclick=async()=>{await navigator.clipboard.writeText($("coTxt").value).catch(()=>{});$("coMsg").textContent="✓ Copiado. Pégalo en el grupo.";$("coMsg").className="msg ok";setTimeout(()=>$("coMsg").textContent="",4000)};
+$("enCop").onclick=async()=>{const t=`📋 *Encuesta Zona Este* 🧡\n\nQueremos saber cómo manejan y qué servicios les ayudarían: mecánico y contador de confianza, llantas, lavado, seguro… Con sus respuestas elegimos los próximos premios y apoyos.\n\nSon 2 minutos 👉 ${$("enLiga").value}\n\nNo pedimos CURP, INE ni datos de su cuenta de DiDi.`;
+  await navigator.clipboard.writeText(t).catch(()=>{});$("enMsg").textContent="✓ Copiada";$("enMsg").className="msg ok";setTimeout(()=>$("enMsg").textContent="",4000)};
+function pintarEnc(){const d=ENC;
+  $("enKpi").innerHTML=[["Respuestas",d.total],["Dejaron celular",d.con_celular],["Quieren recomendación",d.quieren_ayuda.length]].map(([t,v])=>`<div class="kpi"><small>${t}</small><b>${miles(v)}</b></div>`).join("");
+  $("enRes").innerHTML=d.total?d.preguntas.map(q=>{const mx=Math.max(1,...q.opciones.map(o=>o.n));return `<div class="en-q"><h4>${esc(q.titulo)} <small>· ${q.contestaron} contestaron${q.multi?" · hasta 3 opciones":""}</small></h4>${q.opciones.map(o=>`<div class="en-r"><span>${esc(o.opcion)}</span><div class="en-b"><i style="width:${o.n/mx*100}%"></i></div><b>${o.n}</b></div>`).join("")}</div>`}).join(""):`<p class="empty">Todavía no hay respuestas. Comparte la liga en el grupo.</p>`;
+  $("enAyuda").innerHTML=d.quieren_ayuda.map(x=>{const que=x.quiere==="Los dos"?"un mecánico y un contador":x.quiere==="Sí, mecánico"?"un mecánico":"un contador";
+    const t=`Hola ${nom(x.nombre||"").split(" ")[0]||""} 👋 Gracias por contestar la encuesta de Zona Este. Me pediste que te recomendara ${que} de confianza. Te paso los datos y el descuento que conseguimos para el equipo 🙌`;
+    return `<div class="en-p"><div><b>${esc(nom(x.nombre||"Sin nombre"))}</b> <span class="ch o">${esc(x.quiere)}</span>${x.es_conductor?"":" <span class=\"ch\">No está en el reporte</span>"}</div><a class="wa" target="_blank" rel="noopener" href="https://wa.me/52${esc(x.tel)}?text=${encodeURIComponent(t)}">WhatsApp</a></div>`}).join("")||`<p class="empty">Nadie lo ha pedido todavía.</p>`;
+  $("enCom").innerHTML=d.comentarios.map(c=>`<div class="en-c"><small>${esc(c.nombre)}</small><div>${esc(c.texto)}</div></div>`).join("")||`<p class="empty">Sin comentarios todavía.</p>`}
 async function verAge(){const r=await fetch(API+"/admin/agenda",{headers:H()});if(!r.ok){$("agLista").innerHTML=`<p class="empty">No hay conexión con el agente.</p>`;return}AGE=await r.json();pintarAge()}
 function pintarAge(){const d=AGE;if(!$("agDia").value)$("agDia").value=d.hoy;
   $("agKpi").innerHTML=[["Para hoy",d.para_hoy],["Vencidas",d.vencidas],["Pendientes",d.pendientes]].map(([t,v])=>`<div class="kpi"><small>${t}</small><b>${miles(v)}</b></div>`).join("");
@@ -1584,8 +1636,8 @@ $("agLista").onclick=async e=>{const b=e.target.closest("[data-agh],[data-agu],[
   else{if(!confirm("¿Borrar esta cita?"))return;r=await fetch(API+`/admin/agenda/${b.dataset.agb}`,{method:"DELETE",headers:H()})}
   if(r&&r.ok){AGE=await r.json();pintarAge()}};
 $("secs").onclick=e=>{const b=e.target.closest("button[data-s]");if(!b)return;[...$("secs").children].forEach(x=>x.classList.toggle("on",x===b));
-  const v=b.dataset.s;$("vDia").hidden=v!=="dia";$("vPrem").hidden=v!=="prem";$("vSop").hidden=v!=="sop";$("vEmb").hidden=v!=="emb";$("vAge").hidden=v!=="age";$("vComp").hidden=v!=="comp";$("vGan").hidden=v!=="gan";$("vBono").hidden=v!=="bono";$("vResp").hidden=v!=="resp";$("vCuentas").hidden=v!=="cuentas";$("vFotos").hidden=v!=="fotos";$("vPres").hidden=v!=="pres";$("vRec").hidden=v!=="rec";
-  if(v==="cuentas")cargarCuentas();if(v==="dia"){cargarDia();cargarControl()}if(v==="pres")cargarPres();if(v==="rec")cargarRec();if(v==="prem")verPrem();if(v==="resp")verResp();if(v==="bono")verBono();if(v==="comp")verComp();if(v==="gan")verGan();if(v==="sop")pintarSop();if(v==="emb")verEmb();if(v==="age")verAge()};
+  const v=b.dataset.s;$("vDia").hidden=v!=="dia";$("vPrem").hidden=v!=="prem";$("vSop").hidden=v!=="sop";$("vEmb").hidden=v!=="emb";$("vAge").hidden=v!=="age";$("vCom").hidden=v!=="com";$("vComp").hidden=v!=="comp";$("vGan").hidden=v!=="gan";$("vBono").hidden=v!=="bono";$("vResp").hidden=v!=="resp";$("vCuentas").hidden=v!=="cuentas";$("vFotos").hidden=v!=="fotos";$("vPres").hidden=v!=="pres";$("vRec").hidden=v!=="rec";
+  if(v==="cuentas")cargarCuentas();if(v==="dia"){cargarDia();cargarControl()}if(v==="pres")cargarPres();if(v==="rec")cargarRec();if(v==="prem")verPrem();if(v==="resp")verResp();if(v==="bono")verBono();if(v==="comp")verComp();if(v==="gan")verGan();if(v==="sop")pintarSop();if(v==="emb")verEmb();if(v==="age")verAge();if(v==="com")verCom()};
 if(KEY)cargar();
 </script>
 </body>

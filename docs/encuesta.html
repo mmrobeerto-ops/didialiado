@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encuesta para choferes · DiDi Aliado Autorizado · Zona Este</title>
+<meta name="description" content="Cuéntanos cómo manejas y qué servicios te ayudarían. Con tus respuestas armamos los premios y apoyos de Zona Este.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--or:#FF5F14;--or2:#e04e08;--lt:#F5EDEB;--tx:#1a1a1a;--tx2:#5f5f66;--ln:#e6dcd8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Outfit,system-ui,sans-serif;color:var(--tx);background:var(--lt);line-height:1.5}
+header{background:var(--or);color:#fff;padding:28px 18px 34px}
+header .in{max-width:680px;margin:0 auto}
+header a{color:#fff;text-decoration:none;font-weight:700;font-size:15px;opacity:.95}
+header h1{font-size:30px;line-height:1.15;margin:18px 0 8px}
+header p{margin:0;font-size:17px;opacity:.95}
+main{max-width:680px;margin:-18px auto 0;padding:0 14px 60px}
+.q{background:#fff;border-radius:18px;padding:18px 18px 14px;margin:0 0 14px;box-shadow:0 4px 18px rgba(0,0,0,.05)}
+.q h2{font-size:18px;margin:0 0 4px}
+fieldset.q{min-width:0}.q legend{float:left;width:100%;padding:0}.q legend+small{clear:both}
+.q small{color:var(--tx2);display:block;margin-bottom:10px}
+.ops{display:flex;flex-wrap:wrap;gap:8px}
+.ops label{position:relative}
+.ops input{position:absolute;opacity:0;pointer-events:none}
+.ops span{display:inline-block;padding:9px 14px;border:1.5px solid var(--ln);border-radius:999px;font-size:15px;cursor:pointer;background:#fff;transition:.15s}
+.ops input:checked+span{background:var(--or);border-color:var(--or);color:#fff;font-weight:600}
+.ops input:focus-visible+span{outline:3px solid #ffb38a}
+textarea,input[type=text],input[type=tel]{width:100%;font:inherit;font-size:16px;padding:11px 13px;border:1.5px solid var(--ln);border-radius:12px;background:#fff}
+textarea{min-height:90px;resize:vertical}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.dos{grid-template-columns:1fr}header h1{font-size:26px}}
+.nota{font-size:14px;color:var(--tx2);margin:10px 0 0}
+button{width:100%;font:inherit;font-size:18px;font-weight:700;color:#fff;background:var(--or);border:0;border-radius:14px;padding:15px;cursor:pointer}
+button:disabled{opacity:.6}
+#msg{text-align:center;margin:12px 0 0;font-weight:600}
+#msg.err{color:#b42318}
+.gracias{background:#fff;border-radius:18px;padding:28px 20px;text-align:center}
+.gracias h2{font-size:26px;margin:0 0 8px}
+.gracias a{display:inline-block;margin-top:14px;background:#25D366;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:12px}
+footer{text-align:center;color:var(--tx2);font-size:14px;padding:0 16px 30px}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <a href="/">← DiDi Aliado Autorizado · Zona Este</a>
+  <h1>Queremos conocerte mejor 🧡</h1>
+  <p>Son 2 minutos. Con tus respuestas elegimos los premios y los apoyos que vamos a ofrecer: mecánicos, contadores y otros servicios de confianza con descuento.</p>
+</div></header>
+<main>
+<form id="f" novalidate>
+  <div id="qs"></div>
+  <div class="q">
+    <h2>¿Algo más que quieras contarnos?</h2>
+    <small>Opcional. Ideas, quejas o lo que te gustaría que hiciéramos.</small>
+    <textarea id="com" maxlength="400" placeholder="Escribe aquí…"></textarea>
+  </div>
+  <div class="q">
+    <h2>Tus datos (opcional)</h2>
+    <small>Déjalos si quieres que te contactemos con un mecánico o contador, o para avisarte de los nuevos premios.</small>
+    <div class="dos">
+      <input type="text" id="nom" maxlength="60" placeholder="Tu nombre" autocomplete="name">
+      <input type="tel" id="tel" maxlength="14" placeholder="Celular (10 dígitos)" inputmode="numeric" autocomplete="tel">
+    </div>
+    <p class="nota">No pedimos CURP, INE ni datos de tu cuenta de DiDi. Usamos tus respuestas solo para mejorar los apoyos de Zona Este. <a href="privacidad.html">Aviso de privacidad</a>.</p>
+  </div>
+  <button type="submit" id="env">Enviar mis respuestas</button>
+  <p id="msg" role="status"></p>
+</form>
+<div class="gracias" id="ok" hidden>
+  <h2>¡Gracias! 🙌</h2>
+  <p>Ya tenemos tus respuestas. Pronto compartimos en el grupo los resultados y los nuevos premios.</p>
+  <a href="https://wa.me/526631485878?text=Hola%20Gaxi%2C%20ya%20contest%C3%A9%20la%20encuesta" target="_blank" rel="noopener">Escríbele a Gaxi</a>
+</div>
+</main>
+<footer>DiDi Aliado Autorizado · Zona Este, Tijuana. Los premios son de Zona Este, no promociones de DiDi.</footer>
+<script>
+const Q=[
+ ["dias","¿Cuántos días a la semana manejas?",0,["1 o 2","3 o 4","5 o 6","Los 7"]],
+ ["horario","¿En qué horario manejas?",1,["Mañana","Tarde","Tarde-noche","Noche / madrugada"]],
+ ["mecanico","¿Tienes mecánico de confianza?",0,["Sí","No","Tengo, pero me sale caro"]],
+ ["contador","¿Tienes contador o alguien que te ayude con el SAT?",0,["Sí","No","No sé si lo necesito"]],
+ ["servicios","¿Qué servicios te ayudarían más?",1,["Afinación y servicio","Llantas y alineación","Lavado y detallado","Contador y declaraciones SAT","Seguro de auto","Refacciones con descuento","Gasolina","Consulta médica","Asesoría de tránsito o legal","Apoyo para comprar o rentar auto"]],
+ ["premio","¿Qué premio te motivaría más?",0,["Afinación o servicio pagado","Llantas","Lavado y detallado","Vales de gasolina","Declaración del SAT pagada","Accesorios para el auto","Descuento en seguro"]],
+ ["dificil","¿Qué es lo más difícil de manejar hoy?",1,["Pocos viajes","Gasolina cara","Inseguridad","Tarifas bajas","Cancelaciones","Mantenimiento del auto","Impuestos y papeleo"]],
+ ["ayuda","¿Quieres que te recomendemos uno de confianza con descuento?",0,["Sí, mecánico","Sí, contador","Los dos","Por ahora no"]]];
+const $=id=>document.getElementById(id),esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+$("qs").innerHTML=Q.map(([k,t,m,o])=>`<fieldset class="q" style="border:0"><legend><h2>${t}</h2></legend><small>${m?"Elige hasta 3":"Elige una"}</small><div class="ops">${o.map(x=>`<label><input type="${m?"checkbox":"radio"}" name="${k}" value="${esc(x)}"><span>${esc(x)}</span></label>`).join("")}</div></fieldset>`).join("");
+document.querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=()=>{const g=document.querySelectorAll(`input[name="${c.name}"]:checked`);if(g.length>3){c.checked=false}});
+const API=/(^|\.)didialiadotijuana\.com$/.test(location.hostname)?location.origin:"";
+$("f").onsubmit=async e=>{e.preventDefault();const m=$("msg");m.className="";
+  const r={};Q.forEach(([k,,multi])=>{const v=[...document.querySelectorAll(`input[name="${k}"]:checked`)].map(x=>x.value);if(v.length)r[k]=multi?v:v[0]});
+  if(Object.keys(r).length<3){m.textContent="Contesta al menos 3 preguntas 🙏";m.className="err";return}
+  const tel=$("tel").value.replace(/\D/g,"");if(tel&&tel.length!==10){m.textContent="El celular debe tener 10 dígitos";m.className="err";return}
+  $("env").disabled=true;m.textContent="Enviando…";
+  try{if(!API)throw new Error("demo");
+    const x=await fetch(API+"/api/encuesta",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({respuestas:r,comentario:$("com").value,nombre:$("nom").value,tel})});
+    if(!x.ok&&x.status!==429)throw new Error((await x.json().catch(()=>({}))).detail||"error")}
+  catch(err){if(err.message!=="demo"){m.textContent="No se pudo enviar. Intenta de nuevo o escríbele a Gaxi.";m.className="err";$("env").disabled=false;return}}
+  $("f").hidden=true;$("ok").hidden=false;scrollTo({top:0,behavior:"smooth"})};
+</script>
+</body>
+</html>
