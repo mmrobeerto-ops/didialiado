@@ -1364,8 +1364,9 @@ let PL=null;
 const PL_ST={APPROVED:["sigue","✓ Aprobada: Gaxi ya la usa"],PENDING:["pendiente","⏳ En revisión de Meta"],IN_APPEAL:["pendiente","⏳ En apelación"],
   REJECTED:["no","✕ Rechazada"],PAUSED:["no","Pausada por Meta"],DISABLED:["no","Desactivada por Meta"],NO_EXISTE:["","No creada todavía"]};
 async function cargarPl(forzar){const r=await fetch(API+"/admin/plantillas",{headers:H()});if(!r.ok){$("plBox").hidden=true;return}PL=await r.json();pintarPl()}
-function pintarPl(){const P=PL,falta=P.plantillas.some(t=>t.status!=="APPROVED");$("plBox").hidden=!(QUIEN==="zoe"||falta);
+function pintarPl(){const P=PL,falta=P.plantillas.some(t=>t.status!=="APPROVED");$("plBox").hidden=!(QUIEN==="zoe"||falta||P.avisos_fallidos>0);
   let h="";
+  if(P.avisos_fallidos>0)h+=`<p class="msg err">⚠️ En los últimos 7 días, <b>${P.avisos_fallidos} aviso(s) a Jesús no llegaron</b>. WhatsApp solo deja mandarle un mensaje libre si él le escribió al 663 148 5878 en las últimas 24 h. Para que le lleguen siempre, crea y espera la aprobación de <b>«Aviso a Jesús: Gaxi atiende a un cliente»</b> y <b>«Aviso a Jesús: pasar con asesor»</b> aquí abajo.</p>`;
   if(!P.conectado)h+=`<p class="msg err">Gaxi todavía no tiene WhatsApp conectado en el servidor (falta WA_TOKEN).</p>`;
   else if(P.necesita_waba&&!P.waba_id)h+=`<div style="margin-top:12px;background:#F9FAFB;border:1px solid var(--ln);border-radius:12px;padding:12px">
     <b style="font-size:14px">Paso 1 · ID de la cuenta de WhatsApp Business</b>

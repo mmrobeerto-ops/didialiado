@@ -77,6 +77,7 @@ def eventos(payload: dict):
     """Convierte el webhook en eventos simples.
     - {"tipo": "mensaje", "id", "tel", "nombre", "texto"}
     - {"tipo": "eco_asesor", "tel"}  -> Jesús contestó desde su app (Coexistence): el agente se pausa en ese chat.
+    - {"tipo": "estado_fallido", "tel", "codigo", "detalle"} -> Meta no pudo entregar un mensaje nuestro.
     """
     for entry in payload.get("entry", []):
         for change in entry.get("changes", []):
@@ -87,6 +88,12 @@ def eventos(payload: dict):
                     yield {"tipo": "eco_asesor", "tel": str(m.get("to", ""))[-10:],
                            "texto": (m.get("text") or {}).get("body", "")}
                 continue
+            for st in v.get("statuses", []):  # Meta avisa si un mensaje nuestro no se pudo entregar
+                if st.get("status") == "failed":
+                    err = (st.get("errors") or [{}])[0]
+                    yield {"tipo": "estado_fallido", "tel": str(st.get("recipient_id", ""))[-10:],
+                           "codigo": str(err.get("code", "")),
+                           "detalle": str(err.get("title") or err.get("message") or "")[:200]}
             nombres = {c.get("wa_id"): c.get("profile", {}).get("name", "") for c in v.get("contacts", [])}
             for m in v.get("messages", []):
                 tipo = m.get("type")
