@@ -6,6 +6,7 @@ import hmac
 import logging
 import os
 import tempfile
+import threading
 import time
 
 from fastapi import BackgroundTasks, FastAPI, File, Header, HTTPException, Request, UploadFile
@@ -66,7 +67,23 @@ def verificar(request: Request):
     raise HTTPException(403, "Token de verificación inválido")
 
 
+_CANDADOS: dict[str, threading.Lock] = {}
+_CANDADOS_LOCK = threading.Lock()
+
+
+def _candado(tel: str) -> threading.Lock:
+    with _CANDADOS_LOCK:
+        return _CANDADOS.setdefault(tel, threading.Lock())
+
+
 def _atender(ev: dict):
+    """Atiende un mensaje a la vez por número: si la persona manda dos mensajes seguidos, el segundo espera a que
+    termine el primero y ya ve la respuesta en el historial (así Gaxi no saluda dos veces)."""
+    with _candado(ev.get("tel", "")):
+        _atender_uno(ev)
+
+
+def _atender_uno(ev: dict):
     try:
         if buscar.es_jesus(ev["tel"]) and (q := buscar.pedido(ev["texto"])):
             whatsapp.enviar_texto(ev["tel"], buscar.texto_para_jesus(q))  # Jesús busca a alguien desde su WhatsApp
@@ -91,20 +108,32 @@ def _atender(ev: dict):
             db.guardar_mensaje(ev["tel"], "assistant", resp)
             whatsapp.enviar_texto(ev["tel"], resp)
             return
+        try:  # avisa a Jesús de cada plática nueva, también si el chat está en pausa porque él lo atiende
+            from . import herramientas
+            herramientas.avisar_nuevo_cliente(ev["tel"], ev.get("nombre", ""), ev["texto"], ev.get("anuncio", ""),
+                                              en_pausa=db.en_pausa(ev["tel"]))
+        except Exception:  # el aviso nunca debe impedir que Gaxi conteste
+            log.exception("No se pudo avisar a Jesús del cliente %s", ev.get("tel"))
         if db.en_pausa(ev["tel"]):
             log.info("Chat %s en pausa (lo atiende Jesús)", ev["tel"])
             db.guardar_mensaje(ev["tel"], "user", ev["texto"])
             return
-        try:
-            from . import herramientas
-            herramientas.avisar_nuevo_cliente(ev["tel"], ev.get("nombre", ""), ev["texto"], ev.get("anuncio", ""))
-        except Exception:  # el aviso nunca debe impedir que Gaxi conteste
-            log.exception("No se pudo avisar a Jesús del cliente %s", ev.get("tel"))
         texto = agente.responder(ev["tel"], ev["texto"], ev.get("nombre", ""))
         if texto:
             whatsapp.enviar_texto(ev["tel"], texto)
     except Exception:  # nunca tirar el webhook
         log.exception("Error atendiendo mensaje de %s", ev.get("tel"))
+
+
+def _aviso_no_entregado(ev: dict):
+    """Si Meta no entregó un aviso a Jesús, lo anota para que el panel lo muestre. El caso típico es el código
+    131047: Jesús no le ha escrito al número del negocio en 24 h y la plantilla de aviso todavía no está aprobada."""
+    if not (CFG.asesor_tel and ev.get("tel") and ev["tel"][-10:] == CFG.asesor_tel[-10:]):
+        return
+    log.warning("Meta no entregó un aviso a Jesús: %s %s", ev.get("codigo"), ev.get("detalle"))
+    with db.conexion() as con:
+        con.execute("INSERT INTO avisos_fallidos(ts,codigo,detalle) VALUES (?,?,?)",
+                    (time.time(), ev.get("codigo", ""), ev.get("detalle", "")))
 
 
 FIRMA_SEGUIMIENTO = "Soy Jesús de Zona Este, tu aliado de DiDi"
@@ -139,6 +168,8 @@ async def recibir(request: Request, tareas: BackgroundTasks, x_hub_signature_256
             else:
                 # Jesús contestó desde su WhatsApp Business: el agente deja de responder en ese chat
                 db.pausar(ev["tel"], CFG.horas_pausa, "Jesús respondió desde la app")
+        elif ev["tipo"] == "estado_fallido":
+            _aviso_no_entregado(ev)
         elif ev["tipo"] == "mensaje" and ev.get("id") and not db.ya_procesado(ev["id"]):
             tareas.add_task(_atender, ev)  # responder rápido 200 a Meta y contestar en segundo plano
     return {"ok": True}

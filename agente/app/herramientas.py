@@ -302,9 +302,10 @@ def _quien_es(tel: str) -> str:
     return "Cliente nuevo"
 
 
-def avisar_nuevo_cliente(tel: str, nombre: str, texto: str, anuncio: str = "") -> bool:
-    """Avisa a Jesús que Gaxi empezó a atender a alguien: la primera vez que escribe o cuando vuelve a escribir
-    después de HORAS_NUEVA_PLATICA sin mensajes. Se llama antes de guardar el mensaje de la persona."""
+def avisar_nuevo_cliente(tel: str, nombre: str, texto: str, anuncio: str = "", en_pausa: bool = False) -> bool:
+    """Avisa a Jesús de cada plática nueva: la primera vez que alguien escribe o cuando vuelve a escribir después
+    de HORAS_NUEVA_PLATICA sin mensajes. Si el chat está en pausa (Jesús ya lo atiende), el aviso dice que la
+    persona volvió a escribir y que Gaxi no le va a contestar. Se llama antes de guardar el mensaje de la persona."""
     if not (CFG.aviso_nuevo_cliente and CFG.asesor_tel):
         return False
     from .buscar import es_jesus
@@ -316,15 +317,18 @@ def avisar_nuevo_cliente(tel: str, nombre: str, texto: str, anuncio: str = "") -
     quien = _quien_es(tel)
     dijo = " ".join((texto or "").split())[:200]
     origen = f"Anuncio: {anuncio}" if anuncio else "Escribió directo"
-    detalle = " · ".join(x for x in [nombre.strip() if nombre else "", quien, origen, f"Dijo: {dijo}"] if x)
+    detalle = " · ".join(x for x in ["Lo atiendes tú, Gaxi no le contesta" if en_pausa else "",
+                                       nombre.strip() if nombre else "", quien, origen, f"Dijo: {dijo}"] if x)
     from . import plantillas
     plantilla = plantillas.activa("aviso_cliente")
     if plantilla and whatsapp.enviar_plantilla(CFG.asesor_tel, plantilla, [tel, detalle[:500]]):
         return True
-    lineas = ["🟢 Gaxi está atendiendo a un cliente", f"Cel: {tel}"]
+    lineas = ["🟡 Te volvió a escribir un cliente que atiendes tú (Gaxi no le contesta)" if en_pausa
+              else "🟢 Gaxi está atendiendo a un cliente", f"Cel: {tel}"]
     if nombre and nombre.strip():
         lineas.append(f"Nombre en WhatsApp: {nombre.strip()}")
     lineas += [quien, origen, f"Dijo: {dijo}", "",
+               "Contéstale desde la app del 663 148 5878." if en_pausa else
                "Si quieres tomar la plática, contéstale desde la app del 663 148 5878 y Gaxi se hace a un lado."]
     return whatsapp.enviar_texto(CFG.asesor_tel, "\n".join(lineas))
 

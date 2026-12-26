@@ -211,3 +211,39 @@ def test_zoe_trae_la_guia_de_dudas_de_conductores():
     assert "## Dudas de conductores" in p and "Retos y bonos" in p
     assert p.index("## Dudas de conductores") < p.index("Hoy es ") and "{fecha_hoy}" not in p
     assert "DiDi Aliado Autorizado · Zona Este" in p
+
+
+def test_avisa_a_jesus_aunque_el_chat_este_en_pausa_y_anota_avisos_que_no_llegaron():
+    from app import config, db as _db, plantillas
+    object.__setattr__(config.CFG, "asesor_tel", "6640009911")
+    object.__setattr__(config.CFG, "plantilla_cliente", "")
+    try:
+        whatsapp.ENVIADOS.clear()
+        _db.pausar("6640007731", 12, "Jesús respondió desde la app")
+        cli.post("/webhook", json=webhook("6640007731", "Hola, sigo interesado", "pausa1"))
+        avisos = [m for m in whatsapp.ENVIADOS if m["to"].endswith("6640009911")]
+        assert len(avisos) == 1 and "Te volvió a escribir" in avisos[0]["text"]["body"]
+        # Gaxi no le contesta al cliente mientras Jesús lo atiende
+        assert not [m for m in whatsapp.ENVIADOS if m["to"].endswith("6640007731")]
+        # Meta avisa que no pudo entregar el aviso a Jesús (fuera de la ventana de 24 h)
+        estado = {"entry": [{"changes": [{"field": "messages", "value": {"statuses": [{
+            "id": "wamid.x", "status": "failed", "recipient_id": "5216640009911",
+            "errors": [{"code": 131047, "title": "Re-engagement message"}]}]}}]}]}
+        antes = plantillas._avisos_fallidos()
+        cli.post("/webhook", json=estado)
+        assert plantillas._avisos_fallidos() == antes + 1
+        # Un mensaje fallido a otro número no se cuenta como aviso a Jesús
+        estado["entry"][0]["changes"][0]["value"]["statuses"][0]["recipient_id"] = "5216640001234"
+        cli.post("/webhook", json=estado)
+        assert plantillas._avisos_fallidos() == antes + 1
+    finally:
+        object.__setattr__(config.CFG, "asesor_tel", "")
+
+
+def test_gaxi_explica_antes_de_preguntar_y_sabe_lo_de_renta_y_anuencia():
+    from app import agente
+    p = agente._sistema("6640000002", "")
+    assert "Explica antes de pedir datos" in p and "Saluda una sola vez" in p
+    assert "$2,300 a $3,200" in p and "fronterizas o nacionales" in p and "no son obligatorios" in p
+    assert "Jesús te escribe mañana a partir de las 9:00 am" in p
+    assert p.index("## Dudas de conductores") < p.index("Hoy es ")

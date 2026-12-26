@@ -13,13 +13,13 @@ log = logging.getLogger("agente")
 _PROMPTS = Path(__file__).resolve().parent.parent / "prompts"
 PROMPT = (_PROMPTS / "sistema.md").read_text(encoding="utf-8")
 if (_PROMPTS / "dudas_conductores.md").exists():  # guía de dudas de la app; Jesús la puede ir completando
-    PROMPT = PROMPT.replace("\nHoy es {fecha_hoy}.", "\n" + (_PROMPTS / "dudas_conductores.md").read_text(encoding="utf-8")
-                            + "\nHoy es {fecha_hoy}.")
+    PROMPT = PROMPT.replace("\nHoy es {fecha_hoy}", "\n" + (_PROMPTS / "dudas_conductores.md").read_text(encoding="utf-8")
+                            + "\nHoy es {fecha_hoy}")
 MAX_VUELTAS = 5  # máximo de llamadas a herramientas por mensaje
 
 
 def _sistema(tel: str, nombre_wa: str) -> str:
-    hoy = datetime.now(ZoneInfo(CFG.tz)).strftime("%A %d de %B de %Y")
+    hoy = datetime.now(ZoneInfo(CFG.tz)).strftime("%A %d de %B de %Y, %H:%M")
     extra = f"\n\nEl número de quien escribe termina en {tel[-4:]}."
     if nombre_wa:
         extra += f" Su nombre en WhatsApp es «{nombre_wa}» (confírmalo antes de usarlo)."

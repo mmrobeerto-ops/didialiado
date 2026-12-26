@@ -18,6 +18,8 @@ CREATE TABLE IF NOT EXISTS interesados (
 CREATE TABLE IF NOT EXISTS induccion (
   id INTEGER PRIMARY KEY AUTOINCREMENT, tel TEXT, nombre TEXT, preferencia TEXT, creado REAL);
 CREATE TABLE IF NOT EXISTS pausas (tel TEXT PRIMARY KEY, hasta REAL, motivo TEXT);
+-- Mensajes a Jesús que Meta no entregó (por ejemplo, fuera de la ventana de 24 h sin plantilla aprobada)
+CREATE TABLE IF NOT EXISTS avisos_fallidos (id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, codigo TEXT, detalle TEXT);
 CREATE TABLE IF NOT EXISTS escalamientos (
   id INTEGER PRIMARY KEY AUTOINCREMENT, tel TEXT, motivo TEXT, creado REAL, atendido INTEGER DEFAULT 0);
 -- Conductores tal como vienen del reporte de DiDi (sin CURP)

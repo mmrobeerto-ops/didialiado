@@ -163,11 +163,24 @@ def crear(clave: str) -> dict:
 
 
 # ---------- rutas ----------
+def _avisos_fallidos(dias: int = 7) -> int:
+    """Avisos a Jesús que Meta no entregó en los últimos días (casi siempre por la ventana de 24 h)."""
+    from . import db
+    import time
+    try:
+        with db.conexion() as con:
+            f = con.execute("SELECT COUNT(*) AS n FROM avisos_fallidos WHERE ts > ?", (time.time() - dias * 86400,)).fetchone()
+        return int(f["n"]) if f else 0
+    except Exception:
+        return 0
+
+
 @router.get("/admin/plantillas")
 def ver(x_admin_key: str | None = Header(default=None)):
     _admin(x_admin_key)
     return {"proveedor": CFG.wa_provider, "conectado": bool(CFG.wa_token), "waba_id": waba_id(),
             "necesita_waba": CFG.wa_provider != "360dialog",
+            "avisos_fallidos": _avisos_fallidos(),
             "plantillas": [{**estado(k, forzar=True), "titulo": p["titulo"], "cuerpo": p["cuerpo"], "categoria": p["categoria"]}
                            for k, p in PLANTILLAS.items()]}
 
