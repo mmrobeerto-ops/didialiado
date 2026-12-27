@@ -1,5 +1,6 @@
 """El agente: arma el contexto, llama a Claude con herramientas y devuelve la respuesta."""
 import json
+import time
 import re
 import logging
 from datetime import datetime
@@ -68,20 +69,60 @@ def sin_liga(texto: str) -> str:
 def responder(tel: str, texto: str, nombre_wa: str = "") -> str:
     """Devuelve el texto a enviar. Guarda el historial (solo texto) en la base."""
     db.guardar_mensaje(tel, "user", texto)
-    mensajes = db.historial(tel, CFG.historial_max)
-    if mensajes and mensajes[0]["role"] != "user":  # la API exige empezar con el usuario
-        mensajes = mensajes[1:]
+    mensajes = _ordenar(db.historial(tel, CFG.historial_max))
 
     if CFG.mock_llm:
         respuesta = sin_liga(_simulado(tel, texto))
         db.guardar_mensaje(tel, "assistant", respuesta)
         return respuesta
 
+    try:
+        respuesta = _con_la_ia(tel, nombre_wa, mensajes)
+    except Exception:  # sin esto la persona se queda sin respuesta y nadie se entera
+        log.exception("Gaxi no pudo contestar a %s", tel)
+        respuesta = ""
+        try:
+            herramientas.pasar_con_asesor(tel, "Gaxi tuvo un error al contestar: contéstale tú")
+        except Exception:
+            log.exception("Tampoco se pudo avisar a Jesús del error con %s", tel)
+        respuesta = "¡Hola! Ya le pasé tu mensaje a Jesús, de nuestro equipo, y en cuanto pueda te escribe 🙌"
+        db.guardar_mensaje(tel, "assistant", respuesta)
+        return respuesta
+    respuesta = sin_liga(respuesta)
+    db.guardar_mensaje(tel, "assistant", respuesta)
+    return respuesta
+
+
+def _ordenar(mensajes: list[dict]) -> list[dict]:
+    """La API exige que la plática empiece con la persona. Además junta mensajes seguidos del mismo lado
+    (pasa cuando alguien manda dos mensajes rápido y se contestaron por separado)."""
+    while mensajes and mensajes[0]["role"] != "user":
+        mensajes = mensajes[1:]
+    out: list[dict] = []
+    for m in mensajes:
+        if out and out[-1]["role"] == m["role"] and isinstance(out[-1]["content"], str) and isinstance(m["content"], str):
+            out[-1] = {"role": m["role"], "content": out[-1]["content"] + "\n\n" + m["content"]}
+        else:
+            out.append(dict(m))
+    return out
+
+
+def _crear(cliente, **kw):
+    """Llama a la IA; si falla por algo pasajero (red, saturación), reintenta una vez."""
+    try:
+        return cliente.messages.create(**kw)
+    except Exception as e:
+        log.warning("La IA falló (%s), reintento en 3 s", type(e).__name__)
+        time.sleep(3)
+        return cliente.messages.create(**kw)
+
+
+def _con_la_ia(tel: str, nombre_wa: str, mensajes: list[dict]) -> str:
     cliente, sistema = _cliente(), _sistema(tel, nombre_wa)
     respuesta = ""
     for _ in range(MAX_VUELTAS):
-        r = cliente.messages.create(model=CFG.model, max_tokens=600, system=sistema,
-                                    tools=herramientas.SCHEMAS, messages=mensajes)
+        r = _crear(cliente, model=CFG.model, max_tokens=600, system=sistema,
+                   tools=herramientas.SCHEMAS, messages=mensajes)
         textos = [b.text for b in r.content if b.type == "text"]
         usos = [b for b in r.content if b.type == "tool_use"]
         if not usos:
@@ -97,8 +138,6 @@ def responder(tel: str, texto: str, nombre_wa: str = "") -> str:
     if not respuesta:
         respuesta = "Déjame pasarle tu mensaje a Jesús para que te ayude directamente 🙌"
         herramientas.pasar_con_asesor(tel, "El agente no pudo resolver la conversación")
-    respuesta = sin_liga(respuesta)
-    db.guardar_mensaje(tel, "assistant", respuesta)
     return respuesta
 
 

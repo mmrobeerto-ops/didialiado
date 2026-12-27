@@ -247,3 +247,68 @@ def test_gaxi_explica_antes_de_preguntar_y_sabe_lo_de_renta_y_anuencia():
     assert "$2,300 a $3,200" in p and "fronterizas o nacionales" in p and "no son obligatorios" in p
     assert "Jesús te escribe mañana a partir de las 9:00 am" in p
     assert p.index("## Dudas de conductores") < p.index("Hoy es ")
+
+
+def test_si_la_ia_falla_el_cliente_recibe_respuesta_y_jesus_queda_avisado(monkeypatch):
+    from app import agente, config, db as _db
+    object.__setattr__(config.CFG, "mock_llm", False)
+    monkeypatch.setattr(agente.time, "sleep", lambda s: None)
+    llamadas = []
+
+    class Roto:
+        class messages:
+            @staticmethod
+            def create(**kw):
+                llamadas.append(kw)
+                raise RuntimeError("API caída")
+
+    monkeypatch.setattr(agente, "_cliente", lambda: Roto)
+    try:
+        tel = "6640007741"
+        _db.guardar_mensaje(tel, "assistant", "Hola, soy Gaxi")
+        _db.guardar_mensaje(tel, "assistant", "¿Tienes auto?")
+        r = agente.responder(tel, "Hola Gaxi, quiero información")
+        assert "Jesús" in r and len(llamadas) == 2  # reintentó una vez
+        assert llamadas[0]["messages"][0]["role"] == "user"  # nunca empieza con Gaxi
+        assert _db.en_pausa(tel)  # Jesús quedó avisado y lo atiende él
+    finally:
+        object.__setattr__(config.CFG, "mock_llm", True)
+
+
+def test_ordenar_junta_mensajes_seguidos_del_mismo_lado():
+    from app import agente
+    m = agente._ordenar([{"role": "assistant", "content": "a"}, {"role": "user", "content": "Vivo en el Pípila"},
+                         {"role": "user", "content": "Tijuana"}, {"role": "assistant", "content": "x"},
+                         {"role": "assistant", "content": "y"}, {"role": "user", "content": "hola"}])
+    assert [x["role"] for x in m] == ["user", "assistant", "user"]
+    assert m[0]["content"] == "Vivo en el Pípila\n\nTijuana"
+
+
+def test_lista_de_espera_pide_curp_valida_y_aparece_en_el_panel():
+    from app import herramientas
+    tel = "6640007751"
+    # Sin apellido o con CURP mal escrita no se anota
+    r = herramientas.ejecutar("anotar_lista_espera", tel, {"nombre_completo": "Yazmín", "curp": "GOMY950312MBCRRZ09",
+                                                            "zona": "Tijuana, El Pípila", "transmision": "ambos", "licencia": "si"})
+    assert r["ok"] is False and r["falta"] == "nombre_completo"
+    r = herramientas.ejecutar("anotar_lista_espera", tel, {"nombre_completo": "Yazmín Gómez Ruiz", "curp": "ABC123",
+                                                            "zona": "Tijuana, El Pípila", "transmision": "ambos", "licencia": "si"})
+    assert r["ok"] is False and r["falta"] == "curp"
+    r = herramientas.ejecutar("anotar_lista_espera", tel, {"nombre_completo": "yazmín gómez ruiz", "curp": "gomy950312mbcrrz09",
+                                                            "zona": "Tijuana, El Pípila", "transmision": "estandar", "licencia": "si",
+                                                            "notas": "Puede en las tardes"})
+    assert r["ok"] is True and r["lugar"] >= 1
+    clave = {"x-admin-key": "clave-prueba"}
+    d = cli.get("/admin/espera", headers=clave).json()
+    f = next(x for x in d["lista"] if x["tel"] == tel)
+    assert f["nombre"] == "Yazmín Gómez Ruiz" and f["curp"] == "GOMY950312MBCRRZ09" and f["transmision_txt"] == "Estándar"
+    d = cli.post(f"/admin/espera/{tel}", headers=clave, json={"estatus": "asignado"}).json()
+    assert next(x for x in d["lista"] if x["tel"] == tel)["estatus"] == "asignado"
+    assert cli.get("/admin/espera").status_code == 401
+
+
+def test_gaxi_solo_pide_curp_para_la_lista_de_espera():
+    from app import agente
+    p = agente._sistema("6640000003", "")
+    assert "## Lista de espera de autos" in p and "La CURP solo se pide para la lista de espera" in p
+    assert any(s["name"] == "anotar_lista_espera" for s in agente.herramientas.SCHEMAS)

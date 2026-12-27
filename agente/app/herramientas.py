@@ -43,6 +43,16 @@ SCHEMAS = [
          "notas": {"type": "string", "description": "Datos útiles: modelo del auto, si ya manejó en otra app, cuenta inactiva, horario preferido"},
          "placa": {"type": "string", "description": "Placa del auto, solo si la persona la dio (sirve para que Jesús valide su registro con DiDi)"}},
          "required": ["nombre", "zona", "tiene_auto"]}},
+    {"name": "anotar_lista_espera",
+     "description": "Anota a una persona SIN AUTO en la lista de espera para que Jesús le asigne un auto de nuestros socios. Úsala solo cuando ya tengas su nombre completo con apellidos, su CURP, su zona, qué transmisión maneja y si tiene licencia vigente. Si responde ok=false, pide solo el dato que falta.",
+     "input_schema": {"type": "object", "properties": {
+         "nombre_completo": {"type": "string", "description": "Nombre y apellidos, tal como los escribió"},
+         "curp": {"type": "string", "description": "CURP de 18 caracteres, tal como la escribió"},
+         "zona": {"type": "string", "description": "Tijuana con colonia, Tecate o Rosarito"},
+         "transmision": {"type": "string", "enum": ["estandar", "automatico", "ambos"]},
+         "licencia": {"type": "string", "enum": ["si", "no", "tramite"], "description": "Si tiene licencia de conducir vigente"},
+         "notas": {"type": "string", "description": "Horario o días en que puede manejar, experiencia en apps, lo que pregunte del auto"}},
+         "required": ["nombre_completo", "curp", "zona", "transmision", "licencia"]}},
     {"name": "consultar_mis_viajes",
      "description": "Consulta los viajes, la etapa y el avance hacia el siguiente premio de la persona que está escribiendo (según su número de WhatsApp). No recibe parámetros.",
      "input_schema": {"type": "object", "properties": {}}},
@@ -186,6 +196,16 @@ def registrar_interesado(tel: str, nombre: str, zona: str, tiene_auto: str, nota
         with db.conexion() as con:
             con.execute("UPDATE interesados SET placa=? WHERE tel=?", (placa, tel))
     return {"ok": True, "mensaje": "Interesado guardado. Jesús lo verá en su panel."}
+
+
+def anotar_lista_espera(tel: str, nombre_completo: str, curp: str, zona: str, transmision: str, licencia: str = "si",
+                        notas: str = "") -> dict:
+    from . import espera
+    r = espera.anotar(tel, nombre_completo, curp, zona, transmision, licencia, notas)
+    if r.get("ok"):  # también queda como interesado sin auto, para el embudo y los recordatorios
+        nota = f"Lista de espera de auto · {espera.TRANSMISION.get(transmision, transmision)}"
+        registrar_interesado(tel, " ".join(nombre_completo.split()).title(), zona, "No", nota)
+    return r
 
 
 def consultar_mis_viajes(tel: str) -> dict:
@@ -351,6 +371,7 @@ def registrar_motivo(tel: str, motivo: str, interes: str, resumen: str = "") -> 
 
 FUNCIONES = {
     "registrar_interesado": registrar_interesado,
+    "anotar_lista_espera": anotar_lista_espera,
     "consultar_mis_viajes": consultar_mis_viajes,
     "liga_enviada": liga_enviada,
     "registro_llenado": registro_llenado,
