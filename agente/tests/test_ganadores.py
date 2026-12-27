@@ -1,4 +1,4 @@
-"""Competencia del mes, premios ganados por etapa y control de entregas."""
+"""Competencia del mes, premios ganados y control de entregas."""
 import os
 import tempfile
 
@@ -40,31 +40,28 @@ def test_competencia_y_ganadores_por_etapa():
     c = cli.get("/admin/competencia", headers=ADM).json()
     assert c["mes"] == "2026-12" and c["en_curso"]
     assert [(f["nombre"], f["viajes"], f["lugar"]) for f in c["filas"]] == [("CARO DIAZ", 980, 1), ("BETO RUIZ", 300, 2)]
-    assert c["filas"][0]["mayor_calificado"] and c["filas"][1]["etapa"] == "e2"
-    assert c["filas"][1]["siguiente"] == {"nombre": "Meta Plata", "meta": 400, "faltan": 100}
+    assert c["filas"][0]["mayor_calificado"] and c["filas"][0]["primero_900"] and c["filas"][1]["etapa"] == "e2"
+    assert c["filas"][1]["siguiente"] == {"nombre": "Premio Mayor", "meta": 900, "faltan": 600} and c["premio_mayor"] == 1000
     nov = cli.get("/admin/competencia?mes=2026-11", headers=ADM).json()
     ana = next(f for f in nov["filas"] if f["nombre"] == "ANA LOPEZ")
-    assert ana["etapa"] == "e1" and ana["nivel"]["nivel"] == "Meta Oro"
+    assert ana["etapa"] == "e1" and not ana["mayor_calificado"]
     assert {e["etapa"] for e in nov["etapas"]} == {"e1", "e2", "e3"}
 
     g = cli.get("/admin/ganadores", headers=ADM).json()
     got = {(f["nombre"], f["mes"], f["dinamica"]) for f in g["filas"]}
-    assert ("ANA LOPEZ", "2026-10", "Bienvenida") in got
-    assert ("ANA LOPEZ", "2026-11", "Meta Oro") in got and ("ANA LOPEZ", "2026-11", "Meta Plata") not in got
-    assert ("BETO RUIZ", "2026-11", "Meta Plata") in got
-    assert ("CARO DIAZ", "2026-11", "Lealtad") in got
-    assert not any(m == "2026-12" for _, m, _ in got)  # el mes en curso no se cierra
-    assert g["pendientes"] == len(g["filas"]) and g["entregados"] == 0
+    # Ya no hay Meta Plata, Meta Oro ni Lealtad; el Premio Mayor automático empieza en 2027
+    assert got == {("ANA LOPEZ", "2026-10", "Bienvenida")}
+    assert g["pendientes"] == 1 and g["entregados"] == 0
 
-    # entregar y deshacer; volver a sincronizar no duplica ni pierde el estado
-    gid = next(f["id"] for f in g["filas"] if f["dinamica"] == "Meta Oro")
-    assert cli.post(f"/admin/ganadores/{gid}/entregar", json={"nota": "Cambio de aceite"}, headers=ADM).status_code == 200
+    # entregar; volver a sincronizar no duplica ni pierde el estado
+    gid = g["filas"][0]["id"]
+    assert cli.post(f"/admin/ganadores/{gid}/entregar", json={"nota": "Lavado"}, headers=ADM).status_code == 200
     g2 = cli.get("/admin/ganadores", headers=ADM).json()
-    assert g2["entregados"] == 1 and g2["nuevos"] == 0 and len(g2["filas"]) == len(g["filas"])
+    assert g2["entregados"] == 1 and g2["nuevos"] == 0 and len(g2["filas"]) == 1
     pub = cli.get("/api/ganadores").json()["ganadores"]
-    assert pub == [{"nombre": "Ana L.", "mes": "noviembre 2026", "dinamica": "Meta Oro", "premio": "Premio Oro"}]
+    assert pub == [{"nombre": "Ana L.", "mes": "octubre 2026", "dinamica": "Bienvenida", "premio": "Bienvenida"}]
 
-    # Premio Mayor: solo a quien tiene 950+
+    # Premio Mayor: solo a quien llegó a 900
     assert cli.post("/admin/ganadores/mayor", json={"tel": "6640000002", "mes": "2026-12"}, headers=ADM).status_code == 400
     assert cli.post("/admin/ganadores/mayor", json={"tel": "6640000003", "mes": "2026-12"}, headers=ADM).status_code == 200
     c = cli.get("/admin/competencia", headers=ADM).json()

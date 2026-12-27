@@ -36,7 +36,7 @@ PLANTILLAS = {
         "categoria": "MARKETING",
         "cuerpo": ("¡Hola {{1}}! 🚗 Llevas {{2}}. Te faltan {{3}} para {{4}}. ¡Tú puedes! 💪 Pregúntale a Gaxi por tu avance"
                    " cuando quieras. Si no quieres estos avisos, responde BAJA."),
-        "ejemplo": ["Luis", "120 viajes este mes", "230 viajes", "la Meta Plata (cargador o kit de limpieza)"],
+        "ejemplo": ["Luis", "1,800 puntos", "600 puntos", "tu cambio de aceite con filtro"],
     },
     "aviso_cliente": {
         "titulo": "Aviso a Jesús: Gaxi atiende a un cliente",

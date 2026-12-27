@@ -341,19 +341,23 @@ def con_ia() -> dict:
 
 # ---------- premios: la tabla y qué tan cerca va cada chofer ----------
 def tabla_premios() -> list[dict]:
-    H, P = herramientas, herramientas.PREMIOS
-    filas = [{"etapa": "Etapa 1 · Nuevos", "cuando": "meses 1 a 3", "dinamica": "Bienvenida",
-              "meta": f"{H.BIENVENIDA_VIAJES} viajes en sus primeros {H.BIENVENIDA_DIAS} días", "premio": P["basico"]}]
-    for et, nombre in (("e1", "Etapa 1 · Nuevos"), ("e2", "Etapa 2 · Intermedios")):
-        for viajes, nivel, premio, _ in H.METAS[et]:
-            filas.append({"etapa": nombre, "cuando": H.ETAPAS[et]["meses"], "dinamica": nivel,
-                          "meta": f"{viajes:,} viajes en el mes", "premio": P[premio]})
-    filas += [{"etapa": "Etapa 3 · Veteranos", "cuando": H.ETAPAS["e3"]["meses"], "dinamica": "Lealtad",
-               "meta": f"{H.LEALTAD_MES} viajes cada mes, {H.LEALTAD_MESES} meses seguidos", "premio": P["cupon"]},
-              {"etapa": "Todas", "cuando": "cada mes", "dinamica": "Premio Mayor",
-               "meta": f"1.er lugar con mínimo {H.PREMIO_MAYOR_MIN} viajes y la mejor tasa de aceptación", "premio": P["mayor"]},
-              {"etapa": "Todas", "cuando": "siempre", "dinamica": "Recomienda y gana",
-               "meta": f"Su recomendado completa {H.RECOMENDADO_VIAJES} viajes", "premio": P["basico"]}]
+    from . import puntos as P
+    H = herramientas
+    filas = [{"etapa": "Nuevos", "cuando": f"primeros {H.BIENVENIDA_DIAS} días", "dinamica": "Bienvenida",
+              "meta": f"{H.BIENVENIDA_VIAJES} viajes en sus primeros {H.BIENVENIDA_DIAS} días", "premio": P.REGALO}]
+    filas += [{"etapa": "Todos", "cuando": "siempre", "dinamica": "Puntos",
+               "meta": f"{n:,} puntos (1 viaje = 1 punto)", "premio": p} for n, p, _ in P.CATALOGO]
+    filas += [{"etapa": "Todos", "cuando": "cada mes", "dinamica": "Constancia",
+               "meta": f"Mínimo {P.CONSTANCIA_VIAJES} viajes en cada semana del mes", "premio": f"{P.CONSTANCIA_PUNTOS} puntos extra"},
+              {"etapa": "Todos", "cuando": "cada mes", "dinamica": "Premio Mayor",
+               "meta": f"El primero en llegar a {P.MAYOR_VIAJES} viajes",
+               "premio": f"$1,000 a $3,000 en {P.MAYOR_SERVICIOS} (según los viajes del equipo)"},
+              {"etapa": "Todos", "cuando": "cada año", "dinamica": "Premio del año · viajes",
+               "meta": "El de más viajes del año", "premio": P.ANUAL["viajes"]},
+              {"etapa": "Todos", "cuando": "cada año", "dinamica": "Premio del año · constancia",
+               "meta": "El que estuvo activo más semanas del año", "premio": P.ANUAL["semanas"]},
+              {"etapa": "Todos", "cuando": "siempre", "dinamica": "Recomienda y gana",
+               "meta": f"Su recomendado completa {H.RECOMENDADO_VIAJES} viajes", "premio": P.REGALO}]
     return filas
 
 
@@ -362,20 +366,16 @@ def avance_premio(tel: str) -> dict | None:
     r = herramientas.consultar_mis_viajes(tel)
     if not r.get("encontrado"):
         return None
-    mes, etapa = r["viajes_mes"], r["etapa"].split(" (")[0]
-    bien, sig, lea = r.get("bienvenida"), r.get("siguiente_meta"), r.get("lealtad")
-    corto = lambda p: p.split(": ", 1)[-1]
+    etapa, bien, pts = r["etapa"].split(" (")[0], r.get("bienvenida"), r["puntos"]
     if bien and not bien["ganado"] and bien["dias_restantes"] > 0:
-        x = {"dinamica": "Bienvenida", "lleva": bien["viajes"], "meta": bien["meta"], "premio": corto(bien["premio"]),
+        x = {"dinamica": "Bienvenida", "lleva": bien["viajes"], "meta": bien["meta"], "premio": "lavado completo de regalo",
              "dias": bien["dias_restantes"]}
-    elif isinstance(sig, dict):
-        x = {"dinamica": sig["nombre"], "lleva": mes, "meta": sig["viajes"], "premio": corto(sig["premio"])}
-    elif lea:
-        x = {"dinamica": f"Lealtad (mes {lea['mes_en_curso']} de {lea['de']})", "lleva": mes, "meta": lea["meta_mes"],
-             "premio": corto(lea["premio"])}
+    elif pts["siguiente"]:
+        s = pts["siguiente"]
+        x = {"dinamica": "Puntos", "lleva": pts["saldo"], "meta": s["puntos"], "premio": s["premio"].lower()}
     else:
-        x = {"dinamica": "Premio Mayor", "lleva": mes, "meta": herramientas.PREMIO_MAYOR_MIN,
-             "premio": corto(herramientas.PREMIOS["mayor"])}
+        x = {"dinamica": "Premio Mayor", "lleva": r["viajes_mes"], "meta": r["premio_mayor"]["meta"],
+             "premio": f"${r['premio_mayor']['premio_hoy']:,} en servicio para su auto"}
     x.update(etapa=etapa, faltan=max(0, x["meta"] - x["lleva"]), pct=round(min(1, x["lleva"] / x["meta"]), 3) if x["meta"] else 0,
              nombre=r["nombre"])
     return x
@@ -393,8 +393,9 @@ def premios() -> dict:
             choferes.append({**a, "tel": c["tel"], "nombre": c["nombre"], "no_recordar": c["tel"] in fuera})
     choferes.sort(key=lambda x: (-x["pct"], x["faltan"]))
     return {"tabla": tabla_premios(), "choferes": choferes, "plantilla_zoe": bool(plantillas.activa("avance")),
-            "reglas": "Cada mes se entrega solo el premio del nivel más alto alcanzado. Solo cuentan viajes completados "
-                      "según el reporte oficial. Los premios se entregan en los primeros 7 días hábiles del mes siguiente."}
+            "reglas": "Desde el 1 de enero de 2027. 1 viaje completado = 1 punto (reporte oficial de DiDi). Los puntos no caducan "
+                      "mientras el conductor siga activo; se pierden con 60 días sin viajes. Los premios se pueden ceder o vender "
+                      "si el conductor así lo decide. Todo se gana por mérito, nunca por sorteo."}
 
 
 # ---------- ficha del chofer ----------

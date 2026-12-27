@@ -151,6 +151,9 @@ def perfil(authorization: str | None = Header(default=None)):
                WHERE v.corte=? ORDER BY v.viajes DESC, v.horas DESC""", (ult,))] if ult else []
         foto = con.execute("SELECT foto FROM equipo WHERE tel=? AND estado='aprobado'", (tel,)).fetchone()
         oculto = con.execute("SELECT 1 FROM podio_ocultos WHERE tel=?", (tel,)).fetchone() is not None
+        from . import puntos
+        pts = puntos.estado(con, tel)
+        carrera_m = puntos.carrera_mayor(con, mes_de_semana(ult)) if ult else None
 
     meses: dict[str, int] = defaultdict(int)
     for s in mias:
@@ -171,6 +174,12 @@ def perfil(authorization: str | None = Header(default=None)):
         "meses": [{"mes": k, "nombre": nombre_mes(k), "viajes": v} for k, v in sorted(meses.items())],
         "total": sum(s["viajes"] or 0 for s in mias),
         "podio_visible": not oculto,
+        "puntos": {k: pts[k] for k in ("saldo", "alcanza_para", "siguiente", "vencidos", "empieza", "puntos_constancia",
+                                       "constancia_mes", "canjes")},
+        "catalogo": [{"puntos": n, "premio": p} for n, p, _ in puntos.CATALOGO],
+        "premio_mayor": {"meta": puntos.MAYOR_VIAJES, "premio": carrera_m["monto"] if carrera_m else 1000,
+                         "ya_llego": bool(carrera_m and tel in carrera_m["llegaron"]),
+                         "primero": bool(carrera_m and carrera_m["primero"] == tel)},
         "grupo": {"corte": ult, "viajes": sum(g["viajes"] or 0 for g in grupo), "conductores": len(grupo),
                   "activos": len(activos), "lugar": lugar, "ranking": ranking},
     }
@@ -211,12 +220,12 @@ def podio():
                                    "foto": "/api/equipo/foto/" + f["foto"] if f["foto"] else None} for f in filas]}
 
 
-META_CARRERA = 950
+META_CARRERA = 900
 
 
 @router.get("/api/carrera")
 def carrera():
-    """Carrera del mes al Premio Mayor: viajes del mes de cada chofer contra la meta de 950.
+    """Carrera del mes al Premio Mayor: el primero en llegar a 900 viajes en el mes.
     Toma el mes del último reporte. Solo nombre + inicial, sin teléfonos, y respeta a quien se ocultó."""
     with db.conexion() as con:
         ult = con.execute("SELECT MAX(corte) AS c FROM viajes_semana").fetchone()["c"]
@@ -229,11 +238,14 @@ def carrera():
         for f in con.execute("SELECT tel, corte, viajes FROM viajes_semana"):
             if mes_de_semana(f["corte"]) == mes:
                 tot[f["tel"]] += f["viajes"] or 0
+        from . import puntos
+        c_mayor = puntos.carrera_mayor(con, mes)
     filas = sorted(((t, v) for t, v in tot.items() if v > 0 and t in nombres), key=lambda x: -x[1])
     top = [{"nombre": nombre_corto(nombres[t]), "viajes": v, "pct": min(100, round(v * 100 / META_CARRERA)),
-            "faltan": max(0, META_CARRERA - v), "calificado": v >= META_CARRERA}
+            "faltan": max(0, META_CARRERA - v), "calificado": v >= META_CARRERA, "primero": t == c_mayor["primero"]}
            for t, v in filas if t not in ocultos][:5]
     return {"mes": mes, "nombre_mes": nombre_mes(mes), "corte": ult, "meta": META_CARRERA, "top": top,
+            "premio": c_mayor["monto"], "viajes_equipo": c_mayor["viajes_equipo"],
             "en_carrera": len(filas), "calificados": sum(1 for _, v in filas if v >= META_CARRERA)}
 
 

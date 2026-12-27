@@ -148,9 +148,11 @@ def _simulado(tel: str, texto: str) -> str:
         d = herramientas.consultar_mis_viajes(tel)
         if not d["encontrado"]:
             return d["mensaje"]
-        s = d.get("siguiente_meta")
-        falta = f" Te faltan {s['faltan']} para tu {s['nombre']} ({s['premio'].split(': ', 1)[-1]})." if isinstance(s, dict) else ""
-        return f"Hola {d['nombre']}, este mes llevas {d['viajes_mes']} viajes (datos al {d['datos_al']}).{falta}"
+        p = d["puntos"]
+        sig = p["siguiente"]
+        falta = f" Te faltan {sig['faltan']:,} para tu {sig['premio'].lower()}." if sig else ""
+        return (f"Hola {d['nombre']}, este mes llevas {d['viajes_mes']} viajes (datos al {d['datos_al']}). "
+                f"Tienes {p['saldo']:,} puntos.{falta}")
     if "persona" in t or "jesús" in t or "jesus" in t or "asesor" in t:
         herramientas.pasar_con_asesor(tel, "Pidió hablar con una persona")
         return "Ya le avisé a Jesús, en un momento te escribe 🙌"

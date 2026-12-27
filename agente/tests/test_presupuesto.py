@@ -47,10 +47,11 @@ def test_reparto_y_gastos():
     assert d["gasto_mes"] == 4330 + 3000 and "Inventado" not in d["gastos"]  # + página web (fijo)
     assert d["jesus_neto_semana"] == round(5000 - 7330 / 4.33)
     assert d["fondo_mes"] == round(10000 * 4.33 * 0.2)
-    assert d["proyeccion"]["premios"]["Oro · Etapa 1"] == 1  # 50 viajes en 2 días → 775 al mes → Oro (650)
-    assert d["proyeccion"]["premios"]["Plata · Etapa 1"] == 0  # solo el nivel más alto
-    assert d["proyeccion"]["premios"]["Bienvenida"] == 1  # a ese ritmo llega a 120 en sus primeros 30 días
-    assert d["proyeccion"]["premios"]["Premio mayor"] == 0  # 775 < 950
+    p = d["proyeccion"]
+    assert p["premios"]["Puntos"] == 775  # 50 viajes en 2 días → 775 al mes
+    assert p["premios"]["Bienvenida"] == 1  # a ese ritmo llega a 120 en sus primeros 30 días
+    assert p["premios"]["Premio mayor"] == 0 and p["premio_mayor_monto"] == 1000  # 775 < 900
+    assert p["costo_mes"] == round(775 * 0.33 + 100 * 0.33 + 200 + 600)  # puntos + constancia + Bienvenida + apartado anual
 
 def test_avances_y_baja(monkeypatch):
     preparar()
