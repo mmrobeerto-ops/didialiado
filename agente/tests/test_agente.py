@@ -282,3 +282,33 @@ def test_ordenar_junta_mensajes_seguidos_del_mismo_lado():
                          {"role": "assistant", "content": "y"}, {"role": "user", "content": "hola"}])
     assert [x["role"] for x in m] == ["user", "assistant", "user"]
     assert m[0]["content"] == "Vivo en el Pípila\n\nTijuana"
+
+
+def test_lista_de_espera_pide_curp_valida_y_aparece_en_el_panel():
+    from app import herramientas
+    tel = "6640007751"
+    # Sin apellido o con CURP mal escrita no se anota
+    r = herramientas.ejecutar("anotar_lista_espera", tel, {"nombre_completo": "Yazmín", "curp": "GOMY950312MBCRRZ09",
+                                                            "zona": "Tijuana, El Pípila", "transmision": "ambos", "licencia": "si"})
+    assert r["ok"] is False and r["falta"] == "nombre_completo"
+    r = herramientas.ejecutar("anotar_lista_espera", tel, {"nombre_completo": "Yazmín Gómez Ruiz", "curp": "ABC123",
+                                                            "zona": "Tijuana, El Pípila", "transmision": "ambos", "licencia": "si"})
+    assert r["ok"] is False and r["falta"] == "curp"
+    r = herramientas.ejecutar("anotar_lista_espera", tel, {"nombre_completo": "yazmín gómez ruiz", "curp": "gomy950312mbcrrz09",
+                                                            "zona": "Tijuana, El Pípila", "transmision": "estandar", "licencia": "si",
+                                                            "notas": "Puede en las tardes"})
+    assert r["ok"] is True and r["lugar"] >= 1
+    clave = {"x-admin-key": "clave-prueba"}
+    d = cli.get("/admin/espera", headers=clave).json()
+    f = next(x for x in d["lista"] if x["tel"] == tel)
+    assert f["nombre"] == "Yazmín Gómez Ruiz" and f["curp"] == "GOMY950312MBCRRZ09" and f["transmision_txt"] == "Estándar"
+    d = cli.post(f"/admin/espera/{tel}", headers=clave, json={"estatus": "asignado"}).json()
+    assert next(x for x in d["lista"] if x["tel"] == tel)["estatus"] == "asignado"
+    assert cli.get("/admin/espera").status_code == 401
+
+
+def test_gaxi_solo_pide_curp_para_la_lista_de_espera():
+    from app import agente
+    p = agente._sistema("6640000003", "")
+    assert "## Lista de espera de autos" in p and "La CURP solo se pide para la lista de espera" in p
+    assert any(s["name"] == "anotar_lista_espera" for s in agente.herramientas.SCHEMAS)
