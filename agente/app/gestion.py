@@ -75,14 +75,33 @@ def _viajes(con) -> tuple[dict, dict, dict]:
     return por_mes, total, primero
 
 
+def _prospectos(con, ini: float, fin: float, primero: dict) -> tuple[list, dict, int, int]:
+    """Los que escribieron a Gaxi en el mes. No cuentan los que solo aparecen en el reporte de DiDi
+    (nunca nos escribieron) ni los conductores que ya manejaban y escribieron por soporte."""
+    pros, contacto, del_reporte, soporte = [], {}, 0, 0
+    for f in con.execute("SELECT tel, creado, origen, estatus_didi FROM interesados WHERE creado>=? AND creado<?", (ini, fin)):
+        t = f["tel"]
+        if (f["origen"] or "") == "Reporte DiDi":
+            del_reporte += 1
+            continue
+        dia = date.fromtimestamp(f["creado"])
+        if t in primero and date.fromisoformat(primero[t]) < dia:
+            soporte += 1
+            continue
+        pros.append(t)
+        contacto[t] = (dia, f["estatus_didi"])
+    return pros, contacto, del_reporte, soporte
+
+
 def embudo(con, mes: str) -> dict:
     ini, fin = _rango(mes)
-    pros = [f["tel"] for f in con.execute("SELECT tel FROM interesados WHERE creado>=? AND creado<?", (ini, fin))]
     cond = {f["tel"]: dict(f) for f in con.execute("SELECT tel, alta, estatus FROM conductores")}
     por_mes, total, primero = _viajes(con)
-    con_cuenta = [t for t in pros if t in cond]
-    con_viaje = [t for t in pros if total.get(t, 0) > 0]
-    con_120 = [t for t in pros if total.get(t, 0) >= H.BIENVENIDA_VIAJES]
+    pros, contacto, del_reporte, soporte = _prospectos(con, ini, fin, primero)
+    # Cuenta en DiDi: ya es conductor o DiDi ya lo tiene en registro (en proceso o listo para conducir)
+    con_cuenta = [t for t in pros if t in cond or contacto[t][1]]
+    con_viaje = [t for t in con_cuenta if t in primero]
+    con_120 = [t for t in con_viaje if total.get(t, 0) >= H.BIENVENIDA_VIAJES]
 
     altas = [t for t, c in cond.items() if (c["alta"] or "")[:7] == mes]
     altas_viaje = [t for t in altas if t in primero]
@@ -109,6 +128,7 @@ def embudo(con, mes: str) -> dict:
     for i, e in enumerate(etapas):
         e["pasa"] = _pct(e["n"], etapas[i - 1]["n"]) if i else None
     return {"mes": mes, "nombre_mes": nombre_mes(mes), "etapas": etapas, "hoy": hoy,
+            "fuera": {"del_reporte": del_reporte, "soporte": soporte},
             "altas": len(altas), "altas_con_viaje": len(altas_viaje),
             "primeros_viajes": len(dias),
             "dias_a_primer_viaje": round(sum(dias) / len(dias), 1) if dias else None,
@@ -128,9 +148,9 @@ def _primer_mensaje(con, tels: list[str]) -> dict:
 def campanas(con, mes: str) -> dict:
     ini, fin = _rango(mes)
     camps = [dict(f) for f in con.execute("SELECT id, nombre, palabra, gasto FROM campanas WHERE mes=? ORDER BY id", (mes,))]
-    pros = [f["tel"] for f in con.execute("SELECT tel FROM interesados WHERE creado>=? AND creado<?", (ini, fin))]
+    _, total, primero = _viajes(con)
+    pros = _prospectos(con, ini, fin, primero)[0]
     primeros = _primer_mensaje(con, pros)
-    _, total, _ = _viajes(con)
     cond = {f["tel"] for f in con.execute("SELECT tel FROM conductores")}
     asignado = set()
     for c in camps:
