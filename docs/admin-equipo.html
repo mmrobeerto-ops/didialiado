@@ -460,18 +460,31 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
     <div id="vPrem" hidden>
       <div class="box">
         <div class="row" style="justify-content:space-between"><b>🏆 Premios que pueden ganar los choferes</b><button id="premCop">📋 Copiar tabla para el grupo de choferes</button></div>
-        <p class="sub" style="margin-top:4px">Dependen de su etapa (antigüedad desde su alta con Zona Este). Recuérdaselos cada vez que les escribas: es lo que más ayuda a que no se vayan.</p>
+        <p class="sub" style="margin-top:4px">Son para todos, manejen todo el día o solo unas horas. Recuérdaselos cada vez que les escribas: es lo que más ayuda a que no se vayan.</p>
         <div class="tw"><table class="ptab"><thead><tr><th>Dinámica</th><th>Meta</th><th>Premio</th></tr></thead><tbody id="premTab"></tbody></table></div>
         <p class="sub" id="premReg" style="margin-top:10px"></p>
         <span class="msg" id="premMsg"></span>
       </div>
       <div class="box">
         <div class="row" style="justify-content:space-between"><b>🎯 Qué tan cerca va cada chofer de su premio</b><div class="pills" id="premF" style="margin:0"></div></div>
-        <p class="sub" style="margin-top:4px">Viajes del mes contra su siguiente premio. Mándale su avance para recordárselo: lo puedes mandar tú o Gaxi.</p>
+        <p class="sub" style="margin-top:4px">Puntos contra su siguiente premio del catálogo (o la Bienvenida, si es nuevo). Mándale su avance para recordárselo: lo puedes mandar tú o Gaxi.</p>
         <div id="pQuien" style="margin-top:12px"></div>
         <div class="row" id="pZoe" style="margin-top:10px" hidden><button id="pZoeBtn"></button></div>
         <div class="msg" id="pZMsg"></div>
         <div id="premLista"></div>
+      </div>
+      <div class="box">
+        <div class="row" style="justify-content:space-between"><b>⭐ Puntos y canjes</b><span class="sub" id="ptEmp"></span></div>
+        <p class="sub" style="margin-top:4px">Saldo de cada conductor (viajes + constancia − canjes). Cuando alguien cambie sus puntos por un premio, regístralo aquí para que se descuente.</p>
+        <div class="msg" id="ptMsg"></div>
+        <div class="tw"><table><thead><tr><th>Conductor</th><th>Saldo</th><th>Le alcanza para</th><th>Siguiente premio</th><th>Canjear</th></tr></thead><tbody id="ptBody"></tbody></table></div>
+        <details style="margin-top:10px"><summary><b>Últimos canjes</b></summary><div class="tw"><table><thead><tr><th>Fecha</th><th>Conductor</th><th>Premio</th><th>Puntos</th><th></th></tr></thead><tbody id="ptCanjes"></tbody></table></div></details>
+      </div>
+      <div class="box">
+        <b>🎆 Premios del año <span id="anAnio"></span></b>
+        <p class="sub" style="margin-top:4px" id="anSub"></p>
+        <div class="two"><div><b>✈️ Más viajes del año</b><div class="tw"><table><tbody id="anViajes"></tbody></table></div></div>
+        <div><b>⚽ Más semanas activas</b><div class="tw"><table><tbody id="anSemanas"></tbody></table></div></div></div>
       </div>
     </div>
 
@@ -684,9 +697,9 @@ if(new URLSearchParams(location.search).has("demo")){(()=>{
     if(p.endsWith("/admin/recordatorios"))return ok(D.rec);
     if(p.endsWith("/admin/respuestas"))return ok(D.resp);
     if(p.includes("/admin/competencia")){const q=new URL(u,location.href).searchParams.get("mes");return ok(D.comp[q]||D.comp[D.comp_actual])}
-    if(p.endsWith("/admin/ganadores/mayor")){const b=JSON.parse(o.body),c=D.comp[b.mes],f=c&&c.filas.find(y=>y.tel===b.tel);if(!f||f.viajes<c.meta_mayor)return ok({detail:"Necesita al menos "+(c?c.meta_mayor:950)+" viajes en el mes."},400);
+    if(p.endsWith("/admin/ganadores/mayor")){const b=JSON.parse(o.body),c=D.comp[b.mes],f=c&&c.filas.find(y=>y.tel===b.tel);if(!f||f.viajes<c.meta_mayor)return ok({detail:"Necesita al menos "+(c?c.meta_mayor:900)+" viajes en el mes."},400);
       c.filas.forEach(y=>y.mayor_ganador=y.tel===b.tel);D.gan.filas=D.gan.filas.filter(g=>!(g.mes===b.mes&&g.dinamica==="Premio Mayor"&&g.estado==="pendiente"));
-      D.gan.filas.unshift({id:++nid,tel:f.tel,nombre:f.nombre,mes:b.mes,nombre_mes:c.nombre_mes,dinamica:"Premio Mayor",premio:"Premio Mayor: hasta $3,000 en afinación completa, servicio mecánico mayor o detallado completo",viajes:f.viajes,etapa:f.etapa,etapa_nombre:f.etapa_nombre,estado:"pendiente"});return ok({ok:true})}
+      D.gan.filas.unshift({id:++nid,tel:f.tel,nombre:f.nombre,mes:b.mes,nombre_mes:c.nombre_mes,dinamica:"Premio Mayor",premio:"Premio Mayor: $1,000 en afinación completa, balatas con discos, detallado completo u hojalatería",viajes:f.viajes,etapa:f.etapa,etapa_nombre:f.etapa_nombre,estado:"pendiente"});return ok({ok:true})}
     if((x=p.match(/\/admin\/ganadores\/(\d+)\/(entregar|pendiente)$/))){const g=D.gan.filas.find(y=>y.id==x[1]);if(g){if(x[2]==="entregar"){g.estado="entregado";g.entregado_en=Date.now()/1000;g.nota=JSON.parse(o.body||"{}").nota||null}else{g.estado="pendiente";g.entregado_en=null;g.nota=null}}return ok({ok:true})}
     if(p.endsWith("/admin/embudo"))return ok(D.emb);
     if(p.endsWith("/admin/reporte-didi"))return ok(D.repdidi);
@@ -1262,7 +1275,25 @@ $("rsNueva").onclick=()=>{const t=$("rsTel").value.replace(/\D/g,"").slice(-10);
 
 // ===== Premios =====
 let PREM=null,PREM_F="";
-const PRM_ICO={"Bienvenida":"🎉","Meta Plata":"🥈","Meta Oro":"🥇","Lealtad":"🔄","Premio Mayor":"🏆","Recomienda y gana":"📣"};
+const PRM_ICO={"Bienvenida":"🎉","Puntos":"⭐","Constancia":"📅","Premio Mayor":"🏆","Premio del año · viajes":"✈️","Premio del año · constancia":"⚽","Recomienda y gana":"📣"};
+let PT=null;
+async function verPuntos(){const r=await fetch(API+"/admin/puntos",{headers:H()});if(!r.ok){$("ptBody").innerHTML=`<tr><td colspan="5" class="empty">No se pudieron cargar los puntos.</td></tr>`;return}PT=await r.json();pintarPuntos()}
+function pintarPuntos(){const d=PT;$("ptEmp").textContent="Cuentan desde "+d.empieza;
+  $("ptBody").innerHTML=d.filas.map(f=>`<tr><td><b>${esc(nom(f.nombre))}</b>${f.vencidos?'<br><small class="sub">Puntos vencidos (60 días sin viajes)</small>':""}<br><small class="sub">${miles(f.viajes_que_suman)} viajes + ${miles(f.puntos_constancia)} constancia − ${miles(f.canjeados)} canjeados</small></td>
+    <td><b>${miles(f.saldo)}</b></td><td>${f.alcanza_para.length?esc(f.alcanza_para.join(" · ")):'<span class="sub">Todavía nada</span>'}</td>
+    <td>${f.siguiente?`${esc(f.siguiente.premio)}<br><small class="sub">faltan ${miles(f.siguiente.faltan)}</small>`:"Le alcanza para todo"}</td>
+    <td>${f.alcanza_para.length?`<select data-ptsel="${esc(f.tel)}">${d.catalogo.filter(c=>c.puntos<=f.saldo).map(c=>`<option>${esc(c.premio)}</option>`).join("")}</select> <button class="sm" data-ptc="${esc(f.tel)}">Registrar canje</button>`:""}</td></tr>`).join("")
+    ||`<tr><td colspan="5" class="empty">Todavía nadie tiene puntos. Empiezan a contar desde ${esc(d.empieza)}.</td></tr>`;
+  $("ptCanjes").innerHTML=d.canjes.map(c=>`<tr><td>${fFecha(c.creado)}</td><td>${esc(nom(c.nombre||c.tel))}</td><td>${esc(c.premio)}</td><td>${miles(c.puntos)}</td><td><button class="l sm" data-ptdel="${c.id}" title="Borrar canje">🗑</button></td></tr>`).join("")||`<tr><td colspan="5" class="empty">Sin canjes todavía.</td></tr>`;
+  const a=d.anual;$("anAnio").textContent=a.anio;$("anSub").textContent=`✈️ ${a.premios.viajes}. ⚽ ${a.premios.semanas}. ${d.reglas.vender}`;
+  const t=(l,k)=>l.map((f,i)=>`<tr><td>${i+1}.</td><td>${esc(nom(f.nombre))}</td><td><b>${miles(f[k])}</b> ${k==="viajes"?"viajes":"semanas"}</td></tr>`).join("")||`<tr><td class="empty">Sin viajes en ${a.anio} todavía.</td></tr>`;
+  $("anViajes").innerHTML=t(a.por_viajes,"viajes");$("anSemanas").innerHTML=t(a.por_semanas,"semanas")}
+$("ptBody").onclick=async e=>{const b=e.target.closest("button[data-ptc]");if(!b)return;const tel=b.dataset.ptc,premio=document.querySelector(`select[data-ptsel="${tel}"]`).value;
+  if(!confirm(`¿Registrar canje de «${premio}»? Se descuentan los puntos.`))return;
+  const r=await fetch(API+"/admin/puntos/canje",{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify({tel,premio})});
+  if(r.ok){PT=await r.json();pintarPuntos();$("ptMsg").textContent="✓ Canje registrado";$("ptMsg").className="msg ok"}else{const j=await r.json().catch(()=>({}));$("ptMsg").textContent=j.detail||"No se pudo registrar";$("ptMsg").className="msg err"}};
+$("ptCanjes").onclick=async e=>{const b=e.target.closest("button[data-ptdel]");if(!b||!confirm("¿Borrar este canje? Los puntos regresan al saldo."))return;
+  const r=await fetch(API+`/admin/puntos/canje/${b.dataset.ptdel}`,{method:"DELETE",headers:H()});if(r.ok){PT=await r.json();pintarPuntos()}};
 async function verPrem(){const r=await fetch(API+"/admin/premios",{headers:H()});if(!r.ok){$("premLista").innerHTML=`<p class="empty">No hay conexión con el agente.</p>`;return}
   PREM=await r.json();pintarPrem()}
 function pintarPrem(){let et="";
@@ -1308,15 +1339,15 @@ async function verComp(mes){const r=await fetch(API+"/admin/competencia"+(mes?"?
 function pintarCompe(){const d=CP;$("cpMes").textContent=d.nombre_mes||"";
   $("cpSel").innerHTML=(d.meses||[]).map(m=>`<option value="${esc(m.mes||m)}" ${String(m.mes||m)===d.mes?"selected":""}>${esc(m.nombre||m.nombre_mes||m)}</option>`).join("");
   $("cpSub").textContent=d.en_curso?`Mes en curso · datos hasta el reporte del ${d.corte||"—"}. Se cierra cuando subas el reporte de la primera semana del mes siguiente.`:"Mes cerrado. Los premios de este mes ya están en la pestaña Ganadores.";
-  const F=d.filas||[],cal=F.filter(f=>f.mayor_calificado).length,niv=F.filter(f=>f.nivel).length,sub=F.filter(f=>f.subio).length;
-  $("cpKpi").innerHTML=[["Choferes con viajes",miles(F.length)],["Viajes del mes",miles(d.total_viajes)],["Con premio alcanzado",miles(niv)],[`Llegaron a ${miles(d.meta_mayor)}`,miles(cal)],["Subieron de etapa",miles(sub)]]
-    .map(([t,v])=>`<div class="kpi"><small>${t}</small><b>${v}</b></div>`).join("")+(d.etapas||[]).map(e=>`<div class="kpi"><small>${esc(e.nombre)}</small><b>${miles(e.conductores)}</b><i>${miles(e.viajes)} viajes · ${miles(e.con_nivel)} con premio</i></div>`).join("");
+  const F=d.filas||[],cal=F.filter(f=>f.mayor_calificado).length,pri=F.find(f=>f.primero_900),sub=F.filter(f=>f.subio).length;
+  $("cpKpi").innerHTML=[["Choferes con viajes",miles(F.length)],["Viajes del mes",miles(d.total_viajes)],["Premio Mayor de este mes",$$(d.premio_mayor||1000)],[`Llegaron a ${miles(d.meta_mayor)}`,miles(cal)],["Primero en llegar",pri?esc(nom(pri.nombre)):"Nadie aún"]]
+    .map(([t,v])=>`<div class="kpi"><small>${t}</small><b>${v}</b></div>`).join("")+(d.etapas||[]).map(e=>`<div class="kpi"><small>${esc(e.nombre)}</small><b>${miles(e.conductores)}</b><i>${miles(e.viajes)} viajes</i></div>`).join("");
   [...$("cpModo").children].forEach(b=>b.classList.toggle("on",b.dataset.cm===CP_M));
-  const fila=f=>{const max=F[0]?F[0].viajes:1,col=f.mayor_calificado?"#F5B700":f.nivel?COL.sigue:COL.s1,sg=f.siguiente;
+  const fila=f=>{const max=F[0]?F[0].viajes:1,col=f.mayor_calificado?"#F5B700":COL.s1,sg=f.siguiente;
     return `<div class="pr"><span class="cp-l ${(f.lugar_g||f.lugar)<=3?"g"+(f.lugar_g||f.lugar):""}">${f.lugar_g||f.lugar}</span><div class="q"><button class="nm" data-f="${esc(f.tel)}">${esc(nom(f.nombre))}</button>
       ${CP_M==="todos"?`<span class="ch">${esc(f.etapa_nombre)}</span>`:""}
-      ${f.subio?`<span class="chip up">⬆ Subió a ${esc(f.subio_a||"")}</span>`:""}${f.nivel?`<span class="chip lvl">${PRM_ICO[f.nivel]||"🎁"} ${esc(f.nivel)}</span>`:""}${f.mayor_ganador?`<span class="chip gold">🏆 Ganador Premio Mayor</span>`:f.mayor_calificado?`<span class="chip gold">${miles(d.meta_mayor)}+ · califica al Premio Mayor</span>`:""}
-      <small>${sg?`Le faltan <b style="color:var(--ink)">${miles(sg.faltan)}</b> para ${esc(sg.nombre)} (${miles(sg.meta)})`:"Ya alcanzó todo lo de su etapa"}${f.proximo_cambio&&!f.subio?` · pasa a ${esc(f.proximo_cambio.pasa_a)} el ${esc(f.proximo_cambio.fecha)}`:""}</small>
+      ${f.subio?`<span class="chip up">⬆ Subió a ${esc(f.subio_a||"")}</span>`:""}${f.mayor_ganador?`<span class="chip gold">🏆 Ganador Premio Mayor</span>`:f.primero_900?`<span class="chip gold">🥇 Primero en llegar a ${miles(d.meta_mayor)}</span>`:f.mayor_calificado?`<span class="chip lvl">Llegó a ${miles(d.meta_mayor)}</span>`:""}
+      <small>${sg&&sg.faltan>0?`Le faltan <b style="color:var(--ink)">${miles(sg.faltan)}</b> para llegar a ${miles(sg.meta)}`:`Llegó a ${miles(d.meta_mayor)}${f.llego_900?" (semana del "+esc(f.llego_900)+")":""}`}${f.proximo_cambio&&!f.subio?` · pasa a ${esc(f.proximo_cambio.pasa_a)} el ${esc(f.proximo_cambio.fecha)}`:""}</small>
       <div class="bar" style="background:#F2F4F7;max-width:420px"><i style="width:${Math.max(2,f.viajes/Math.max(max,1)*100)}%;background:${col}"></i></div></div>
       <div class="cp-v">${miles(f.viajes)}<small>viajes</small></div>
       ${f.mayor_calificado&&!d.en_curso&&!f.mayor_ganador?`<button class="sm" data-my="${esc(f.tel)}">🏆 Elegir ganador</button>`:""}</div>`};
@@ -1587,7 +1618,13 @@ async function cargarPres(datos){
   $("pComp").innerHTML=`<div><small>Fondo de premios del mes (${d.fondo_estimado?"estimado con las últimas semanas pagadas":d.semanas_capturadas_mes+" semana"+(d.semanas_capturadas_mes===1?"":"s")+" pagada"+(d.semanas_capturadas_mes===1?"":"s")+", proyectado a 4.33"})</small><b>${$$(d.fondo_mes)}</b></div>
     <div><small>Costo de la dinámica si siguen a este ritmo (${p.choferes_con_viajes} choferes con viajes)</small><b>${$$(p.costo_mes)}</b></div>
     <div><small>${dif==null?"Diferencia":dif>=0?"Alcanza y sobra":"Falta dinero para premios"}</small><b style="color:${dif==null?"inherit":dif>=0?"var(--ok)":"var(--bad)"}">${dif==null?"—":$$(Math.abs(dif))}</b></div>`;
-  $("pPrem").innerHTML=Object.keys(d.costos).map(k=>`<tr><td><b>${esc(k)}</b>${k==="Lealtad"?'<br><small class="sub">se reparte en 3 meses</small>':""}</td><td>${p.ganados_ya[k]??0}</td><td>${p.premios[k]??0}</td><td><input data-costo="${esc(k)}" inputmode="decimal" value="${d.costos[k]}"></td></tr>`).join("");
+  const inp=k=>`<input data-costo="${esc(k)}" inputmode="decimal" value="${d.costos[k]}">`;
+  $("pPrem").innerHTML=[["Puntos","⭐ Puntos (viajes)",`${inp("Valor del punto")}<br><small class="sub">pesos por punto</small>`],
+    ["Constancia","📅 Constancia (100 puntos)",'<small class="sub">100 puntos × valor del punto</small>'],
+    ["Bienvenida","🎉 Bienvenida",inp("Bienvenida")],
+    ["Premio mayor","🏆 Premio Mayor",`<b>${$$(p.premio_mayor_monto)}</b><br><small class="sub">según ${miles(p.viajes_equipo_proyectados)} viajes del equipo</small>`]]
+    .map(([k,t,c])=>`<tr><td><b>${t}</b></td><td>${miles(p.ganados_ya[k]??0)}</td><td>${miles(p.premios[k]??0)}</td><td>${c}</td></tr>`).join("")
+    +`<tr><td><b>🎆 Premios del año</b><br><small class="sub">apartado de cada mes</small></td><td>—</td><td>—</td><td>${inp("Premios del año (apartado al mes)")}</td></tr>`;
   $("pGastos").innerHTML=Object.entries(d.gastos).map(([k,v])=>`<label>${esc(k)}<input data-gasto="${esc(k)}" inputmode="decimal" value="${v||""}" placeholder="$ al mes"></label>`).join("");
   $("pGTot").textContent="Total: "+$$(d.gasto_mes)+" al mes";
 }
@@ -1678,7 +1715,7 @@ $("agLista").onclick=async e=>{const b=e.target.closest("[data-agh],[data-agu],[
   if(r&&r.ok){AGE=await r.json();pintarAge()}};
 $("secs").onclick=e=>{const b=e.target.closest("button[data-s]");if(!b)return;[...$("secs").children].forEach(x=>x.classList.toggle("on",x===b));
   const v=b.dataset.s;$("vDia").hidden=v!=="dia";$("vPrem").hidden=v!=="prem";$("vSop").hidden=v!=="sop";$("vEmb").hidden=v!=="emb";$("vAge").hidden=v!=="age";$("vCom").hidden=v!=="com";$("vComp").hidden=v!=="comp";$("vGan").hidden=v!=="gan";$("vBono").hidden=v!=="bono";$("vResp").hidden=v!=="resp";$("vEspera").hidden=v!=="espera";$("vCuentas").hidden=v!=="cuentas";$("vFotos").hidden=v!=="fotos";$("vPres").hidden=v!=="pres";$("vRec").hidden=v!=="rec";
-  if(v==="cuentas")cargarCuentas();if(v==="dia"){cargarDia();cargarControl()}if(v==="pres")cargarPres();if(v==="rec")cargarRec();if(v==="prem")verPrem();if(v==="resp")verResp();if(v==="espera")verEspera();if(v==="bono")verBono();if(v==="comp")verComp();if(v==="gan")verGan();if(v==="sop")pintarSop();if(v==="emb")verEmb();if(v==="age")verAge();if(v==="com")verCom()};
+  if(v==="cuentas")cargarCuentas();if(v==="dia"){cargarDia();cargarControl()}if(v==="pres")cargarPres();if(v==="rec")cargarRec();if(v==="prem"){verPrem();verPuntos()}if(v==="resp")verResp();if(v==="espera")verEspera();if(v==="bono")verBono();if(v==="comp")verComp();if(v==="gan")verGan();if(v==="sop")pintarSop();if(v==="emb")verEmb();if(v==="age")verAge();if(v==="com")verCom()};
 if(KEY)cargar();
 </script>
 </body>

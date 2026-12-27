@@ -66,7 +66,8 @@ def test_premios_y_avance_de_cada_chofer():
     limpiar()
     p = cli.get("/admin/premios", headers=H).json()
     dinamicas = [f["dinamica"] for f in p["tabla"]]
-    assert dinamicas[:3] == ["Bienvenida", "Meta Plata", "Meta Oro"] and "Premio Mayor" in dinamicas
+    assert dinamicas[:2] == ["Bienvenida", "Puntos"] and "Premio Mayor" in dinamicas and "Constancia" in dinamicas
+    assert not any(d in dinamicas for d in ("Meta Plata", "Meta Oro", "Lealtad"))
     assert all(0 <= c["pct"] <= 1 and c["faltan"] == max(0, c["meta"] - c["lleva"]) for c in p["choferes"])
     assert p["choferes"] == sorted(p["choferes"], key=lambda c: (-c["pct"], c["faltan"]))
 

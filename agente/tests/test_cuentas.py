@@ -146,17 +146,17 @@ def test_zoe_manda_pin_solo_al_que_escribe():
     assert herramientas.ejecutar("enviar_mi_pin", "6641110001", {})["enviado"] is False
 
 
-def test_carrera_del_mes_a_950():
+def test_carrera_del_mes_a_900():
     preparar()
     with db.conexion() as con:
         con.execute("INSERT INTO conductores(tel,nombre) VALUES ('6641110004','DAVID SOLIS')")
         con.execute("INSERT INTO viajes_semana VALUES ('6641110004','2026-12-01',500,40)")
         con.execute("INSERT INTO viajes_semana VALUES ('6641110004','2026-12-08',460,40)")
     c = cli.get("/api/carrera").json()
-    assert c["mes"] == "2026-12" and c["meta"] == 950 and c["nombre_mes"] == "diciembre 2026"
+    assert c["mes"] == "2026-12" and c["meta"] == 900 and c["nombre_mes"] == "diciembre 2026"
     # Ana: 83 + 70 de diciembre (los 40 de noviembre no cuentan); Carla con 0 no entra
     assert [(t["nombre"], t["viajes"]) for t in c["top"]] == [("David S.", 960), ("Ana M.", 153), ("Beto R.", 120)]
-    assert c["top"][0]["calificado"] and c["top"][0]["pct"] == 100 and c["top"][1]["faltan"] == 797
+    assert c["top"][0]["calificado"] and c["top"][0]["pct"] == 100 and c["top"][1]["faltan"] == 747 and c["top"][0]["primero"] and c["premio"] == 1000
     assert c["en_carrera"] == 3 and c["calificados"] == 1 and "6641" not in str(c)
     cli.post("/admin/cuentas/6641110004/podio/ocultar", headers=ADM)
     c = cli.get("/api/carrera").json()

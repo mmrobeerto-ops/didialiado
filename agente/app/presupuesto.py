@@ -32,9 +32,8 @@ REPARTO = [("premios", "Premios para choferes", 0.20), ("jesus", "Jesús (operac
            ("socio", "Tu parte", 0.20), ("publicidad", "Publicidad en redes", 0.10)]
 GASTOS = ["Renta de oficina", "Luz", "Agua", "Internet", "Volanteros", "Página web y mantenimiento"]
 GASTOS_BASE = {g: (3000 if g.startswith("Página") else 0) for g in GASTOS}  # el único fijo: la página, $3,000 al mes
-# Costo real estimado de cada premio en pesos (tope de la tabla de metas; se ajusta en el panel)
-COSTOS = {"Bienvenida": 200, "Plata · Etapa 1": 250, "Oro · Etapa 1": 850, "Plata · Etapa 2": 200,
-          "Oro · Etapa 2": 450, "Lealtad": 200, "Premio mayor": 3000}
+# Costos para proyectar el mes (se ajustan en el panel). El Premio Mayor sale de la escala de puntos.py.
+COSTOS = {"Bienvenida": 200, "Valor del punto": 0.33, "Premios del año (apartado al mes)": 600}
 SEMANAS_MES = 4.33
 
 ESQUEMA = """
@@ -70,45 +69,50 @@ def _ajuste(con, clave: str, defecto: dict) -> dict:
 
 # ---------- proyección de premios del mes ----------
 def proyeccion(con, mes: str, costos: dict) -> dict:
+    """Lo que costarían los premios del mes al ritmo de viajes actual: puntos, constancia, Bienvenida,
+    Premio Mayor (según los viajes del equipo) y el apartado para los premios del año."""
+    from . import puntos as P
     a, m = map(int, mes.split("-"))
     dias_mes = calendar.monthrange(a, m)[1]
-    fin_mes = date(a, m, dias_mes)
-    viajes, dias = defaultdict(int), defaultdict(int)
+    viajes, dias, semanas = defaultdict(int), defaultdict(int), defaultdict(dict)
     for f in con.execute("SELECT tel, corte, viajes FROM viajes_semana"):
         if mes_de_semana(f["corte"]) != mes:
             continue
         viajes[f["tel"]] += f["viajes"] or 0
         dias[f["tel"]] += max(1, min(7, (date.fromisoformat(f["corte"][:10]) - lunes_de(f["corte"])).days))
+        semanas[f["tel"]][lunes_de(f["corte"])] = semanas[f["tel"]].get(lunes_de(f["corte"]), 0) + (f["viajes"] or 0)
     altas = {f["tel"]: f["alta"] for f in con.execute("SELECT tel, alta FROM conductores")}
-    conteo = {k: 0 for k in costos}
-    ya = {k: 0 for k in costos}
-    mejor = 0
+    cortes = sorted({s for w in semanas.values() for s in w})
+    conteo = {"Puntos": 0, "Constancia": 0, "Bienvenida": 0, "Premio mayor": 0}
+    ya = dict(conteo)
+    total_proy = 0
     for tel, v in viajes.items():
         ritmo = v / dias[tel] if dias[tel] else 0
         proy = round(ritmo * dias_mes) if dias[tel] else v
-        mejor = max(mejor, proy)
-        et = herramientas.etapa(altas.get(tel), fin_mes)
-        metas = herramientas.METAS.get(et)
-        if metas:  # solo el nivel más alto del mes
-            for cuenta, total in ((conteo, proy), (ya, v)):
-                nivel = next((clave for umbral, _, _, clave in reversed(metas) if total >= umbral), None)
-                if nivel in cuenta:
-                    cuenta[nivel] += 1
-        elif et == "e3" and proy >= herramientas.LEALTAD_MES:
-            conteo["Lealtad"] += 1  # se gana cada 3 meses seguidos: su costo se reparte en 3
+        total_proy += proy
+        conteo["Puntos"] += proy
+        ya["Puntos"] += v
+        if cortes and all(semanas[tel].get(s, 0) >= P.CONSTANCIA_VIAJES for s in cortes):
+            conteo["Constancia"] += 1
         alta = herramientas._fecha_alta(altas.get(tel))
         vence = alta + timedelta(days=herramientas.BIENVENIDA_DIAS) if alta else None
         b = herramientas.bienvenida(con, tel, altas.get(tel), vence) if vence else None
         if b and vence.strftime("%Y-%m") == mes:
-            dias_b = herramientas.BIENVENIDA_DIAS
             if b["ganado"]:
                 ya["Bienvenida"] += 1
-            if b["ganado"] or ritmo * dias_b >= herramientas.BIENVENIDA_VIAJES:
+            if b["ganado"] or ritmo * herramientas.BIENVENIDA_DIAS >= herramientas.BIENVENIDA_VIAJES:
                 conteo["Bienvenida"] += 1
-    if mejor >= herramientas.PREMIO_MAYOR_MIN:
-        conteo["Premio mayor"] = 1
-    costo = sum(conteo[k] * costos[k] / (herramientas.LEALTAD_MESES if k == "Lealtad" else 1) for k in conteo)
+        if proy >= P.MAYOR_VIAJES:
+            conteo["Premio mayor"] = 1
+        if v >= P.MAYOR_VIAJES:
+            ya["Premio mayor"] = 1
+    punto = costos.get("Valor del punto", 0.33)
+    mayor = P.monto_mayor(total_proy)
+    costo = (conteo["Puntos"] * punto + conteo["Constancia"] * P.CONSTANCIA_PUNTOS * punto
+             + conteo["Bienvenida"] * costos.get("Bienvenida", 200) + conteo["Premio mayor"] * mayor
+             + costos.get("Premios del año (apartado al mes)", 0))
     return {"mes": mes, "dias_mes": dias_mes, "premios": conteo, "ganados_ya": ya, "costo_mes": round(costo),
+            "viajes_equipo_proyectados": total_proy, "premio_mayor_monto": mayor,
             "choferes_con_viajes": len([t for t in viajes if viajes[t] > 0])}
 
 
@@ -172,30 +176,22 @@ def guardar(c: Cambios, x_admin_key: str | None = Header(default=None)):
 
 # ---------- avisos de avance ----------
 def variables_avance(tel: str) -> list[str] | None:
-    """[nombre, lo que lleva, cuánto le falta, para qué] o None si no conviene mandarle aviso.
-
-    El "para qué" depende de su etapa (antigüedad con nosotros), así cada chofer ve lo que puede ganar."""
+    """[nombre, lo que lleva, cuánto le falta, para qué] o None si no conviene mandarle aviso."""
     r = herramientas.consultar_mis_viajes(tel)
     if not r.get("encontrado"):
         return None
     nombre = (r.get("nombre") or "").capitalize() or "conductor"
-    etapa = r["etapa"].split(" (")[0]
     bien = r.get("bienvenida")
     if bien and not bien["ganado"] and bien["dias_restantes"] > 0:
         return [nombre, f"{bien['viajes']:,} viajes desde tu alta", f"{bien['faltan']:,} viajes en {bien['dias_restantes']} días",
-                f"tu premio de Bienvenida ({_corto(bien['premio'])})"]
-    mes = r["viajes_mes"]
-    sig = r.get("siguiente_meta")
-    if isinstance(sig, dict) and mes > 0:
-        return [nombre, f"{mes:,} viajes este mes", f"{sig['faltan']:,} viajes",
-                f"la {sig['nombre']} de tu {etapa} ({_corto(sig['premio'])})"]
-    if isinstance(sig, str) and 0 < mes < herramientas.PREMIO_MAYOR_MIN:
-        return [nombre, f"{mes:,} viajes este mes", f"{herramientas.PREMIO_MAYOR_MIN - mes:,} viajes",
-                f"entrar al Premio Mayor del mes (1.er lugar, mínimo {herramientas.PREMIO_MAYOR_MIN} viajes)"]
-    lea = r.get("lealtad")
-    if lea and mes > 0 and lea["faltan_este_mes"] > 0:
-        return [nombre, f"{mes:,} viajes este mes", f"{lea['faltan_este_mes']:,} viajes",
-                f"cumplir el mes {lea['mes_en_curso']} de {lea['de']} de tu premio Lealtad ({_corto(lea['premio'])})"]
+                "tu premio de Bienvenida (lavado completo de regalo)"]
+    mes, pm, pts = r["viajes_mes"], r["premio_mayor"], r["puntos"]
+    if mes >= 600 and pm["faltan"] > 0 and not pm["alguien_ya_llego"]:
+        return [nombre, f"{mes:,} viajes este mes", f"{pm['faltan']:,} viajes",
+                f"ser el primero en llegar a {pm['meta']} y ganar el Premio Mayor (${pm['premio_hoy']:,} en servicio para tu auto)"]
+    sig = pts["siguiente"]
+    if sig and pts["saldo"] > 0:
+        return [nombre, f"{pts['saldo']:,} puntos", f"{sig['faltan']:,} puntos", f"tu {sig['premio'].lower()}"]
     return None
 
 

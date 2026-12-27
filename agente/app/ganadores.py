@@ -1,12 +1,11 @@
-"""Competencia del mes, premios ganados y control de entregas, separados por etapa.
+"""Competencia del mes, premios ganados y control de entregas (premios 2027).
 
-- Competencia: viajes de cada chofer en el mes (reporte oficial de DiDi), su etapa, el nivel que ya alcanzó,
-  cuánto le falta para el siguiente y si va calificado al Premio Mayor (950).
-- Premios ganados: se calculan solos al cerrar cada mes (Meta Plata/Oro por etapa y Lealtad) y en cuanto alguien
-  completa la Bienvenida. Quedan "pendientes" hasta que el admin marca que ya se entregaron.
-- El Premio Mayor también pide la mejor tasa de aceptación, que no viene en el reporte: el admin elige al ganador
-  entre los calificados.
-- La etapa de cada mes es la que tenía el chofer el día 1 (si cambia a media mes se marca, pero conserva sus metas).
+- Competencia: viajes de cada chofer en el mes (reporte oficial de DiDi), quién llegó primero a 900 (Premio Mayor)
+  y cuánto le falta a cada quien.
+- Premios ganados: al cerrar cada mes se anota solo el Premio Mayor (el primero en llegar a 900; su monto depende
+  de los viajes del equipo) y, en cuanto alguien completa la Bienvenida, su lavado de regalo. Quedan "pendientes"
+  hasta que el admin marca que ya se entregaron. Los puntos y la constancia se ven en la sección de puntos.
+- Si el reporte no deja claro quién llegó primero, el admin puede elegir al ganador entre los que llegaron a 900.
 """
 import time
 from collections import defaultdict
@@ -16,6 +15,7 @@ from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from . import db
+from . import puntos as P
 from . import herramientas as H
 from .cuentas import META_CARRERA, mes_de_semana, nombre_mes
 from .equipo import _admin, nombre_corto
@@ -54,21 +54,7 @@ def _nombre_etapa(et: str | None) -> str:
     return H.ETAPAS[et]["nombre"] if et in H.ETAPAS else "Sin fecha de alta"
 
 
-def _nivel(et: str | None, v: int):
-    """Nivel más alto alcanzado en el mes (los niveles no se suman)."""
-    mejor = None
-    for viajes, nivel, premio, _ in H.METAS.get(et or "", []):
-        if v >= viajes:
-            mejor = {"nivel": nivel, "premio": H.PREMIOS[premio], "meta": viajes}
-    return mejor
-
-
-def _siguiente(et: str | None, v: int) -> dict:
-    for viajes, nivel, _, _ in H.METAS.get(et or "", []):
-        if v < viajes:
-            return {"nombre": nivel, "meta": viajes, "faltan": viajes - v}
-    if et == "e3" and v < H.LEALTAD_MES:
-        return {"nombre": "Lealtad (mes)", "meta": H.LEALTAD_MES, "faltan": H.LEALTAD_MES - v}
+def _siguiente(v: int) -> dict:
     return {"nombre": "Premio Mayor", "meta": META_CARRERA, "faltan": max(0, META_CARRERA - v)}
 
 
@@ -98,33 +84,26 @@ def _bienvenida(alta: str | None, semanas: list, ult: str):
 
 
 def calcular(con) -> list[dict]:
-    """Premios ganados según el reporte: meses cerrados (niveles y Lealtad) y Bienvenidas completas."""
+    """Premios ganados según el reporte: Premio Mayor de cada mes cerrado y Bienvenidas completas."""
     cond, por, semanas, ult = _datos(con)
     if not ult:
         return []
     actual = mes_de_semana(ult)
     out = []
+    for mes in sorted({m for p in por.values() for m in p}):
+        if mes >= actual or mes < P.INICIO_PUNTOS:  # el Premio Mayor nuevo empieza con los puntos
+            continue
+        c = P.carrera_mayor(con, mes)
+        t = c["primero"]
+        if t and t in cond:
+            out.append({"tel": t, "nombre": cond[t]["nombre"], "mes": mes, "dinamica": "Premio Mayor",
+                        "premio": f"Premio Mayor: ${c['monto']:,} en {P.MAYOR_SERVICIOS}", "viajes": por[t].get(mes, 0),
+                        "etapa": H.etapa(cond[t]["alta"], _d1(mes))})
     for tel, c in cond.items():
-        meses = por.get(tel, {})
-        for mes, v in sorted(meses.items()):
-            if mes >= actual:
-                continue
-            et = H.etapa(c["alta"], _d1(mes))
-            n = _nivel(et, v)
-            if n:
-                out.append({"tel": tel, "nombre": c["nombre"], "mes": mes, "dinamica": n["nivel"], "premio": n["premio"],
-                            "viajes": v, "etapa": et})
-            if et == "e3" and v >= H.LEALTAD_MES:
-                racha, m = 0, mes
-                while meses.get(m, 0) >= H.LEALTAD_MES:
-                    racha, m = racha + 1, _mes_ant(m)
-                if racha % H.LEALTAD_MESES == 0:
-                    out.append({"tel": tel, "nombre": c["nombre"], "mes": mes, "dinamica": "Lealtad",
-                                "premio": H.PREMIOS["cupon"], "viajes": v, "etapa": et})
         b = _bienvenida(c["alta"], semanas.get(tel, []), ult)
         if b:
             out.append({"tel": tel, "nombre": c["nombre"], "mes": b["mes"], "dinamica": "Bienvenida",
-                        "premio": H.PREMIOS["basico"], "viajes": b["viajes"], "etapa": "e1"})
+                        "premio": "Bienvenida: " + P.REGALO.lower(), "viajes": b["viajes"], "etapa": "e1"})
     return out
 
 
@@ -152,6 +131,8 @@ def competencia(mes: str | None = None) -> dict:
     actual = mes_de_semana(ult)
     meses = sorted({m for p in por.values() for m in p}, reverse=True)
     mes = mes if mes in meses else actual
+    with db.conexion() as con:
+        cm = P.carrera_mayor(con, mes)
     filas = []
     for tel, c in cond.items():
         v = por.get(tel, {}).get(mes, 0)
@@ -162,7 +143,8 @@ def competencia(mes: str | None = None) -> dict:
         cambio = H.cambio_de_etapa(c["alta"], min(_fin(mes), date.fromisoformat(ult[:10]))) if mes == actual else None
         filas.append({"tel": tel, "nombre": c["nombre"], "viajes": v, "etapa": et, "etapa_nombre": _nombre_etapa(et),
                       "subio": et_fin != et and et is not None, "subio_a": _nombre_etapa(et_fin) if et_fin != et else None,
-                      "proximo_cambio": cambio, "nivel": _nivel(et, v), "siguiente": _siguiente(et, v),
+                      "proximo_cambio": cambio, "siguiente": _siguiente(v), "llego_900": cm["llegaron"].get(tel),
+                      "primero_900": cm["primero"] == tel,
                       "mayor_calificado": v >= META_CARRERA, "mayor_ganador": (tel, mes) in mayor})
     filas.sort(key=lambda f: -f["viajes"])
     for i, f in enumerate(filas):
@@ -172,10 +154,11 @@ def competencia(mes: str | None = None) -> dict:
         g = [f for f in filas if f["etapa"] == et]
         if g:
             etapas.append({"etapa": et, "nombre": _nombre_etapa(et), "conductores": len(g), "viajes": sum(f["viajes"] for f in g),
-                           "con_nivel": sum(1 for f in g if f["nivel"])})
+                           "llegaron_900": sum(1 for f in g if f["mayor_calificado"])})
     return {"mes": mes, "nombre_mes": nombre_mes(mes), "en_curso": mes == actual, "corte": ult,
             "meses": [{"mes": m, "nombre": nombre_mes(m)} for m in meses], "filas": filas, "etapas": etapas,
-            "total_viajes": sum(f["viajes"] for f in filas), "meta_mayor": META_CARRERA}
+            "total_viajes": sum(f["viajes"] for f in filas), "meta_mayor": META_CARRERA,
+            "premio_mayor": cm["monto"], "escala_mayor": [{"desde": d, "monto": m} for d, m in reversed(P.MAYOR_ESCALA)]}
 
 
 def ganadores() -> dict:
@@ -232,7 +215,7 @@ class Mayor(BaseModel):
 
 @router.post("/admin/ganadores/mayor")
 def marcar_mayor(m: Mayor, x_admin_key: str | None = Header(default=None)):
-    """El admin elige al ganador del Premio Mayor entre los calificados (950+), tras revisar la tasa de aceptación."""
+    """El admin elige al ganador del Premio Mayor entre los que llegaron a 900 (si el reporte no deja claro quién fue primero)."""
     _admin(x_admin_key)
     c = competencia(m.mes)
     f = next((f for f in c["filas"] if f["tel"] == m.tel), None)
@@ -242,7 +225,8 @@ def marcar_mayor(m: Mayor, x_admin_key: str | None = Header(default=None)):
         con.execute("DELETE FROM premios_ganados WHERE mes=? AND dinamica='Premio Mayor' AND estado='pendiente'", (m.mes,))
         con.execute("""INSERT OR IGNORE INTO premios_ganados(tel, nombre, mes, dinamica, premio, viajes, etapa, creado)
                        VALUES (?,?,?,?,?,?,?,?)""",
-                    (m.tel, f["nombre"], m.mes, "Premio Mayor", H.PREMIOS["mayor"], f["viajes"], f["etapa"], time.time()))
+                    (m.tel, f["nombre"], m.mes, "Premio Mayor", f"Premio Mayor: ${c['premio_mayor']:,} en {P.MAYOR_SERVICIOS}",
+                     f["viajes"], f["etapa"], time.time()))
     return {"ok": True}
 
 
