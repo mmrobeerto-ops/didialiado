@@ -40,6 +40,9 @@ def preparar():
         con.execute("INSERT INTO viajes_semana(tel,corte,viajes) VALUES ('6643000010','2026-12-15',20)")
         con.execute("INSERT INTO dia_lista(tel,nombre,grupo,detalle,viajes) VALUES ('6643000002','B','listo','',0)")
         con.execute("INSERT INTO escalamientos(tel,motivo,creado) VALUES ('6643000004','duda',?)", (DIC,))
+        # No son prospectos: el veterano 010 escribió por soporte y 011 solo viene del reporte de DiDi
+        con.execute("INSERT INTO interesados(tel,nombre,creado) VALUES ('6643000010','C',?)", (datetime(2026, 12, 20).timestamp(),))
+        con.execute("INSERT INTO interesados(tel,nombre,origen,estatus_didi,creado) VALUES ('6643000011','D','Reporte DiDi','En proceso',?)", (DIC,))
 
 
 def test_embudo_del_mes_y_reporte_para_didi():
@@ -47,6 +50,7 @@ def test_embudo_del_mes_y_reporte_para_didi():
     e = cli.get("/admin/embudo", params={"mes": "2026-12"}, headers=H).json()
     assert [x["n"] for x in e["etapas"]] == [4, 2, 1, 1]
     assert e["etapas"][1]["pasa"] == 0.5 and e["etapas"][0]["pasa"] is None
+    assert e["fuera"] == {"del_reporte": 1, "soporte": 1}
     assert e["altas"] == 2 and e["primeros_viajes"] == 1  # el veterano no cuenta como primer viaje and e["activos"] == 2 and e["viajes_mes"] == 150
     assert e["dias_a_primer_viaje"] is not None and e["hoy"]["listo"] == 1
     r = cli.get("/admin/reporte-didi", params={"mes": "2026-12"}, headers=H).json()
@@ -56,6 +60,14 @@ def test_embudo_del_mes_y_reporte_para_didi():
     # Solo totales: ni nombres ni teléfonos
     assert "6643000001" not in t and "CURP:" not in t
     assert cli.get("/admin/reporte-didi", headers={"x-admin-key": "mala"}).status_code in (401, 403)
+
+
+def test_cuenta_en_didi_incluye_registro_en_proceso():
+    preparar()
+    with db.conexion() as con:
+        con.execute("UPDATE interesados SET estatus_didi='En proceso' WHERE tel='6643000003'")
+    e = cli.get("/admin/embudo", params={"mes": "2026-12"}, headers=H).json()
+    assert [x["n"] for x in e["etapas"]] == [4, 3, 1, 1]
 
 
 def test_costo_por_campana():

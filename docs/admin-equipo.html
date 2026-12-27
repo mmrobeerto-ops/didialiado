@@ -517,6 +517,7 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
         <div class="row" style="justify-content:space-between"><b>🔻 Embudo del mes · <span id="embMes"></span></b><select id="embSel" aria-label="Mes"></select></div>
         <p class="sub" style="margin-top:4px">Así mide DiDi a un aliado: cuántos de los que nos escriben llegan a su primer viaje y siguen manejando. Los prospectos son los que escribieron a Gaxi en el mes; cuenta, viajes y altas salen del reporte oficial de DiDi.</p>
         <div id="embBar" class="emb-f"></div>
+        <p class="sub" id="embFuera" style="margin-top:6px"></p>
         <div class="exe" id="embKpi"></div>
       </div>
       <div class="box">
@@ -1649,6 +1650,7 @@ function pintarEmb(){const d=EMB,pc=x=>x==null?"—":Math.round(x*100)+"%";$("em
   $("embSel").innerHTML=embMeses().map(m=>`<option value="${m}" ${m===EMB_MES?"selected":""}>${embNM(m)}</option>`).join("");
   const top=Math.max(1,d.etapas[0].n);
   $("embBar").innerHTML=d.etapas.map((e,i)=>`<div class="emb-st"><small>${esc(e.nombre)}</small><div class="emb-bw"><i style="width:${Math.max(1,e.n/top*100)}%"></i><b>${miles(e.n)}</b>${i?`<em>${pc(e.pasa)} pasa</em>`:""}</div></div>`).join("");
+  const fu=d.fuera||{};$("embFuera").textContent=(fu.soporte||fu.del_reporte)?`No cuentan como prospectos: ${miles(fu.soporte)} conductores que ya manejaban y escribieron por soporte, y ${miles(fu.del_reporte)} registros que solo vienen del reporte de DiDi (no nos escribieron).`:"";
   $("embKpi").innerHTML=[["Altas nuevas en DiDi",miles(d.altas),`${miles(d.altas_con_viaje)} ya viajaron`],["Primeros viajes",miles(d.primeros_viajes),"en el mes"],
     ["Días del alta al primer viaje",d.dias_a_primer_viaje==null?"—":d.dias_a_primer_viaje,"promedio"],["Conductores activos",miles(d.activos),`${d.viajes_por_activo==null?"—":d.viajes_por_activo} viajes c/u`],
     ["Registros en proceso hoy",miles(d.hoy.registro),`${miles(d.hoy.rechazado)} rechazados`],["Listos sin primer viaje",miles(d.hoy.listo),"llámalos hoy"]]
