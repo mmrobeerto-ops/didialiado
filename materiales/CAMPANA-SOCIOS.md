@@ -7,12 +7,16 @@ Piezas en `docs/promos/socios/`:
 - `socios-premios-para-tu-auto.jpg` y `-historia.jpg`: los premios que cuidan el auto sin costo para el dueño.
 
 ## Qué le ofrecemos al socio
-1. **Choferes verificados.** Antes de recomendar a alguien revisamos:
-   - que no tenga licencia recién sacada;
-   - que tenga un aval;
-   - su domicilio, en persona;
-   - 2 referencias, también con domicilio.
-2. **Premios que cuidan su auto, sin costo para él.** Con sus viajes, el chofer gana lavado, cambio de aceite (trae el aceite), filtro de aire o gas del aire acondicionado. El servicio se le hace al auto del socio, se graba como evidencia y el socio puede descontárselo al chofer de la renta, o lo acuerdan entre los tres.
+1. **Choferes verificados.** Requisitos que acordamos con los socios:
+   - licencia vigente de Tijuana con más de 2 años;
+   - carta de no antecedentes penales;
+   - $6,000 de entrada: renta y depósito;
+   - aval; si no tiene, casa propia con comprobante de domicilio;
+   - foto de su domicilio (vamos nosotros) y entrevista en persona en la oficina;
+   - doping, si el socio lo pide.
+
+   Gaxi hace estas preguntas por WhatsApp a quien no tiene auto. Si cumple, Jesús recibe un aviso de prioridad y lo ve en «Llamar primero».
+2. **Premios que cuidan su auto, sin costo para él.** Con sus viajes, el chofer gana lavado, cambio de aceite (trae el aceite), filtro de aire o gas del aire acondicionado. El servicio se le hace al auto del socio, se graba como evidencia y **el socio le descuenta al chofer de la renta lo que vale** (si el cambio de aceite vale $1,000, le descuenta $1,000).
 3. **Revisión semanal del auto** con nuestro mecánico, que se puede poner en el contrato.
 
 La renta sigue siendo semanal 24/7 y la acuerdan el dueño y el chofer.
@@ -21,10 +25,11 @@ La renta sigue siendo semanal 24/7 y la acuerdan el dueño y el chofer.
 > 🚗 ¿Tienes autos trabajando en DiDi y te los maltratan?
 >
 > En DiDi Aliado Autorizado · Zona Este te recomendamos choferes **verificados**:
-> ✅ Licencia con antigüedad, no recién sacada
-> ✅ Aval
-> ✅ Domicilio verificado en persona
-> ✅ 2 referencias
+> ✅ Licencia de Tijuana con más de 2 años
+> ✅ Carta de no antecedentes penales
+> ✅ Aval o casa propia
+> ✅ Domicilio verificado y entrevista en persona
+> ✅ Doping si lo pides
 >
 > Además, tu chofer gana premios para tu auto con sus viajes (lavado, aceite, filtro, gas del clima) y a ti no te cuestan nada.
 >

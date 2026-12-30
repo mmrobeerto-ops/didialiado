@@ -329,8 +329,8 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
 
     <div id="vDia">
       <div class="box ca-box" id="caBox">
-        <div class="row" style="justify-content:space-between"><b>🚗 Llamar primero: prospectos con auto <span class="ca-n" id="caN">0</span></b><span class="sub" id="caAct"></span></div>
-        <p class="sub" style="margin-top:4px">Le dijeron a Gaxi que tienen auto: pueden empezar a manejar en cuanto DiDi los apruebe. Gaxi te avisa por WhatsApp en cuanto los registra. Llámales primero, del que lleva más tiempo esperando al más nuevo.</p>
+        <div class="row" style="justify-content:space-between"><b>🚗 Llamar primero: con auto o que pasan el filtro <span class="ca-n" id="caN">0</span></b><span class="sub" id="caAct"></span></div>
+        <p class="sub" style="margin-top:4px">🚗 Tienen auto: pueden empezar a manejar en cuanto DiDi los apruebe. 🔑 No tienen auto pero cumplen lo que piden los socios para rentarles uno (licencia de más de 2 años, carta de no antecedentes, $6,000 de entrada, aval o casa propia, visita a su domicilio y doping). Gaxi te avisa por WhatsApp y les sigue contestando hasta que tú les escribas. Llámales primero, del que lleva más tiempo esperando al más nuevo.</p>
         <div id="caLista"></div>
         <details id="caHechos" style="margin-top:8px"><summary class="sub">Ya les llamaste (últimos 7 días)</summary><div id="caHechosL"></div></details>
         <details style="margin-top:8px"><summary class="sub">Empezar de cero con pláticas y prospectos</summary>
@@ -1755,12 +1755,13 @@ async function verAuto(){clearTimeout(CA_T);const r=await fetch(API+"/admin/con-
   CA_T=setTimeout(()=>{if(!$("vDia").hidden&&!$("app").hidden)verAuto()},60000)}
 function pintarAuto(){const d=CA,n=d.total_pendientes;$("caN").textContent=n;$("caN").className="ca-n"+(n?"":" cero");
   $("caAct").textContent="Se actualiza cada minuto";
-  const msg=x=>`Hola ${nom(x.nombre||"").split(" ")[0]||""} 👋 Soy Jesús, de DiDi Aliado Autorizado · Zona Este. Gaxi me pasó tus datos: vi que ya tienes auto 🚗 ¿Te puedo llamar ahorita para ayudarte con tu registro?`;
-  const fila=(x,hecho)=>`<div class="ca-p"><div><b>${esc(nom(x.nombre||"Sin nombre"))}</b> <small>· ${esc(x.zona||"")}</small><br>
-    <small>${esc(x.notas||"")}${x.placa?" · Placa "+esc(x.placa):""}${x.mejor_hora?" · <b>Mejor hora: "+esc(x.mejor_hora)+"</b>":""}</small><br>
+  const msg=x=>x.tipo==="filtro"?`Hola ${nom(x.nombre||"").split(" ")[0]||""} 👋 Soy Jesús, de DiDi Aliado Autorizado · Zona Este. Gaxi me contó que te interesa rentar un auto de nuestros socios y que cumples los requisitos 🔑 ¿Te puedo llamar para agendar que vengas a la oficina con tus papeles?`
+    :`Hola ${nom(x.nombre||"").split(" ")[0]||""} 👋 Soy Jesús, de DiDi Aliado Autorizado · Zona Este. Gaxi me pasó tus datos: vi que ya tienes auto 🚗 ¿Te puedo llamar ahorita para ayudarte con tu registro?`;
+  const fila=(x,hecho)=>`<div class="ca-p"><div><b>${esc(nom(x.nombre||"Sin nombre"))}</b> <small>· ${esc(x.zona||"")}</small> <span class="ch ${x.tipo==="filtro"?"o":"v"}">${x.tipo==="filtro"?"🔑 Sin auto · pasó el filtro":"🚗 Con auto"}</span><br>
+    ${x.filtro_txt?`<small>${esc(x.filtro_txt)}</small><br>`:""}<small>${esc(x.notas||"")}${x.placa?" · Placa "+esc(x.placa):""}${x.mejor_hora?" · <b>Mejor hora: "+esc(x.mejor_hora)+"</b>":""}</small><br>
     ${hecho?`<small class="ca-t ok">✓ Le llamaste${x.llamado_nota?": "+esc(x.llamado_nota):""}</small>`:`<small class="ca-t">⏱️ Esperando ${espera_(x.minutos_esperando)}</small>`}</div>
     <div class="ca-ac">${hecho?`<button class="emb-x" data-cad="${esc(x.tel)}">Deshacer</button>`:`<a class="tel" href="tel:+52${esc(x.tel.slice(-10))}">📞 Llamar</a><a class="wa" target="_blank" rel="noopener" href="https://wa.me/52${esc(x.tel.slice(-10))}?text=${encodeURIComponent(msg(x))}">WhatsApp</a><button data-cal="${esc(x.tel)}">✓ Ya le llamé</button>`}<button class="emb-x" data-cae="${esc(x.tel)}" title="Quitar de la lista">🗑 Eliminar</button></div></div>`;
-  $("caLista").innerHTML=d.pendientes.map(x=>fila(x,false)).join("")||`<p class="empty">Nadie con auto esperando llamada 🎉</p>`;
+  $("caLista").innerHTML=d.pendientes.map(x=>fila(x,false)).join("")||`<p class="empty">Nadie esperando llamada 🎉</p>`;
   $("caHechosL").innerHTML=d.llamados.map(x=>fila(x,true)).join("")||`<p class="empty">Todavía no.</p>`}
 $("caBox").onclick=async e=>{if(e.target.id==="caReset"){
     if(!confirm("¿Borrar TODAS las pláticas de WhatsApp guardadas y todos los prospectos? No se puede deshacer."))return;

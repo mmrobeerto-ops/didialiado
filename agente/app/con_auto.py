@@ -5,13 +5,14 @@ Quien le dice a Gaxi que tiene auto puede empezar a manejar en cuanto DiDi lo ap
 - El panel los muestra arriba de todo, del que lleva más tiempo esperando al más nuevo, con botones de llamar,
   WhatsApp y "Ya le llamé".
 """
+import json
 import re
 import time
 
 from fastapi import APIRouter, Header
 from pydantic import BaseModel, Field
 
-from . import db, whatsapp
+from . import db, filtro_socio, whatsapp
 from .config import CFG
 from .equipo import _admin
 
@@ -25,6 +26,7 @@ def iniciar():
         for col, tipo in COLUMNAS.items():
             if col not in hay:
                 con.execute(f"ALTER TABLE interesados ADD COLUMN {col} {tipo}")
+    filtro_socio.iniciar()
 
 
 def avisar(tel: str) -> bool:
@@ -61,13 +63,16 @@ def lista(x_admin_key: str | None = Header(default=None)):
     with db.conexion() as con:
         filas = [dict(f) for f in con.execute(
             """SELECT i.tel, i.nombre, i.zona, i.notas, i.placa, i.mejor_hora, i.etapa, i.creado, i.aviso_auto,
-                      i.llamado, i.llamado_nota,
+                      i.llamado, i.llamado_nota, i.tiene_auto, i.filtro, i.filtro_ok,
                       (SELECT MIN(ts) FROM mensajes m WHERE m.tel=i.tel AND m.rol='user') AS primer_mensaje
                FROM interesados i
-               WHERE i.tiene_auto='Sí' AND i.tel NOT IN (SELECT tel FROM conductores)
+               WHERE (i.tiene_auto='Sí' OR i.filtro_ok=1) AND i.tel NOT IN (SELECT tel FROM conductores)
                  AND (i.llamado IS NULL OR i.llamado > ?)
                ORDER BY COALESCE(i.aviso_auto, i.creado)""", (ahora - 7 * 86400,))]
     for f in filas:
+        f["tipo"] = "auto" if f["tiene_auto"] == "Sí" else "filtro"
+        if f["filtro"]:
+            f["filtro_txt"] = filtro_socio.resumen(json.loads(f["filtro"]))
         desde = f["aviso_auto"] or f["creado"] or ahora
         f["minutos_esperando"] = int((ahora - desde) / 60)
     pend = [f for f in filas if not f["llamado"]]

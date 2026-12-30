@@ -30,6 +30,17 @@ SCHEMAS = [
          "placa": {"type": "string", "description": "Placa del auto, solo si la persona la dio (sirve para que Jesús valide su registro con DiDi)"},
          "mejor_hora": {"type": "string", "description": "Si tiene auto: a qué hora prefiere que Jesús le llame (ej. 'hoy después de las 5', 'mañana en la mañana')"}},
          "required": ["nombre", "zona", "tiene_auto"]}},
+    {"name": "filtro_socio",
+     "description": "Guarda las respuestas del filtro para rentar un auto de nuestros socios (personas SIN auto). Úsala cuando ya te contestó las 6 preguntas. Si cumple, Jesús recibe un aviso de prioridad para llamarle; tú sigues contestando hasta que Jesús le escriba. Si no cumple, te dice qué le falta.",
+     "input_schema": {"type": "object", "properties": {
+         "licencia_2_anios": {"type": "string", "enum": ["si", "no", "no_sabe"], "description": "Licencia vigente de Tijuana con más de 2 años"},
+         "carta_antecedentes": {"type": "string", "enum": ["si", "puede_tramitar", "no"], "description": "Carta de no antecedentes penales"},
+         "deposito_6000": {"type": "string", "enum": ["si", "no", "no_sabe"], "description": "Puede dar $6,000 de entrada (renta y depósito)"},
+         "aval": {"type": "string", "enum": ["aval", "casa_propia", "ninguno"], "description": "Tiene aval; si no, casa propia con comprobante de domicilio"},
+         "visita_domicilio": {"type": "string", "enum": ["si", "no"], "description": "Acepta que vayamos a tomar foto de su domicilio y venir a la oficina en persona"},
+         "doping": {"type": "string", "enum": ["si", "no"], "description": "Acepta hacerse un doping si el socio lo pide"},
+         "notas": {"type": "string", "description": "Algo útil que haya dicho: cuándo podría juntar el depósito, si ya trabajó con autos rentados, etc."}},
+         "required": ["licencia_2_anios", "carta_antecedentes", "deposito_6000", "aval", "visita_domicilio", "doping"]}},
     {"name": "anotar_lista_espera",
      "description": "Anota a una persona SIN AUTO en la lista de espera para que Jesús le asigne un auto de nuestros socios. Úsala solo cuando ya tengas su nombre completo con apellidos, su CURP, su zona, qué transmisión maneja y si tiene licencia vigente. Si responde ok=false, pide solo el dato que falta.",
      "input_schema": {"type": "object", "properties": {
@@ -187,6 +198,11 @@ def registrar_interesado(tel: str, nombre: str, zona: str, tiene_auto: str, nota
                 + (" y que ya anotaste la hora que prefiere." if hora else " y pregúntale a qué hora le queda mejor la llamada; "
                    "si te la dice, vuelve a usar registrar_interesado con mejor_hora.")}
     return {"ok": True, "mensaje": "Interesado guardado. Jesús lo verá en su panel."}
+
+
+def filtro_socio(tel: str, notas: str = "", **respuestas) -> dict:
+    from . import filtro_socio as F
+    return F.guardar(tel, respuestas, notas)
 
 
 def anotar_lista_espera(tel: str, nombre_completo: str, curp: str, zona: str, transmision: str, licencia: str = "si",
@@ -362,6 +378,7 @@ def registrar_motivo(tel: str, motivo: str, interes: str, resumen: str = "") -> 
 FUNCIONES = {
     "registrar_interesado": registrar_interesado,
     "anotar_lista_espera": anotar_lista_espera,
+    "filtro_socio": filtro_socio,
     "consultar_mis_viajes": consultar_mis_viajes,
     "liga_enviada": liga_enviada,
     "registro_llenado": registro_llenado,
