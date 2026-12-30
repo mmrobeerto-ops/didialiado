@@ -156,3 +156,16 @@ def test_lee_bono_extra_y_reconteo(tmp_path):
     r = cli.post("/admin/presupuesto/reconteo", headers={"x-admin-key": "clave-prueba"}).json()
     assert r["borrados"] >= 1 and r["pagos"] == []
     assert cli.post("/admin/presupuesto/reconteo").status_code == 401
+
+
+def test_depositos_por_semana_con_desglose():
+    from app.presupuesto import acumulado
+    pagos = {"2026-12-07": 23386.24, "2026-12-14": 5684.46}
+    des = {"2026-12-07": {"total": 23386.24, "por_ganancias": 3386.24, "bono_nuevos": 0, "bono_por_conductor": 550,
+                          "multiplicador": 1, "bono_extra": 20000},
+           "2026-12-14": {"total": 5684.46, "por_ganancias": 4034.46, "bono_nuevos": 1650, "bono_por_conductor": 550,
+                          "multiplicador": 1}}
+    d = acumulado(pagos, "2026-12", des)["depositos"]
+    assert [x["semana"] for x in d] == ["2026-12-14", "2026-12-07"]
+    assert d[0]["nuevos"] == 3 and d[1]["bono_extra"] == 20000 and d[1]["partes"]["jesus"] == 11693.12
+    assert round(sum(x["partes"]["socio"] for x in d), 2) == round(29070.70 * 0.2, 2)
