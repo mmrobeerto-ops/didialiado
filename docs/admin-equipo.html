@@ -332,6 +332,9 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
         <p class="sub" style="margin-top:4px">Le dijeron a Gaxi que tienen auto: pueden empezar a manejar en cuanto DiDi los apruebe. Gaxi te avisa por WhatsApp en cuanto los registra. Llámales primero, del que lleva más tiempo esperando al más nuevo.</p>
         <div id="caLista"></div>
         <details id="caHechos" style="margin-top:8px"><summary class="sub">Ya les llamaste (últimos 7 días)</summary><div id="caHechosL"></div></details>
+        <details style="margin-top:8px"><summary class="sub">Empezar de cero con pláticas y prospectos</summary>
+          <p class="sub" style="margin-top:6px">Borra las conversaciones de WhatsApp guardadas (Gaxi olvida lo que platicó), los prospectos y su seguimiento: «Llamar primero», chats que atendía Jesús, pendientes, inducciones, agenda, notas, motivos y recordatorios.<br><b>No borra:</b> conductores, viajes, pagos, premios, cuentas, la lista de espera de autos, ni a quien pidió que no le escribamos. Tampoco borra los chats de la app de WhatsApp del celular.</p>
+          <button class="emb-x" id="caReset">Borrar pláticas y prospectos</button></details>
       </div>
       <div class="exh"><h2>Resumen ejecutivo</h2><span class="sub" id="exSem"></span></div>
       <div class="exe" id="exKpi"></div>
@@ -739,6 +742,7 @@ if(new URLSearchParams(location.search).has("demo")){(()=>{
     if(p.endsWith("/admin/campanas")&&m==="POST"){const b=JSON.parse(o.body);D.emb.campanas.campanas.push({id:++nid,nombre:b.nombre,palabra:b.palabra,gasto:b.gasto,prospectos:0,cuenta:0,primer_viaje:0,por_prospecto:null,por_conductor:null});D.emb.campanas.gasto+=b.gasto;return ok(D.emb.campanas)}
     if((x=p.match(/\/admin\/campanas\/(\d+)$/))){D.emb.campanas.campanas=D.emb.campanas.campanas.filter(c=>c.id!=x[1]);return ok(D.emb.campanas)}
     if(p.endsWith("/admin/con-auto"))return ok(D.conAuto);
+    if(p.endsWith("/admin/reiniciar-prospectos"))return ok({detail:"En la demo no se borra nada."},400);
     if(p.includes("/admin/con-auto/")){const tel=p.split("/")[3],b=JSON.parse(o.body),A=D.conAuto;
       if(b.deshacer){const i=A.llamados.findIndex(x=>x.tel===tel);if(i>=0){const x=A.llamados.splice(i,1)[0];x.llamado=null;A.pendientes.unshift(x)}}
       else{const i=A.pendientes.findIndex(x=>x.tel===tel);if(i>=0){const x=A.pendientes.splice(i,1)[0];x.llamado=Date.now()/1000;x.llamado_nota=b.nota;A.llamados.unshift(x)}}
@@ -1754,7 +1758,12 @@ function pintarAuto(){const d=CA,n=d.total_pendientes;$("caN").textContent=n;$("
     <div class="ca-ac">${hecho?`<button class="emb-x" data-cad="${esc(x.tel)}">Deshacer</button>`:`<a class="tel" href="tel:+52${esc(x.tel.slice(-10))}">📞 Llamar</a><a class="wa" target="_blank" rel="noopener" href="https://wa.me/52${esc(x.tel.slice(-10))}?text=${encodeURIComponent(msg(x))}">WhatsApp</a><button data-cal="${esc(x.tel)}">✓ Ya le llamé</button>`}</div></div>`;
   $("caLista").innerHTML=d.pendientes.map(x=>fila(x,false)).join("")||`<p class="empty">Nadie con auto esperando llamada 🎉</p>`;
   $("caHechosL").innerHTML=d.llamados.map(x=>fila(x,true)).join("")||`<p class="empty">Todavía no.</p>`}
-$("caBox").onclick=async e=>{const l=e.target.closest("[data-cal]"),u=e.target.closest("[data-cad]");if(!l&&!u)return;
+$("caBox").onclick=async e=>{if(e.target.id==="caReset"){
+    if(!confirm("¿Borrar TODAS las pláticas de WhatsApp guardadas y todos los prospectos? No se puede deshacer."))return;
+    const c=prompt("Escribe BORRAR para confirmar");if(c===null)return;
+    const r=await fetch(API+"/admin/reiniciar-prospectos",{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify({confirmar:c})});const d=await r.json();
+    alert(r.ok?"Listo, empezamos de cero:\n"+Object.entries(d.borrados).map(([k,v])=>`• ${k}: ${v}`).join("\n"):(d.detail||"No se pudo borrar."));if(r.ok)location.reload();return}
+const l=e.target.closest("[data-cal]"),u=e.target.closest("[data-cad]");if(!l&&!u)return;
   const tel=(l||u).dataset.cal||(l||u).dataset.cad;let nota="";if(l){nota=prompt("¿Qué te dijo? (opcional; ej. «viene el sábado a registrarse»)")??null;if(nota===null)return}
   const r=await fetch(API+`/admin/con-auto/${tel}/llamado`,{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify(l?{nota}:{deshacer:true})});
   if(r.ok){CA=await r.json();pintarAuto()}};

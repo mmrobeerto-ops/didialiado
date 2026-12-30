@@ -15,7 +15,7 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
 from . import asesor, agente, cuentas, db, equipo, reporte, whatsapp
-from . import bonos, buscar, con_auto, control, ganadores, comunidad, espera, gestion, puntos, motivos, plantillas, validacion, presupuesto, recordatorios
+from . import bonos, buscar, con_auto, reinicio, control, ganadores, comunidad, espera, gestion, puntos, motivos, plantillas, validacion, presupuesto, recordatorios
 from . import seguimiento as seg_dia
 from .config import CFG
 
@@ -51,6 +51,7 @@ app.include_router(ganadores.router)
 app.include_router(gestion.router)
 app.include_router(comunidad.router)
 app.include_router(con_auto.router)
+app.include_router(reinicio.router)
 espera.iniciar()
 app.include_router(espera.router)
 puntos.iniciar()
