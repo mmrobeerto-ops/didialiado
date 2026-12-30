@@ -166,7 +166,7 @@ def _mes_de_pago(semana: str) -> str:
     return mes_de_semana((date.fromisoformat(semana) + timedelta(days=1)).isoformat())
 
 
-def acumulado(pagos: dict[str, float], mes: str) -> dict:
+def acumulado(pagos: dict[str, float], mes: str, desgloses: dict | None = None) -> dict:
     """Lo generado desde el primer pago capturado y lo del mes, repartido en las 4 partes."""
     rep = lambda total: [{"clave": k, "nombre": n, "porcentaje": p, "monto": round(total * p, 2)} for k, n, p in REPARTO]
     por_mes: dict[str, list[float]] = defaultdict(list)
@@ -178,8 +178,20 @@ def acumulado(pagos: dict[str, float], mes: str) -> dict:
         "desde": min(pagos) if pagos else None, "hasta": max(pagos) if pagos else None, "semanas": len(pagos),
         "total": total, "reparto": rep(total),
         "mes": {"mes": mes, "semanas": len(del_mes), "total": round(sum(del_mes), 2), "reparto": rep(sum(del_mes))},
+        "depositos": [_deposito(s, p, (desgloses or {}).get(s)) for s, p in sorted(pagos.items(), reverse=True)],
         "por_mes": [{"mes": m, "semanas": len(v), "total": round(sum(v), 2),
                      "partes": {k: round(sum(v) * p, 2) for k, _, p in REPARTO}} for m, v in sorted(por_mes.items(), reverse=True)]}
+
+
+def _deposito(semana: str, pago: float, d: dict | None) -> dict:
+    """Un depósito semanal de DiDi con su desglose y cómo se reparte."""
+    d = d or {}
+    return {"semana": semana, "mes": _mes_de_pago(semana), "pago": round(pago or 0, 2),
+            "por_ganancias": d.get("por_ganancias"), "bono_nuevos": d.get("bono_nuevos"),
+            "nuevos": round(d["bono_nuevos"] / d["bono_por_conductor"]) if d.get("bono_nuevos") and d.get("bono_por_conductor") else 0,
+            "multiplicador": d.get("multiplicador"), "bono_extra": d.get("bono_extra") or 0,
+            "origen": "Excel" if d else "A mano",
+            "partes": {k: round((pago or 0) * p, 2) for k, _, p in REPARTO}}
 
 
 # ---------- proyección de premios del mes ----------
@@ -258,7 +270,7 @@ def ver(x_admin_key: str | None = Header(default=None)):
     reparto = [{"clave": k, "nombre": n, "porcentaje": p, "monto": round((pago or 0) * p)} for k, n, p in REPARTO]
     return {"semana": semana, "mes": mes, "pago": pago, "reparto": reparto, "desglose": desgloses.get(semana),
             "historial": [{"semana": s, "pago": p} for s, p in pagos.items()][-8:],
-            "acumulado": acumulado(pagos, mes),
+            "acumulado": acumulado(pagos, mes, desgloses),
             "gastos": gastos, "gasto_mes": gasto_mes,
             "jesus_neto_semana": round((pago or 0) * 0.50 - gasto_mes / SEMANAS_MES) if pago else None,
             "costos": costos, "proyeccion": proy,

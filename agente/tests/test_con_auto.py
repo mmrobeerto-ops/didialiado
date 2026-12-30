@@ -48,3 +48,14 @@ def test_aviso_una_vez_y_lista(monkeypatch):
     d = cli.post("/admin/con-auto/6645500001/llamado", headers=H, json={"deshacer": True}).json()
     assert [x for x in d["pendientes"] if x["tel"] == "6645500001"]
     assert cli.get("/admin/con-auto").status_code == 401
+
+
+def test_eliminar_y_notas_sin_repetir():
+    herramientas.registrar_interesado("6645500021", "Mario", "Tijuana", "Sí", "Auto 2008 o más nuevo.")
+    herramientas.registrar_interesado("6645500021", "Mario", "Tijuana", "Sí", "Auto 2008 o más nuevo.")
+    herramientas.registrar_interesado("6645500021", "Mario", "Tijuana", "Sí", "Quiere cita.")
+    with db.conexion() as con:
+        assert con.execute("SELECT notas FROM interesados WHERE tel='6645500021'").fetchone()["notas"] == "Auto 2008 o más nuevo. Quiere cita."
+    d = cli.delete("/admin/con-auto/6645500021", headers=H).json()
+    assert not [x for x in d["pendientes"] + d["llamados"] if x["tel"] == "6645500021"]
+    assert cli.delete("/admin/con-auto/6645500021").status_code == 401
