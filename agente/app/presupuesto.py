@@ -47,16 +47,98 @@ CREATE TABLE IF NOT EXISTS sin_avisos (tel TEXT PRIMARY KEY, creado REAL);
 def iniciar():
     with db.conexion() as con:
         con.executescript(ESQUEMA)
-        if "desglose" not in [c["name"] for c in con.execute("PRAGMA table_info(pagos)")]:
-            con.execute("ALTER TABLE pagos ADD COLUMN desglose TEXT")
+        cols = [c["name"] for c in con.execute("PRAGMA table_info(pagos)")]
+        for col in ("desglose", "archivo"):
+            if col not in cols:
+                con.execute(f"ALTER TABLE pagos ADD COLUMN {col} TEXT")
 
 
-def guardar_pago(semana: str, pago: dict) -> None:
-    """Pago de DiDi leído del "Cálculo Recompensa" (semana = lunes)."""
+def _huella(pago: dict) -> str:
+    return json.dumps({k: round(float(v), 2) for k, v in sorted(pago.items())})
+
+
+def guardar_pago(semana: str, pago: dict, archivo: str = "") -> str | None:
+    """Pago de DiDi leído del "Cálculo Recompensa" (semana = lunes). Si el mismo pago, con el mismo desglose, ya está
+    guardado en otra semana, no se duplica: devuelve esa semana."""
     iniciar()
     with db.conexion() as con:
-        con.execute("INSERT OR REPLACE INTO pagos(semana, pago, creado, desglose) VALUES (?,?,?,?)",
-                    (semana, round(pago["total"], 2), time.time(), json.dumps(pago)))
+        for f in con.execute("SELECT semana, desglose FROM pagos WHERE semana<>? AND desglose IS NOT NULL", (semana,)):
+            if _huella(json.loads(f["desglose"])) == _huella(pago):
+                return f["semana"]
+        con.execute("INSERT OR REPLACE INTO pagos(semana, pago, creado, desglose, archivo) VALUES (?,?,?,?,?)",
+                    (semana, round(pago["total"], 2), time.time(), json.dumps(pago), (archivo or "")[:120]))
+    return None
+
+
+_MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
+
+
+def _sem(lunes: str) -> str:
+    a, b = date.fromisoformat(lunes), date.fromisoformat(lunes) + timedelta(days=6)
+    return f"{a.day} {_MES[a.month - 1]} al {b.day} {_MES[b.month - 1]}"
+
+
+def revision(con) -> dict:
+    """Busca reportes repetidos: el mismo pago guardado en dos semanas y semanas con los mismos viajes por chofer."""
+    filas = [dict(f) for f in con.execute("SELECT semana, pago, creado, desglose, archivo FROM pagos ORDER BY semana")]
+    viajes = defaultdict(dict)
+    for f in con.execute("SELECT tel, corte, viajes FROM viajes_semana"):
+        viajes[lunes_de(f["corte"]).isoformat()][f["tel"]] = f["viajes"] or 0
+    pagos, avisos = [], []
+    for f in filas:
+        d = json.loads(f["desglose"]) if f["desglose"] else None
+        iguales = [g["semana"] for g in filas if g is not f and (
+            (d and g["desglose"] and _huella(d) == _huella(json.loads(g["desglose"])))
+            or (not (d and g["desglose"]) and g["pago"] == f["pago"] and f["pago"]))]
+        v = viajes.get(f["semana"], {})
+        p = {"semana": f["semana"], "pago": f["pago"], "subido": f["creado"], "archivo": f["archivo"],
+             "origen": "Excel" if d else "A mano", "viajes_semana": sum(v.values()), "choferes": len(v),
+             "repetido_en": iguales, "sin_viajes": not v}
+        pagos.append(p)
+        if iguales and min(iguales) > f["semana"]:
+            avisos.append(f"El pago de la semana del {_sem(f['semana'])} (${f['pago']:,.0f}) es idéntico al de la semana del "
+                          f"{', '.join(map(_sem, iguales))}: "
+                          "probablemente es el mismo Excel guardado dos veces. Quita el que no corresponde.")
+    sem = sorted(viajes)
+    viajes_rep = []
+    for a, b in zip(sem, sem[1:]):
+        va, vb = viajes[a], viajes[b]
+        comunes = [t for t in va if t in vb and va[t] > 0]
+        if len(comunes) >= 3 and sum(va[t] == vb[t] for t in comunes) >= 0.9 * len(comunes):
+            viajes_rep.append({"semana": b, "igual_a": a, "choferes": len(comunes), "viajes": sum(vb.values())})
+            avisos.append(f"Los viajes de la semana del {_sem(b)} son casi idénticos a los del {_sem(a)} ({len(comunes)} choferes con el mismo "
+                          "número): parece el mismo reporte subido en otra semana.")
+    dup = {x for p in pagos for x in p["repetido_en"] if x > p["semana"]}
+    return {"pagos": pagos, "viajes_repetidos": viajes_rep, "avisos": avisos,
+            "total_sin_repetidos": round(sum(p["pago"] or 0 for p in pagos if p["semana"] not in dup), 2)}
+
+
+@router.get("/admin/presupuesto/revision")
+def ver_revision(x_admin_key: str | None = Header(default=None)):
+    _admin(x_admin_key)
+    iniciar()
+    with db.conexion() as con:
+        return revision(con)
+
+
+@router.delete("/admin/presupuesto/pago/{semana}")
+def quitar_pago(semana: str, x_admin_key: str | None = Header(default=None)):
+    _admin(x_admin_key)
+    iniciar()
+    with db.conexion() as con:
+        con.execute("DELETE FROM pagos WHERE semana=?", (semana[:10],))
+        return revision(con)
+
+
+@router.delete("/admin/presupuesto/viajes/{semana}")
+def quitar_viajes(semana: str, x_admin_key: str | None = Header(default=None)):
+    """Quita los viajes de una semana subida por error (todos los choferes de esa semana)."""
+    _admin(x_admin_key)
+    iniciar()
+    lun = date.fromisoformat(semana[:10])
+    with db.conexion() as con:
+        con.execute("DELETE FROM viajes_semana WHERE corte>? AND corte<=?", (lun.isoformat(), (lun + timedelta(days=7)).isoformat()))
+        return revision(con)
 
 
 def _ajuste(con, clave: str, defecto: dict) -> dict:

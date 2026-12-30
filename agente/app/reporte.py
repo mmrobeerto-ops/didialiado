@@ -8,6 +8,7 @@ import sys
 from datetime import date, datetime, timedelta
 
 import openpyxl
+from fastapi import HTTPException
 
 from . import db
 from .cuentas import lunes_de
@@ -157,13 +158,19 @@ def leer(path: str, nombre_archivo: str = "") -> dict:
         # (W48 en el nombre) o, si no, por el último viaje que trae
         lun = _lunes_semana(semana_archivo, conductores)
         corte = (lun + timedelta(days=7)).isoformat() if lun else None
+    sin_fecha = not corte
     return {"corte": corte or date.today().isoformat(), "conductores": conductores, "proceso": proceso, "kpis": kpis,
-            "pago": pago if "total" in pago else None}
+            "pago": pago if "total" in pago else None, "sin_fecha": sin_fecha}
 
 
 def importar(path: str, nombre_archivo: str = "") -> dict:
     db.iniciar()
     datos = leer(path, nombre_archivo)
+    if datos.get("sin_fecha"):
+        # Sin «Data hasta» ni semana en el nombre no se sabe de qué semana es: guardarlo con la fecha de hoy
+        # duplicaría viajes o pagos de otra semana si el archivo se sube días después.
+        raise HTTPException(400, "No pude saber de qué semana es este reporte: no trae «Data hasta» ni la semana en el "
+                                 "nombre. Renómbralo con la semana, por ejemplo «Reporte W51.xlsx», y vuelve a subirlo.")
     from . import bonos
     bonos.guardar_kpis(datos["corte"], datos.get("kpis", []), datos["conductores"])  # resumen de la semana para los bonos
     lun = lunes_de(datos["corte"])
@@ -202,11 +209,12 @@ def importar(path: str, nombre_archivo: str = "") -> dict:
         for c in datos["conductores"]:
             con.execute("UPDATE interesados SET estatus_didi=?, etapa='Conductor', actualizado=? WHERE tel=?", (c["estatus"], ahora, c["tel"]))
     from . import presupuesto, seguimiento
-    if datos.get("pago"):
-        presupuesto.guardar_pago(ini, datos["pago"])
+    repetido = presupuesto.guardar_pago(ini, datos["pago"], nombre_archivo) if datos.get("pago") else None
     if reciente:
         seguimiento.guardar(datos)
     extra = {"pago": round(datos["pago"]["total"], 2), "semana_pago": ini} if datos.get("pago") else {}
+    if repetido:
+        extra = {"nota_pago": f"Este pago ya estaba guardado en la semana del {repetido}: no se volvió a sumar."}
     if not reciente:
         extra["nota"] = "Reporte de una semana pasada: se guardaron sus viajes" + (" y el pago" if extra else "")
     return {**extra, "corte": datos["corte"], "conductores": len(datos["conductores"]), "en_proceso": len(datos["proceso"]),

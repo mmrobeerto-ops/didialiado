@@ -101,3 +101,35 @@ def test_acumulado_desde_el_inicio_y_del_mes():
     assert a["mes"]["semanas"] == 3 and a["mes"]["total"] == 30000
     assert [m["mes"] for m in a["por_mes"]] == ["2026-12", "2026-11"] and a["por_mes"][1]["partes"]["socio"] == 2000
     assert acumulado({}, "2026-12")["total"] == 0
+
+
+def test_revision_detecta_repetidos_y_no_duplica_pago():
+    from fastapi.testclient import TestClient
+    from app import presupuesto as PR
+    from app.main import app
+    cli = TestClient(app)
+    H = {"x-admin-key": "clave-prueba"}
+    PR.iniciar()
+    with db.conexion() as con:
+        con.execute("DELETE FROM pagos")
+        con.execute("DELETE FROM viajes_semana")
+        for corte in ("2026-12-08", "2026-12-15"):  # mismo reporte en dos semanas
+            for i, v in enumerate((40, 55, 61, 12)):
+                con.execute("INSERT INTO viajes_semana(tel,corte,viajes,horas) VALUES (?,?,?,0)", (f"66477000{i}", corte, v))
+        con.execute("INSERT INTO pagos(semana,pago,creado) VALUES ('2026-11-30', 5000, 0)")
+        con.execute("INSERT INTO pagos(semana,pago,creado) VALUES ('2026-12-07', 5000, 0)")
+    pago = {"total": 9100.5, "bono_nuevos": 1500, "por_ganancias": 7600.5, "multiplicador": 1.2}
+    assert PR.guardar_pago("2026-12-14", pago, "W51.xlsx") is None
+    assert PR.guardar_pago("2026-12-21", pago, "W51 copia.xlsx") == "2026-12-14"  # no se vuelve a sumar
+    r = cli.get("/admin/presupuesto/revision", headers=H).json()
+    assert [p["semana"] for p in r["pagos"]] == ["2026-11-30", "2026-12-07", "2026-12-14"]
+    assert r["pagos"][0]["repetido_en"] == ["2026-12-07"] and r["pagos"][2]["archivo"] == "W51.xlsx"
+    assert r["viajes_repetidos"][0]["semana"] == "2026-12-14" and len(r["avisos"]) == 2
+    assert r["total_sin_repetidos"] == 14100.5
+    r = cli.delete("/admin/presupuesto/pago/2026-12-07", headers=H).json()
+    assert not r["pagos"][0]["repetido_en"]
+    r = cli.delete("/admin/presupuesto/viajes/2026-12-14", headers=H).json()
+    assert not r["viajes_repetidos"]
+    with db.conexion() as con:
+        assert con.execute("SELECT COUNT(*) n FROM viajes_semana").fetchone()["n"] == 4
+    assert cli.get("/admin/presupuesto/revision").status_code == 401

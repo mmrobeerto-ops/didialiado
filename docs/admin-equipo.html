@@ -227,6 +227,7 @@ table th{text-transform:uppercase;letter-spacing:.04em;font-size:11px;color:#667
 #agKpi{grid-template-columns:repeat(3,minmax(0,1fr))}
 button.emb-x{background:#fff;color:var(--tx2);border:1px solid var(--ln)}
 .emb-f{margin-top:16px;display:grid;gap:10px}
+.rv-a{background:#FEF3F2;border:1px solid #FDA29B;color:#912018;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}.rv-ok{color:#067647;font-weight:600}.rv-mal{color:#b42318;font-weight:700}
 .ac-g{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}@media(max-width:760px){.ac-g{grid-template-columns:1fr}}
 .ac-c .rp{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ac-c{background:#F5EDEB;border-radius:14px;padding:14px}.ac-c>small{font-weight:600;color:var(--tx2)}.ac-c>b{display:block;font-size:28px;margin:2px 0 10px}
 .ac-t{width:100%;border-collapse:collapse;font-size:14px}.ac-t th,.ac-t td{padding:8px 10px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}.ac-t th:first-child,.ac-t td:first-child{text-align:left}.ac-t th{font-size:12px;color:var(--tx2);font-weight:600}
@@ -650,6 +651,12 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
           <div class="ac-c"><small id="acMesT">Este mes</small><b id="acMesTot">—</b><div class="rp" id="acMesRep"></div></div>
           <div class="ac-c"><small id="acTotT">Desde que empezamos</small><b id="acTot">—</b><div class="rp" id="acTotRep"></div></div>
         </div>
+        <div id="rvAvisos"></div>
+        <details id="rvBox" style="margin-top:12px"><summary><b>🔎 Revisar pagos y reportes repetidos</b> <span class="sub" id="rvRes"></span></summary>
+          <p class="sub" style="margin-top:6px">Cada semana guardada, con su origen y los viajes de esa semana. Si un Excel se guardó en dos semanas, aquí lo ves marcado y puedes quitar el que sobra.</p>
+          <div style="overflow-x:auto"><table class="ac-t"><thead><tr><th>Semana</th><th>Pago</th><th>Origen</th><th>Subido</th><th>Viajes</th><th>Revisión</th><th></th></tr></thead><tbody id="rvPagos"></tbody></table></div>
+          <div id="rvViajes"></div>
+        </details>
         <div style="overflow-x:auto;margin-top:14px"><table class="ac-t"><thead><tr><th>Mes</th><th>Semanas pagadas</th><th>Total DiDi</th><th>Premios 20%</th><th>Operación (Jesús) 50%</th><th>Tu parte 20%</th><th>Publicidad 10%</th></tr></thead><tbody id="acMeses"></tbody></table></div>
       </div>
       <div class="box">
@@ -774,6 +781,9 @@ if(new URLSearchParams(location.search).has("demo")){(()=>{
       D.resp.lista.forEach(y=>{if(y.tel===r.tel)y.actual=false});D.resp.lista.unshift(r);if(f)(f.respuestas=f.respuestas||[]).unshift(r);return ok({ok:true,id:r.id})}
     if(p.endsWith("/admin/cuentas"))return ok(D.cuentas);
     if(p.endsWith("/admin/presupuesto")&&m==="GET")return ok(D.pres);
+    if(p.endsWith("/admin/presupuesto/revision"))return ok(D.revision);
+    if(p.includes("/admin/presupuesto/pago/")&&m==="DELETE"){const s=p.split("/").pop(),R=D.revision;R.pagos=R.pagos.filter(x=>x.semana!==s);R.pagos.forEach(x=>x.repetido_en=x.repetido_en.filter(y=>y!==s));R.avisos=R.avisos.filter(a=>a.startsWith("Los viajes"));return ok(R)}
+    if(p.includes("/admin/presupuesto/viajes/")&&m==="DELETE"){const s=p.split("/").pop(),R=D.revision;R.viajes_repetidos=R.viajes_repetidos.filter(x=>x.semana!==s);R.avisos=R.avisos.filter(a=>!a.startsWith("Los viajes"));return ok(R)}
     if(p.endsWith("/admin/reporte"))return ok({detail:"En la demo no se suben archivos: en el panel real aquí subes el Excel de DiDi."},400);
     if(m!=="GET")return ok({ok:true,enviados:0});
     return ok({detail:"No disponible en la demo"},404)};
@@ -834,7 +844,7 @@ $("subir").onclick=async()=>{
   const f=$("xls").files[0],m=$("rMsg");if(!f){m.textContent="Elige el archivo .xlsx";m.className="msg err";return}
   const fd=new FormData();fd.append("archivo",f);$("subir").disabled=true;m.textContent="Subiendo…";m.className="msg";
   try{const r=await fetch(API+"/admin/reporte",{method:"POST",headers:H(),body:fd});const d=await r.json();
-    if(r.ok){m.textContent=`Listo: corte ${d.corte} · ${d.conductores} choferes · ${d.viajes} viajes · ${d.en_proceso} en proceso de registro.`;m.className="msg ok";cargar()}
+    if(r.ok){m.textContent=`Listo: corte ${d.corte} · ${d.conductores} choferes · ${d.viajes} viajes · ${d.en_proceso} en proceso de registro.${d.pago!=null?` Pago de DiDi: $${Math.round(d.pago).toLocaleString("es-MX")} (semana del ${d.semana_pago}).`:""}${d.nota_pago?" ⚠️ "+d.nota_pago:""}${d.nota?" "+d.nota:""}`;m.className="msg ok";cargar()}
     else{m.textContent=d.detail||"Error al subir";m.className="msg err"}
   }catch(e){m.textContent="No hay conexión con el agente.";m.className="msg err"}
   $("subir").disabled=false;
@@ -1644,6 +1654,7 @@ async function cargarPres(datos){
   if(A){$("acMesT").textContent=`Este mes · ${nMes(A.mes.mes)} · ${A.mes.semanas} semana${A.mes.semanas===1?"":"s"} pagada${A.mes.semanas===1?"":"s"}`;$("acMesTot").textContent=$$(A.mes.total);$("acMesRep").innerHTML=cards(A.mes.reparto);
     $("acTotT").textContent=A.desde?`Desde que empezamos · semana del ${fSem(A.desde)} · ${A.semanas} semanas`:"Desde que empezamos";$("acTot").textContent=$$(A.total);$("acTotRep").innerHTML=cards(A.reparto);
     $("acMeses").innerHTML=A.por_mes.map(r=>`<tr><td><b>${nMes(r.mes)}</b></td><td>${r.semanas}</td><td><b>${$$(r.total)}</b></td><td>${$$(r.partes.premios)}</td><td>${$$(r.partes.jesus)}</td><td>${$$(r.partes.socio)}</td><td>${$$(r.partes.publicidad)}</td></tr>`).join("")||`<tr><td colspan="7" class="empty">Todavía no hay pagos capturados.</td></tr>`}
+  verRevision();
   $("pSem").textContent="Semana del "+fSem(d.semana)+".";
   if(d.pago!=null&&document.activeElement!==$("pPago"))$("pPago").value=d.pago;
   $("pRep").innerHTML=d.reparto.map(x=>`<div><small>${esc(x.nombre)} · ${Math.round(x.porcentaje*100)}%</small><b>${d.pago!=null?$$(x.monto):"—"}</b></div>`).join("");
@@ -1714,6 +1725,17 @@ $("erImp").onclick=()=>{const R=EMB&&EMB.rep;if(!R)return;const w=window.open(""
     <script>print()<\/script><\/body><\/html>`);w.document.close()};
 // ===== Agenda =====
 let AGE=null;
+async function verRevision(datos){let v=datos;if(!v){const r=await fetch(API+"/admin/presupuesto/revision",{headers:H()}).catch(()=>null);if(!r||!r.ok)return;v=await r.json()}
+  const n=v.avisos.length;$("rvRes").textContent=n?`· ${n} posible${n>1?"s":""} repetido${n>1?"s":""}`:"· sin repetidos ✓";
+  $("rvAvisos").innerHTML=v.avisos.map(a=>`<div class="rv-a">⚠️ ${esc(a)}</div>`).join("");if(n)$("rvBox").open=true;
+  const f=t=>t?new Date(t*1000).toLocaleDateString("es-MX",{day:"numeric",month:"short"}):"—";
+  $("rvPagos").innerHTML=v.pagos.slice().reverse().map(p=>`<tr><td><b>${fSem(p.semana)}</b></td><td>${$$(p.pago)}</td><td>${esc(p.origen)}${p.archivo?`<br><small class="sub">${esc(p.archivo)}</small>`:""}</td><td>${f(p.subido)}</td><td>${p.sin_viajes?"—":miles(p.viajes_semana)+" · "+p.choferes+" choferes"}</td>
+    <td>${p.repetido_en.length?`<span class="rv-mal">Igual a ${p.repetido_en.map(fSem).join(", ")}</span>`:p.sin_viajes?`<span class="sub">Sin viajes esa semana</span>`:`<span class="rv-ok">✓ OK</span>`}</td>
+    <td><button class="emb-x" data-qp="${esc(p.semana)}">Quitar</button></td></tr>`).join("")||`<tr><td colspan="7" class="empty">Todavía no hay pagos.</td></tr>`;
+  $("rvViajes").innerHTML=v.viajes_repetidos.map(x=>`<div class="rv-a">Viajes de la semana del ${fSem(x.semana)} iguales a los del ${fSem(x.igual_a)} (${x.choferes} choferes). <button class="emb-x" data-qv="${esc(x.semana)}">Quitar viajes de la semana del ${fSem(x.semana)}</button></div>`).join("")}
+$("rvBox").onclick=async e=>{const b=e.target.closest("[data-qp],[data-qv]");if(!b)return;const pago=!!b.dataset.qp,sem=b.dataset.qp||b.dataset.qv;
+  if(!confirm(pago?`¿Quitar el pago de la semana del ${fSem(sem)}? Ya no se sumará en los totales.`:`¿Quitar TODOS los viajes de la semana del ${fSem(sem)}? Después vuelve a subir el reporte correcto de esa semana.`))return;
+  const r=await fetch(API+`/admin/presupuesto/${pago?"pago":"viajes"}/${sem}`,{method:"DELETE",headers:H()});if(r.ok){await verRevision(await r.json());cargarPres()}};
 let CA=null,CA_T=null;
 const espera_=m=>m<60?`${m} min`:m<1440?`${Math.floor(m/60)} h ${m%60} min`:`${Math.floor(m/1440)} día${m>=2880?"s":""}`;
 async function verAuto(){clearTimeout(CA_T);const r=await fetch(API+"/admin/con-auto",{headers:H()}).catch(()=>null);
