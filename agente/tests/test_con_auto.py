@@ -59,3 +59,35 @@ def test_eliminar_y_notas_sin_repetir():
     d = cli.delete("/admin/con-auto/6645500021", headers=H).json()
     assert not [x for x in d["pendientes"] + d["llamados"] if x["tel"] == "6645500021"]
     assert cli.delete("/admin/con-auto/6645500021").status_code == 401
+
+
+def test_filtro_socio_sin_auto(monkeypatch):
+    con_auto.iniciar()
+    with db.conexion() as con:
+        con.execute("DELETE FROM interesados WHERE tel LIKE '66477%'")
+    monkeypatch.setattr(plantillas, "activa", lambda clave: "")
+    antes = config.CFG.asesor_tel
+    object.__setattr__(config.CFG, "asesor_tel", "6640000000")
+    whatsapp.ENVIADOS.clear()
+    try:
+        herramientas.registrar_interesado("6647700001", "Rosa Márquez", "Tijuana, El Florido", "No")
+        ok = {"licencia_2_anios": "si", "carta_antecedentes": "puede_tramitar", "deposito_6000": "si",
+              "aval": "casa_propia", "visita_domicilio": "si", "doping": "si"}
+        # le falta el depósito: no avisa
+        r = herramientas.ejecutar("filtro_socio", "6647700001", {**ok, "deposito_6000": "no"})
+        assert r["cumple"] is False and any("6,000" in f for f in r["faltan"]) and not whatsapp.ENVIADOS
+        # ya cumple: avisa a Jesús una sola vez y no pausa a Gaxi
+        r = herramientas.ejecutar("filtro_socio", "6647700001", {**ok, "notas": "junta el depósito en quincena"})
+        assert r["cumple"] and r["avisado"]
+        herramientas.ejecutar("filtro_socio", "6647700001", ok)
+        avisos = [t for t in _textos() if "pasa el filtro" in t]
+        assert len(avisos) == 1 and "Casa propia" in avisos[0]
+        assert not db.en_pausa("6647700001")
+        d = cli.get("/admin/con-auto", headers=H).json()
+        x = next(p for p in d["pendientes"] if p["tel"] == "6647700001")
+        assert x["tipo"] == "filtro" and "Carta de no antecedentes" in x["filtro_txt"]
+        # sin aval ni casa propia no cumple
+        r = herramientas.ejecutar("filtro_socio", "6647700002", {**ok, "aval": "ninguno"})
+        assert r["cumple"] is False
+    finally:
+        object.__setattr__(config.CFG, "asesor_tel", antes)
