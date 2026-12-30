@@ -27,7 +27,8 @@ SCHEMAS = [
          "zona": {"type": "string", "description": "Tijuana (colonia si la dijo), Tecate o Rosarito"},
          "tiene_auto": {"type": "string", "enum": ["Sí", "No", "No sabe"]},
          "notas": {"type": "string", "description": "Datos útiles: modelo del auto, si ya manejó en otra app, cuenta inactiva, horario preferido"},
-         "placa": {"type": "string", "description": "Placa del auto, solo si la persona la dio (sirve para que Jesús valide su registro con DiDi)"}},
+         "placa": {"type": "string", "description": "Placa del auto, solo si la persona la dio (sirve para que Jesús valide su registro con DiDi)"},
+         "mejor_hora": {"type": "string", "description": "Si tiene auto: a qué hora prefiere que Jesús le llame (ej. 'hoy después de las 5', 'mañana en la mañana')"}},
          "required": ["nombre", "zona", "tiene_auto"]}},
     {"name": "anotar_lista_espera",
      "description": "Anota a una persona SIN AUTO en la lista de espera para que Jesús le asigne un auto de nuestros socios. Úsala solo cuando ya tengas su nombre completo con apellidos, su CURP, su zona, qué transmisión maneja y si tiene licencia vigente. Si responde ok=false, pide solo el dato que falta.",
@@ -155,7 +156,8 @@ def bienvenida(con, tel: str, alta: str | None, hoy: date | None = None) -> dict
             "premio": "Bienvenida: lavado completo de regalo"}
 
 
-def registrar_interesado(tel: str, nombre: str, zona: str, tiene_auto: str, notas: str = "", placa: str = "") -> dict:
+def registrar_interesado(tel: str, nombre: str, zona: str, tiene_auto: str, notas: str = "", placa: str = "",
+                         mejor_hora: str = "") -> dict:
     ahora = time.time()
     with db.conexion() as con:
         con.execute(
@@ -169,6 +171,18 @@ def registrar_interesado(tel: str, nombre: str, zona: str, tiene_auto: str, nota
         validacion.iniciar()
         with db.conexion() as con:
             con.execute("UPDATE interesados SET placa=? WHERE tel=?", (placa, tel))
+    if tiene_auto == "Sí":
+        from . import con_auto
+        con_auto.iniciar()
+        hora = " ".join((mejor_hora or "").split())[:80]
+        if hora:
+            with db.conexion() as con:
+                con.execute("UPDATE interesados SET mejor_hora=? WHERE tel=?", (hora, tel))
+        con_auto.avisar(tel)
+        return {"ok": True, "mensaje": "Interesado con auto guardado y Jesús ya fue avisado para llamarle primero. "
+                "Dile que Jesús le va a llamar en breve para ayudarle con su registro"
+                + (" y que ya anotaste la hora que prefiere." if hora else " y pregúntale a qué hora le queda mejor la llamada; "
+                   "si te la dice, vuelve a usar registrar_interesado con mejor_hora.")}
     return {"ok": True, "mensaje": "Interesado guardado. Jesús lo verá en su panel."}
 
 
