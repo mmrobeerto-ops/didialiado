@@ -101,10 +101,29 @@ def calcular(con) -> list[dict]:
                         "etapa": H.etapa(cond[t]["alta"], _d1(mes))})
     for tel, c in cond.items():
         b = _bienvenida(c["alta"], semanas.get(tel, []), ult)
-        if b:
+        if b and b["mes"] >= P.INICIO_PUNTOS:  # los premios de 2026 ya se anotaron aparte
             out.append({"tel": tel, "nombre": c["nombre"], "mes": b["mes"], "dinamica": "Bienvenida",
                         "premio": "Bienvenida: " + P.REGALO.lower(), "viajes": b["viajes"], "etapa": "e1"})
     return out
+
+
+class Confirmacion(BaseModel):
+    confirmar: str = ""
+
+
+@router.post("/admin/premios/reiniciar")
+def reiniciar(datos: Confirmacion, x_admin_key: str | None = Header(default=None)):
+    """Empieza de cero con los premios: borra los premios ganados (pendientes y entregados) y los canjes de puntos.
+    No toca viajes ni conductores. Los premios nuevos se generan solos con la dinámica nueva."""
+    _admin(x_admin_key)
+    if datos.confirmar.strip().upper() != "BORRAR":
+        raise HTTPException(400, "Escribe BORRAR para confirmar.")
+    iniciar()
+    P.iniciar()
+    with db.conexion() as con:
+        g = con.execute("DELETE FROM premios_ganados").rowcount
+        k = con.execute("DELETE FROM canjes").rowcount
+    return {"ok": True, "premios_borrados": g, "canjes_borrados": k}
 
 
 def sincronizar() -> int:

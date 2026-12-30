@@ -16,7 +16,7 @@ ETAPAS = {
 }
 BIENVENIDA_VIAJES, BIENVENIDA_DIAS = 120, 30
 PREMIO_MAYOR_MIN = 900
-RECOMENDADO_VIAJES = 100
+RECOMENDADO_VIAJES, RECOMENDADO_DIAS = 50, 30  # el recomendado hace 50 viajes en su primer mes
 
 
 SCHEMAS = [
@@ -116,16 +116,17 @@ def dinamicas_de(et: str | None) -> list[str]:
     lista = []
     if et == "e1":
         lista.append(f"Bienvenida: {BIENVENIDA_VIAJES} viajes en tus primeros {BIENVENIDA_DIAS} días → {P.REGALO}")
-    lista.append(f"Puntos: 1 viaje = 1 punto (desde enero de 2027). Se cambian por: "
+    lista.append(f"Puntos: 1 viaje = 1 punto (desde {P.EMPIEZA}). Se cambian por: "
                  + "; ".join(f"{p} {n:,} puntos" for n, p, _ in P.CATALOGO)
                  + f". No caducan mientras sigas activo (se pierden con {P.VENCEN_DIAS} días sin viajes).")
     lista.append(f"Constancia: {P.CONSTANCIA_PUNTOS} puntos extra al mes si haces mínimo {P.CONSTANCIA_VIAJES} viajes en cada semana del mes")
-    lista.append(f"Premio Mayor del mes: el primero en llegar a {P.MAYOR_VIAJES} viajes gana de $1,000 a $3,000"
-                 f" en servicio para su auto ({P.MAYOR_SERVICIOS}); el monto sube según los viajes de todo el equipo en el mes "
-                 "($1,000 con menos de 15,000 viajes, $2,000 desde 15,000 y $3,000 desde 21,000)")
-    lista.append(f"Premios del año: al de más viajes del año, {P.ANUAL['viajes'].lower()}; al que estuvo activo más semanas, "
-                 f"{P.ANUAL['semanas'].lower()}")
-    lista.append(f"Recomienda y gana: {P.REGALO.lower()} cuando tu recomendado complete {RECOMENDADO_VIAJES} viajes")
+    esc = ", ".join(f"${m:,} desde {d:,} viajes del equipo" if d else f"${m:,}" for d, m in reversed(P.MAYOR_ESCALA))
+    lista.append(f"Premio Mayor del mes: el primero en llegar a {P.MAYOR_VIAJES} viajes gana en {P.MAYOR_SERVICIOS} "
+                 f"({esc}); el monto sube según los viajes de todo el equipo en el mes")
+    lista.append(f"Premios del año: al de más viajes del año y al que más semanas hizo mínimo {P.CONSTANCIA_VIAJES} viajes; "
+                 "los premios se definen con lo que pidan los choferes")
+    lista.append(f"Recomienda y gana: {P.REFERIDO.lower()} cuando tu recomendado haga {RECOMENDADO_VIAJES} viajes "
+                 f"en sus primeros {RECOMENDADO_DIAS} días")
     lista.append(P.VENDER)
     return lista
 

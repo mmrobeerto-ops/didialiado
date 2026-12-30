@@ -31,27 +31,19 @@ Gracias, {nombre} 🙌 Anotado. ¿Qué es lo que más te frena hoy para lograrlo
 
 ## 3. Los números del grupo (26 o 27 de diciembre)
 
-En el panel → *Grupo y encuesta* → *Semana* → *Copiar para el grupo*. Antes de pegarlo agrega una línea:
+En el panel → *Mensaje al grupo* → *Semana* → *Copiar para el grupo*. Antes de pegarlo agrega una línea:
 
 > Les comparto cómo nos fue esta semana. No es para presionar a nadie: es para que vean que juntos sí se nota 💪
 
 Cierra con la pregunta que trae el mensaje; si no te gusta, toca *Otra pregunta*.
 
-## 4. La encuesta (28 o 29 de diciembre)
+## 4. Premios nuevos (31 de diciembre)
 
-En el panel → *Grupo y encuesta* → *Copiar invitación*. Antes agrega:
-
-> Varios nos dijeron que su meta para 2027 es tener el auto al día y pagar menos. Queremos conseguirles mecánicos y contadores de confianza con descuento, y elegir los premios según lo que más les sirva. ¿Nos ayudan con 2 minutos?
-
-## 5. Resultados (2 o 3 de enero)
-
-Comparte lo que más pidieron, por ejemplo:
-
-> 📋 Contestaron 26 compañeros 🙌 Lo que más pidieron: afinación (13), gasolina (13) y seguro (9). 13 no tienen contador.
-> Para enero vamos a: 1) buscar un taller aliado con descuento en la Zona Este, 2) organizar una plática con un contador sobre el Régimen 625, 3) premiar la meta del mes con un servicio pagado.
-> ¿Qué taller de confianza nos recomiendan? 👇
-
-Usa los números reales de la pestaña *Grupo y encuesta*. No prometas descuentos hasta tenerlos cerrados con el taller o el contador.
+> ¡Arrancamos con premios nuevos! 🎉 Desde hoy cada viaje completado te suma 1 punto. Cámbialos por lavado, bonos de gasolina de $200 y $500, cambio de aceite (tú traes el aceite), filtro de aire o recarga de gas del aire acondicionado.
+> 🏆 Cada mes, el primero en llegar a 900 viajes gana de $2,000 a $5,000 en servicios o gasolina.
+> 📅 100 puntos extra al mes si haces mínimo 15 viajes cada semana.
+> 📣 Recomienda a alguien y te llevas $300 de gasolina cuando haga 50 viajes en su primer mes.
+> Pregúntale a Gaxi cuántos puntos llevas 👉 663 148 5878
 
 ## Reglas del grupo
 

@@ -15,42 +15,9 @@ H = {"x-admin-key": "clave-prueba"}
 
 def limpiar():
     comunidad.iniciar(); cuentas.iniciar(); seguimiento.iniciar()
-    comunidad._ENVIOS.clear()
     with db.conexion() as con:
-        for t in ("encuestas", "conductores", "viajes_semana", "podio_ocultos", "dia_meta", "dia_lista"):
+        for t in ("conductores", "viajes_semana", "podio_ocultos", "dia_meta", "dia_lista"):
             con.execute(f"DELETE FROM {t}")
-
-
-def test_encuesta_limpia_y_cuenta():
-    limpiar()
-    r = cli.post("/api/encuesta", json={"respuestas": {"dias": "5 o 6"}})
-    assert r.status_code == 400  # menos de 3 preguntas
-    base = {"dias": "5 o 6", "mecanico": "No", "contador": "No sé si lo necesito",
-            "servicios": ["Afinación y servicio", "Gasolina", "Inventada", "Seguro de auto", "Llantas y alineación"],
-            "ayuda": "Los dos"}
-    r = cli.post("/api/encuesta", json={"respuestas": base, "nombre": "Luis Pérez", "tel": "664 111 2222",
-                                         "comentario": "mi CURP es PEPL800101HBCRRS09 y mi cel 6641112222"})
-    assert r.status_code == 200
-    # Mismo celular: reemplaza
-    cli.post("/api/encuesta", json={"respuestas": {**base, "mecanico": "Sí"}, "tel": "6641112222"})
-    cli.post("/api/encuesta", json={"respuestas": {"dias": "Los 7", "mecanico": "No", "ayuda": "Por ahora no"}})
-    d = cli.get("/admin/encuesta", headers=H).json()
-    assert d["total"] == 2 and d["con_celular"] == 1
-    p = {x["clave"]: {o["opcion"]: o["n"] for o in x["opciones"]} for x in d["preguntas"]}
-    assert p["mecanico"]["Sí"] == 1 and p["mecanico"]["No"] == 1
-    assert p["servicios"]["Afinación y servicio"] == 1 and p["servicios"]["Llantas y alineación"] == 0  # máximo 3
-    assert "Inventada" not in p["servicios"]
-    assert [q["quiere"] for q in d["quieren_ayuda"]] == ["Los dos"]
-    with db.conexion() as con:
-        assert not any("PEPL800101" in (f["comentario"] or "") for f in con.execute("SELECT comentario FROM encuestas"))
-    assert cli.get("/admin/encuesta").status_code == 401
-
-
-def test_encuesta_freno_por_ip():
-    limpiar()
-    ok = {"respuestas": {"dias": "1 o 2", "mecanico": "Sí", "contador": "Sí"}}
-    codigos = [cli.post("/api/encuesta", json=ok).status_code for _ in range(6)]
-    assert codigos[:5] == [200] * 5 and codigos[5] == 429
 
 
 def test_metricas_semana_mes_y_dia():

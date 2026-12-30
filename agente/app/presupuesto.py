@@ -33,7 +33,7 @@ REPARTO = [("premios", "Premios para choferes", 0.20), ("jesus", "Jesús (operac
 GASTOS = ["Renta de oficina", "Luz", "Agua", "Internet", "Volanteros", "Página web y mantenimiento"]
 GASTOS_BASE = {g: (3000 if g.startswith("Página") else 0) for g in GASTOS}  # el único fijo: la página, $3,000 al mes
 # Costos para proyectar el mes (se ajustan en el panel). El Premio Mayor sale de la escala de puntos.py.
-COSTOS = {"Bienvenida": 200, "Valor del punto": 0.33, "Premios del año (apartado al mes)": 600}
+COSTOS = {"Bienvenida": 150, "Valor del punto": 0.25, "Premios del año (apartado al mes)": 400}
 SEMANAS_MES = 4.33
 
 ESQUEMA = """

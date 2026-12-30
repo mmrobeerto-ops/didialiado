@@ -156,7 +156,7 @@ def test_carrera_del_mes_a_900():
     assert c["mes"] == "2026-12" and c["meta"] == 900 and c["nombre_mes"] == "diciembre 2026"
     # Ana: 83 + 70 de diciembre (los 40 de noviembre no cuentan); Carla con 0 no entra
     assert [(t["nombre"], t["viajes"]) for t in c["top"]] == [("David S.", 960), ("Ana M.", 153), ("Beto R.", 120)]
-    assert c["top"][0]["calificado"] and c["top"][0]["pct"] == 100 and c["top"][1]["faltan"] == 747 and c["top"][0]["primero"] and c["premio"] == 1000
+    assert c["top"][0]["calificado"] and c["top"][0]["pct"] == 100 and c["top"][1]["faltan"] == 747 and c["top"][0]["primero"] and c["premio"] == 2000
     assert c["en_carrera"] == 3 and c["calificados"] == 1 and "6641" not in str(c)
     cli.post("/admin/cuentas/6641110004/podio/ocultar", headers=ADM)
     c = cli.get("/api/carrera").json()

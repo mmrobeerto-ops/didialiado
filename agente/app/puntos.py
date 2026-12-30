@@ -1,15 +1,17 @@
 """Premios 2027: puntos canjeables, constancia, premio mayor del mes y premios del año.
 
-Se pagan con el 20 % de lo que DiDi le paga al aliado (unos $0.56 por viaje del equipo):
-  60 % puntos · 25 % premio mayor del mes · 15 % premios del año.
+Se pagan con el 20 % de lo que DiDi le paga al aliado. En diciembre de 2026 DiDi pagó unos $4 por viaje del equipo,
+así que el fondo de premios es de unos $0.80 por viaje. Para que se sostenga:
+  - 4 puntos ≈ $1 de premio (cada viaje regresa unos $0.25 en puntos, alrededor de un tercio del fondo).
+  - El Premio Mayor sube con los viajes del equipo: solo se paga $3,000 a $5,000 cuando el equipo genera para cubrirlo.
 
-- Puntos: 1 viaje = 1 punto (reporte oficial de DiDi, desde el 1 de enero de 2027). 3 puntos ≈ $1 de premio.
+- Puntos: 1 viaje = 1 punto (reporte oficial de DiDi, desde la semana del 31 de diciembre de 2026).
   Se canjean por servicios para el auto del catálogo. No caducan mientras el conductor siga activo: se pierden
   si pasa 60 días sin viajes. Jesús registra cada canje en el panel y se descuenta del saldo.
 - Constancia: 100 puntos extra al cerrar el mes si hizo mínimo 15 viajes en cada semana de ese mes.
 - Premio mayor: el primero en llegar a 900 viajes en el mes. Su monto sube con los viajes del equipo en el mes.
-- Premios del año: el de más viajes en el año (vuelo doble nacional) y el que estuvo activo más semanas
-  (boleto doble de Liga MX, solo boletos).
+- Premios del año: el de más viajes en el año y el que más semanas hizo mínimo 15 viajes. Los premios se
+  definen con lo que pidan los choferes.
 - Cualquier premio se puede ceder o vender a otra persona si el conductor así lo decide.
 """
 import time
@@ -25,26 +27,29 @@ from .equipo import _admin
 
 router = APIRouter()
 
-INICIO_PUNTOS = "2027-01"  # primer mes que suma puntos
+INICIO_PUNTOS = "2027-01"  # primer mes del Premio Mayor, la constancia y los premios del año
+INICIO_SEMANA = date(2026, 12, 28)  # los viajes suman puntos desde la semana del 31 de diciembre de 2026
 VENCEN_DIAS = 60
-PUNTOS_POR_PESO = 3
-CATALOGO = [  # (puntos, premio, costo aproximado en pesos)
-    (600, "Lavado completo", 200),
-    (900, "Recarga de gas", 300),
-    (900, "Cambio de filtro de aire", 300),
-    (2400, "Cambio de aceite con filtro", 800),
-    (2700, "Detallado interior", 900),
-    (3000, "Cambio de balatas delanteras", 1000),
-    (6000, "Detallado completo", 2000),
-    (9000, "Carrocería: una pieza chocada (defensa, puerta o cofre)", 3000),
+PUNTOS_POR_PESO = 4
+CATALOGO = [  # (puntos, premio, lo que nos cuesta aproximadamente en pesos)
+    (600, "Lavado de auto", 150),
+    (800, "Bono de gasolina de $200", 200),
+    (1000, "Recarga de gas del aire acondicionado (tanque chico)", 240),
+    (1200, "Cambio de aceite: mano de obra y filtro (tú traes el aceite)", 300),
+    (1300, "Cambio de filtro de aire con instalación", 330),
+    (1400, "Recarga de gas del aire acondicionado (tanque grande)", 350),
+    (2000, "Bono de gasolina de $500", 500),
 ]
+EMPIEZA = "el 31 de diciembre de 2026"
 CONSTANCIA_VIAJES, CONSTANCIA_PUNTOS = 15, 100
 MAYOR_VIAJES = 900
-MAYOR_ESCALA = [(21000, 3000), (15000, 2000), (0, 1000)]  # (viajes del equipo en el mes, premio en pesos)
-MAYOR_SERVICIOS = "afinación completa, balatas con discos, detallado completo u hojalatería"
-ANUAL = {"viajes": "Vuelo doble redondo a cualquier parte de la República Mexicana",
-         "semanas": "Boleto doble para un partido de Liga MX (solo los boletos)"}
-REGALO = "Lavado completo de regalo"  # Bienvenida y Recomienda y gana
+# (viajes del equipo en el mes, premio en pesos). Con ~5,500 viajes al mes el fondo es de ~$4,400: alcanza para $2,000
+MAYOR_ESCALA = [(10000, 5000), (8000, 4000), (6000, 3000), (0, 2000)]
+MAYOR_SERVICIOS = "servicios para su auto o bonos de gasolina"
+ANUAL = {"viajes": "Premio por definir con lo que pidan los choferes",
+         "semanas": "Premio por definir con lo que pidan los choferes"}
+REGALO = "Lavado de auto de regalo"  # Bienvenida
+REFERIDO = "Bono de gasolina de $300"  # Recomienda y gana
 VENDER = "Los premios se pueden ceder o vender a otra persona si el conductor así lo decide."
 
 ESQUEMA = """
@@ -77,7 +82,7 @@ def estado(con, tel: str, hoy: date | None = None) -> dict:
     hoy = hoy or date.today()
     semanas: dict[date, int] = defaultdict(int)
     for f in con.execute("SELECT corte, viajes FROM viajes_semana WHERE tel=?", (tel,)):
-        if mes_de_semana(f["corte"]) >= INICIO_PUNTOS:
+        if lunes_de(f["corte"]) >= INICIO_SEMANA:
             semanas[lunes_de(f["corte"])] += f["viajes"] or 0
     con_viajes = sorted(s for s, v in semanas.items() if v > 0)
     # Los puntos se pierden si pasan 60 días sin viajes: solo cuenta desde la última vez que regresó
@@ -106,7 +111,7 @@ def estado(con, tel: str, hoy: date | None = None) -> dict:
             "constancia_mes": {"mes": mes_actual, "semanas": len(sem_mes),
                                "cumplidas": sum(1 for s in sem_mes if semanas.get(s, 0) >= CONSTANCIA_VIAJES),
                                "va_bien": all(semanas.get(s, 0) >= CONSTANCIA_VIAJES for s in sem_mes)},
-            "empieza": nombre_mes(INICIO_PUNTOS), "canjes": canjes[-10:]}
+            "empieza": EMPIEZA, "canjes": canjes[-10:]}
 
 
 def carrera_mayor(con, mes: str) -> dict:
@@ -136,7 +141,8 @@ def anual(con, anio: str) -> dict:
     for f in con.execute("SELECT tel, corte, viajes FROM viajes_semana"):
         if mes_de_semana(f["corte"])[:4] == anio and (f["viajes"] or 0) > 0:
             viajes[f["tel"]] += f["viajes"]
-            semanas[f["tel"]].add(lunes_de(f["corte"]))
+            if f["viajes"] >= CONSTANCIA_VIAJES:  # semana que cuenta: conectado y mínimo 15 viajes
+                semanas[f["tel"]].add(lunes_de(f["corte"]))
     nombres = {f["tel"]: f["nombre"] for f in con.execute("SELECT tel, nombre FROM conductores")}
     fila = lambda t: {"tel": t, "nombre": nombres.get(t, t), "viajes": viajes[t], "semanas": len(semanas[t])}
     return {"anio": anio, "premios": ANUAL,
@@ -171,7 +177,7 @@ def ver(x_admin_key: str | None = Header(default=None)):
         anio = mes_de_semana(hoy.isoformat())[:4]
         a = anual(con, max(anio, INICIO_PUNTOS[:4]))
     filas.sort(key=lambda f: -f["saldo"])
-    return {"filas": filas, "canjes": canjes, "anual": a, "empieza": nombre_mes(INICIO_PUNTOS),
+    return {"filas": filas, "canjes": canjes, "anual": a, "empieza": EMPIEZA,
             "catalogo": [{"puntos": n, "premio": p, "costo": c} for n, p, c in CATALOGO],
             "reglas": {"puntos_por_peso": PUNTOS_POR_PESO, "vencen_dias": VENCEN_DIAS, "constancia_viajes": CONSTANCIA_VIAJES,
                        "constancia_puntos": CONSTANCIA_PUNTOS, "mayor_viajes": MAYOR_VIAJES,
