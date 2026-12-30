@@ -24,6 +24,7 @@ HOY = date(2026, 12, 15)
 def datos(monkeypatch):
     """Datos de 2026, así que los puntos empiezan a contar en octubre para la prueba."""
     monkeypatch.setattr(puntos, "INICIO_PUNTOS", "2026-10")
+    monkeypatch.setattr(puntos, "INICIO_SEMANA", date(2026, 9, 28))
     puntos.iniciar()
     with db.conexion() as con:
         for t in ("viajes_semana", "conductores", "canjes"):
@@ -52,11 +53,11 @@ def test_puntos_constancia_y_saldo(datos):
         beto = puntos.estado(con, "6645550002", HOY)
     # Caro: 81 viajes (sep no cuenta) + 100 de constancia de noviembre; diciembre (10) aún no cierra
     assert caro["viajes_que_suman"] == 91 and caro["meses_constancia"] == ["2026-11"] and caro["saldo"] == 191
-    assert caro["siguiente"] == {"premio": "Lavado completo", "puntos": 600, "faltan": 409}
+    assert caro["siguiente"] == {"premio": "Lavado de auto", "puntos": 600, "faltan": 409}
     assert not caro["constancia_mes"]["va_bien"]  # 10 viajes en la semana de diciembre
     # Ana: 1,220 viajes; constancia de noviembre también (100+ cada semana) → 1,320
-    assert ana["saldo"] == 1320 and "Recarga de gas" in ana["alcanza_para"]
-    assert ana["siguiente"]["premio"] == "Cambio de aceite con filtro" and ana["siguiente"]["faltan"] == 1080
+    assert ana["saldo"] == 1320 and "Recarga de gas del aire acondicionado (tanque chico)" in ana["alcanza_para"]
+    assert ana["siguiente"]["premio"] == "Recarga de gas del aire acondicionado (tanque grande)" and ana["siguiente"]["faltan"] == 80
     # Beto faltó dos semanas de noviembre: sin constancia
     assert beto["saldo"] == 910 and beto["meses_constancia"] == []
 
@@ -75,24 +76,24 @@ def test_premio_mayor_al_primero_en_llegar_a_900(datos):
     with db.conexion() as con:
         c = puntos.carrera_mayor(con, "2026-11")
     assert c["primero"] == "6645550002" and set(c["llegaron"]) == {"6645550001", "6645550002"}
-    assert c["viajes_equipo"] == 2011 and c["monto"] == 1000
-    assert puntos.monto_mayor(15000) == 2000 and puntos.monto_mayor(21000) == 3000 and puntos.monto_mayor(14999) == 1000
+    assert c["viajes_equipo"] == 2011 and c["monto"] == 2000
+    assert puntos.monto_mayor(5999) == 2000 and puntos.monto_mayor(6000) == 3000 and puntos.monto_mayor(8000) == 4000 and puntos.monto_mayor(10000) == 5000
     g = cli.get("/admin/ganadores", headers=ADM).json()
     mayor = [f for f in g["filas"] if f["dinamica"] == "Premio Mayor"]
-    assert [(f["nombre"], f["mes"]) for f in mayor] == [("BETO RUIZ", "2026-11")] and "$1,000" in mayor[0]["premio"]
+    assert [(f["nombre"], f["mes"]) for f in mayor] == [("BETO RUIZ", "2026-11")] and "$2,000" in mayor[0]["premio"]
 
 
 def test_canjes_desde_el_panel(datos):
     assert cli.get("/admin/puntos").status_code == 401
     d = cli.get("/admin/puntos", headers=ADM).json()
-    assert [c["puntos"] for c in d["catalogo"]] == [600, 900, 900, 2400, 2700, 3000, 6000, 9000]
+    assert [c["puntos"] for c in d["catalogo"]] == [600, 800, 1000, 1200, 1300, 1400, 2000]
     ana = next(f for f in d["filas"] if f["tel"] == "6645550001")
     assert ana["saldo"] == ana["viajes_que_suman"] + ana["puntos_constancia"]
-    r = cli.post("/admin/puntos/canje", json={"tel": "6645550003", "premio": "Lavado completo"}, headers=ADM)
+    r = cli.post("/admin/puntos/canje", json={"tel": "6645550003", "premio": "Lavado de auto"}, headers=ADM)
     assert r.status_code == 400 and "faltan" in r.json()["detail"].lower()
-    d = cli.post("/admin/puntos/canje", json={"tel": "6645550001", "premio": "Recarga de gas"}, headers=ADM).json()
+    d = cli.post("/admin/puntos/canje", json={"tel": "6645550001", "premio": "Recarga de gas del aire acondicionado (tanque chico)"}, headers=ADM).json()
     ana2 = next(f for f in d["filas"] if f["tel"] == "6645550001")
-    assert ana2["saldo"] == ana["saldo"] - 900 and d["canjes"][0]["premio"] == "Recarga de gas"
+    assert ana2["saldo"] == ana["saldo"] - 1000 and d["canjes"][0]["premio"] == "Recarga de gas del aire acondicionado (tanque chico)"
     d = cli.delete(f"/admin/puntos/canje/{d['canjes'][0]['id']}", headers=ADM).json()
     assert next(f for f in d["filas"] if f["tel"] == "6645550001")["saldo"] == ana["saldo"]
 
@@ -103,7 +104,7 @@ def test_lo_que_ve_gaxi_y_los_avisos(datos):
     assert any(x.startswith("Puntos: 1 viaje = 1 punto") for x in d["lo_que_puede_ganar"])
     assert any("primero en llegar a 900" in x for x in d["lo_que_puede_ganar"])
     assert not any("Bienvenida" in x for x in d["lo_que_puede_ganar"])  # ya no es nueva
-    assert presupuesto.variables_avance("6645550003") == ["Caro", "191 puntos", "409 puntos", "tu lavado completo"]
+    assert presupuesto.variables_avance("6645550003") == ["Caro", "191 puntos", "409 puntos", "tu lavado de auto"]
     assert any(x.startswith("Bienvenida: 120") for x in herramientas.dinamicas_de("e1"))
 
 

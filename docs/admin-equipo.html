@@ -311,7 +311,7 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
       <div class="hact" id="hAct" hidden><span class="dt" id="hCorte"></span><label class="hbtn pri" for="xls" title="Excel Dashboard diario o Cálculo Recompensa semanal">⬆ Subir reporte de DiDi</label><button class="hbtn" id="salir2">Salir</button></div>
     </div>
     <div class="srch" id="srch" hidden><input id="qBus" type="search" autocomplete="off" placeholder="🔎 Buscar persona por nombre o celular (ej. Chacón o 6641…)" aria-label="Buscar persona por nombre o celular"><div class="busr" id="busR" hidden></div></div>
-    <nav class="sec" id="secs" hidden><button class="on" data-s="dia">Resumen y seguimiento</button><button data-s="bono">Bonos</button><button data-s="comp">Competencia</button><button data-s="gan">Ganadores</button><button data-s="prem">Premios</button><button data-s="resp">Respuestas</button><button data-s="espera">Lista de espera</button><button data-s="sop">Soporte DiDi</button><button data-s="emb">Embudo y DiDi</button><button data-s="age">Agenda</button><button data-s="com">Grupo y encuesta</button><button data-s="rec">Recordatorios</button><button data-s="cuentas">Cuentas</button><button data-s="fotos">Muro</button><button data-s="pres">Presupuesto</button></nav>
+    <nav class="sec" id="secs" hidden><button class="on" data-s="dia">Resumen y seguimiento</button><button data-s="bono">Bonos</button><button data-s="comp">Competencia</button><button data-s="gan">Ganadores</button><button data-s="prem">Premios</button><button data-s="resp">Respuestas</button><button data-s="espera">Lista de espera</button><button data-s="sop">Soporte DiDi</button><button data-s="emb">Embudo y DiDi</button><button data-s="age">Agenda</button><button data-s="com">Mensaje al grupo</button><button data-s="rec">Recordatorios</button><button data-s="cuentas">Cuentas</button><button data-s="fotos">Muro</button><button data-s="pres">Presupuesto</button></nav>
   </div></header>
 <section class="hero" id="hero" hidden><div class="hw"><small id="hSal">Buen día</small><h1>Panel de operación</h1><p id="hSub">Aliado Autorizado DiDi · Zona Este, Tijuana</p></div></section>
 <div class="w">
@@ -525,10 +525,13 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
     <div id="vGan" hidden>
       <div class="box">
         <div class="row" style="justify-content:space-between"><b>🎁 Premios ganados y entregas</b><div class="pills" id="gnF" style="margin:0"></div></div>
-        <p class="sub" style="margin-top:4px">Se agregan solos al cerrar cada mes con el reporte de DiDi (Bienvenida apenas llegan a 120 viajes). El Premio Mayor lo eliges tú en Competencia. Marca «Entregado» cuando le des su premio.</p>
+        <p class="sub" style="margin-top:4px">Con la dinámica nueva se agregan solos al cerrar cada mes con el reporte de DiDi (Bienvenida apenas llegan a 120 viajes). El Premio Mayor lo eliges tú en Competencia. Marca «Entregado» cuando le des su premio.</p>
         <div class="exe" id="gnKpi"></div>
         <div class="msg" id="gnMsg"></div>
         <div id="gnLista"></div>
+        <details style="margin-top:12px"><summary class="sub">Empezar de cero con los premios</summary>
+          <p class="sub" style="margin-top:6px">Borra todos los premios ganados (pendientes y entregados) y los canjes de puntos registrados. No toca viajes ni choferes. Desde enero de 2027 los premios nuevos se agregan solos con la dinámica nueva de puntos.</p>
+          <button class="emb-x" id="gnReset">Borrar premios anteriores</button></details>
       </div>
     </div>
 
@@ -561,22 +564,6 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
         <div class="row" style="margin-top:10px;gap:6px" id="coPer"><button data-p="dia" class="l">Día</button><button data-p="semana">Semana</button><button data-p="mes" class="l">Mes</button></div>
         <textarea id="coTxt" rows="12" style="width:100%;margin-top:12px;font:inherit;font-size:15px;padding:12px;border:1px solid var(--ln);border-radius:12px"></textarea>
         <div class="row" style="margin-top:8px;gap:6px"><button id="coCop">📋 Copiar para el grupo</button><button class="emb-x" id="coOtra">🔄 Otra pregunta</button><span class="msg" id="coMsg" style="margin:0"></span></div>
-      </div>
-      <div class="box">
-        <b>📋 Encuesta para choferes</b>
-        <p class="sub" style="margin-top:4px">Pregunta cómo manejan, si tienen mecánico y contador de confianza y qué servicios les ayudarían. Con eso eliges qué premios y apoyos ofrecer. Comparte la liga en el grupo:</p>
-        <div class="row" style="margin-top:8px;gap:6px"><input id="enLiga" readonly value="https://didialiadotijuana.com/encuesta.html" style="flex:1;min-width:220px;font:inherit;padding:10px 12px;border:1px solid var(--ln);border-radius:10px"><button id="enCop">📋 Copiar invitación</button><span class="msg" id="enMsg" style="margin:0"></span></div>
-        <div class="exe" id="enKpi" style="margin-top:14px"></div>
-        <div id="enRes"></div>
-      </div>
-      <div class="box">
-        <b>🔧 Quieren que les recomiendes mecánico o contador</b>
-        <p class="sub" style="margin-top:4px">Dejaron su celular en la encuesta. Escríbeles con la recomendación.</p>
-        <div id="enAyuda"></div>
-      </div>
-      <div class="box">
-        <b>🗣️ Lo que nos escribieron</b>
-        <div id="enCom"></div>
       </div>
     </div>
     <div id="vAge" hidden>
@@ -739,20 +726,20 @@ if(new URLSearchParams(location.search).has("demo")){(()=>{
     if(p.includes("/admin/competencia")){const q=new URL(u,location.href).searchParams.get("mes");return ok(D.comp[q]||D.comp[D.comp_actual])}
     if(p.endsWith("/admin/ganadores/mayor")){const b=JSON.parse(o.body),c=D.comp[b.mes],f=c&&c.filas.find(y=>y.tel===b.tel);if(!f||f.viajes<c.meta_mayor)return ok({detail:"Necesita al menos "+(c?c.meta_mayor:900)+" viajes en el mes."},400);
       c.filas.forEach(y=>y.mayor_ganador=y.tel===b.tel);D.gan.filas=D.gan.filas.filter(g=>!(g.mes===b.mes&&g.dinamica==="Premio Mayor"&&g.estado==="pendiente"));
-      D.gan.filas.unshift({id:++nid,tel:f.tel,nombre:f.nombre,mes:b.mes,nombre_mes:c.nombre_mes,dinamica:"Premio Mayor",premio:"Premio Mayor: $1,000 en afinación completa, balatas con discos, detallado completo u hojalatería",viajes:f.viajes,etapa:f.etapa,etapa_nombre:f.etapa_nombre,estado:"pendiente"});return ok({ok:true})}
+      D.gan.filas.unshift({id:++nid,tel:f.tel,nombre:f.nombre,mes:b.mes,nombre_mes:c.nombre_mes,dinamica:"Premio Mayor",premio:"Premio Mayor: $2,000 en servicios para su auto o bonos de gasolina",viajes:f.viajes,etapa:f.etapa,etapa_nombre:f.etapa_nombre,estado:"pendiente"});return ok({ok:true})}
     if((x=p.match(/\/admin\/ganadores\/(\d+)\/(entregar|pendiente)$/))){const g=D.gan.filas.find(y=>y.id==x[1]);if(g){if(x[2]==="entregar"){g.estado="entregado";g.entregado_en=Date.now()/1000;g.nota=JSON.parse(o.body||"{}").nota||null}else{g.estado="pendiente";g.entregado_en=null;g.nota=null}}return ok({ok:true})}
     if(p.endsWith("/admin/embudo"))return ok(D.emb);
     if(p.endsWith("/admin/reporte-didi"))return ok(D.repdidi);
     if(p.endsWith("/admin/campanas")&&m==="POST"){const b=JSON.parse(o.body);D.emb.campanas.campanas.push({id:++nid,nombre:b.nombre,palabra:b.palabra,gasto:b.gasto,prospectos:0,cuenta:0,primer_viaje:0,por_prospecto:null,por_conductor:null});D.emb.campanas.gasto+=b.gasto;return ok(D.emb.campanas)}
     if((x=p.match(/\/admin\/campanas\/(\d+)$/))){D.emb.campanas.campanas=D.emb.campanas.campanas.filter(c=>c.id!=x[1]);return ok(D.emb.campanas)}
     if(p.endsWith("/admin/con-auto"))return ok(D.conAuto);
+    if(p.endsWith("/admin/premios/reiniciar"))return ok({detail:"En la demo no se borra nada."},400);
     if(p.endsWith("/admin/reiniciar-prospectos"))return ok({detail:"En la demo no se borra nada."},400);
     if(p.includes("/admin/con-auto/")&&m==="DELETE"){const tel=p.split("/").pop(),A=D.conAuto;A.pendientes=A.pendientes.filter(x=>x.tel!==tel);A.llamados=A.llamados.filter(x=>x.tel!==tel);A.total_pendientes=A.pendientes.length;return ok(A)}
     if(p.includes("/admin/con-auto/")){const tel=p.split("/")[3],b=JSON.parse(o.body),A=D.conAuto;
       if(b.deshacer){const i=A.llamados.findIndex(x=>x.tel===tel);if(i>=0){const x=A.llamados.splice(i,1)[0];x.llamado=null;A.pendientes.unshift(x)}}
       else{const i=A.pendientes.findIndex(x=>x.tel===tel);if(i>=0){const x=A.pendientes.splice(i,1)[0];x.llamado=Date.now()/1000;x.llamado_nota=b.nota;A.llamados.unshift(x)}}
       A.total_pendientes=A.pendientes.length;return ok(A)}
-    if(p.endsWith("/admin/encuesta"))return ok(D.encuesta);
     if(p.includes("/admin/grupo/metricas")){const per=new URL(u,location.href).searchParams.get("periodo");return ok(D.grupo[per])}
     if(p.endsWith("/admin/agenda")&&m==="GET")return ok(D.agenda);
     if(p.endsWith("/admin/agenda")&&m==="POST"){const b=JSON.parse(o.body),T={llamar:"Llamar",visita:"Visita",registro:"Registro en la app",seguimiento:"Seguimiento"};D.agenda.citas.push({id:++nid,nombre:b.nombre,tel:(b.tel||"").replace(/\D/g,""),cuando:b.cuando,cuando_dia:b.cuando.slice(0,10),tipo:b.tipo,tipo_nombre:T[b.tipo],nota:b.nota,hecho:null,vencida:false});D.agenda.citas.sort((a,c)=>a.cuando<c.cuando?-1:1);D.agenda.pendientes++;if(b.cuando.slice(0,10)===D.agenda.hoy)D.agenda.para_hoy++;return ok(D.agenda)}
@@ -1413,6 +1400,10 @@ $("cpLista").onclick=async e=>{if(abrirFicha(e))return;const b=e.target.closest(
   const r=await fetch(API+"/admin/ganadores/mayor",{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify({tel:f.tel,mes:CP.mes})}),j=await r.json().catch(()=>({}));
   $("cpMsg").textContent=r.ok?"✓ Guardado. Ya aparece en Ganadores como pendiente de entregar.":(j.detail||"No se pudo guardar.");$("cpMsg").className="msg "+(r.ok?"ok":"err");if(r.ok)verComp(CP.mes)};
 // ===== Ganadores =====
+$("gnReset").onclick=async()=>{if(!confirm("¿Borrar TODOS los premios ganados y los canjes registrados? No se puede deshacer."))return;
+  const c=prompt("Escribe BORRAR para confirmar");if(c===null)return;
+  const r=await fetch(API+"/admin/premios/reiniciar",{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify({confirmar:c})});const d=await r.json();
+  alert(r.ok?`Listo: se borraron ${d.premios_borrados} premios y ${d.canjes_borrados} canjes.`:(d.detail||"No se pudo borrar."));if(r.ok)verGan()};
 async function verGan(){const r=await fetch(API+"/admin/ganadores",{headers:H()});if(!r.ok){$("gnLista").innerHTML=`<p class="empty">No hay conexión con el agente.</p>`;return}GN=await r.json();pintarGan()}
 function msgGanaste(g){const n=nom(g.nombre).split(" ")[0]||"";return `Hola ${n} 👋 ${FIRMA} ¡Felicidades! 🎉 Ganaste tu ${g.dinamica} de ${g.nombre_mes} con ${miles(g.viajes)} viajes: ${g.premio} 🎁 ¿Cuándo puedes pasar por él?`}
 function pintarGan(){const A=GN.filas||[],P=A.filter(g=>g.estado==="pendiente"),E=A.filter(g=>g.estado==="entregado");
@@ -1784,7 +1775,7 @@ const l=e.target.closest("[data-cal]"),u=e.target.closest("[data-cad]");if(!l&&!
   const r=await fetch(API+`/admin/con-auto/${tel}/llamado`,{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify(l?{nota}:{deshacer:true})});
   if(r.ok){CA=await r.json();pintarAuto()}};
 let CO_P="semana",CO=null,ENC=null;
-async function verCom(){pedirGrupo(CO_P);const r=await fetch(API+"/admin/encuesta",{headers:H()});if(!r.ok){$("enRes").innerHTML=`<p class="empty">No hay conexión con el agente.</p>`;return}ENC=await r.json();pintarEnc()}
+async function verCom(){pedirGrupo(CO_P)}
 async function pedirGrupo(p){CO_P=p;document.querySelectorAll("#coPer button").forEach(b=>b.className=b.dataset.p===p?"":"l");
   const r=await fetch(API+"/admin/grupo/metricas?periodo="+p,{headers:H()});if(!r.ok){$("coTxt").value="No hay conexión con el agente.";return}
   CO=await r.json();$("coTxt").value=CO.hay_datos?CO.texto:(p==="dia"?"Todavía no hay reporte del día. Súbelo en Resumen y seguimiento.":"Todavía no hay reportes semanales. Súbelos en Resumen y seguimiento.")}
@@ -1792,15 +1783,6 @@ $("coPer").onclick=e=>{const b=e.target.closest("button[data-p]");if(b)pedirGrup
 $("coOtra").onclick=()=>{if(!CO?.hay_datos)return;const q=CO.preguntas_charla,act=q.find(x=>$("coTxt").value.includes(x));let n=q[Math.floor(Math.random()*q.length)];if(n===act)n=q[(q.indexOf(n)+1)%q.length];
   $("coTxt").value=act?$("coTxt").value.replace(act,n):$("coTxt").value+"\n\n💬 "+n};
 $("coCop").onclick=async()=>{await navigator.clipboard.writeText($("coTxt").value).catch(()=>{});$("coMsg").textContent="✓ Copiado. Pégalo en el grupo.";$("coMsg").className="msg ok";setTimeout(()=>$("coMsg").textContent="",4000)};
-$("enCop").onclick=async()=>{const t=`📋 *Encuesta Zona Este* 🧡\n\nQueremos saber cómo manejan y qué servicios les ayudarían: mecánico y contador de confianza, llantas, lavado, seguro… Con sus respuestas elegimos los próximos premios y apoyos.\n\nSon 2 minutos 👉 ${$("enLiga").value}\n\nNo pedimos CURP, INE ni datos de su cuenta de DiDi.`;
-  await navigator.clipboard.writeText(t).catch(()=>{});$("enMsg").textContent="✓ Copiada";$("enMsg").className="msg ok";setTimeout(()=>$("enMsg").textContent="",4000)};
-function pintarEnc(){const d=ENC;
-  $("enKpi").innerHTML=[["Respuestas",d.total],["Dejaron celular",d.con_celular],["Quieren recomendación",d.quieren_ayuda.length]].map(([t,v])=>`<div class="kpi"><small>${t}</small><b>${miles(v)}</b></div>`).join("");
-  $("enRes").innerHTML=d.total?d.preguntas.map(q=>{const mx=Math.max(1,...q.opciones.map(o=>o.n));return `<div class="en-q"><h4>${esc(q.titulo)} <small>· ${q.contestaron} contestaron${q.multi?" · hasta 3 opciones":""}</small></h4>${q.opciones.map(o=>`<div class="en-r"><span>${esc(o.opcion)}</span><div class="en-b"><i style="width:${o.n/mx*100}%"></i></div><b>${o.n}</b></div>`).join("")}</div>`}).join(""):`<p class="empty">Todavía no hay respuestas. Comparte la liga en el grupo.</p>`;
-  $("enAyuda").innerHTML=d.quieren_ayuda.map(x=>{const que=x.quiere==="Los dos"?"un mecánico y un contador":x.quiere==="Sí, mecánico"?"un mecánico":"un contador";
-    const t=`Hola ${nom(x.nombre||"").split(" ")[0]||""} 👋 Gracias por contestar la encuesta de Zona Este. Me pediste que te recomendara ${que} de confianza. Te paso los datos y el descuento que conseguimos para el equipo 🙌`;
-    return `<div class="en-p"><div><b>${esc(nom(x.nombre||"Sin nombre"))}</b> <span class="ch o">${esc(x.quiere)}</span>${x.es_conductor?"":" <span class=\"ch\">No está en el reporte</span>"}</div><a class="wa" target="_blank" rel="noopener" href="https://wa.me/52${esc(x.tel)}?text=${encodeURIComponent(t)}">WhatsApp</a></div>`}).join("")||`<p class="empty">Nadie lo ha pedido todavía.</p>`;
-  $("enCom").innerHTML=d.comentarios.map(c=>`<div class="en-c"><small>${esc(c.nombre)}</small><div>${esc(c.texto)}</div></div>`).join("")||`<p class="empty">Sin comentarios todavía.</p>`}
 async function verAge(){const r=await fetch(API+"/admin/agenda",{headers:H()});if(!r.ok){$("agLista").innerHTML=`<p class="empty">No hay conexión con el agente.</p>`;return}AGE=await r.json();pintarAge()}
 function pintarAge(){const d=AGE;if(!$("agDia").value)$("agDia").value=d.hoy;
   $("agKpi").innerHTML=[["Para hoy",d.para_hoy],["Vencidas",d.vencidas],["Pendientes",d.pendientes]].map(([t,v])=>`<div class="kpi"><small>${t}</small><b>${miles(v)}</b></div>`).join("");
