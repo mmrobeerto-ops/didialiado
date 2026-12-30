@@ -91,7 +91,7 @@ def revision(con) -> dict:
             (d and g["desglose"] and _huella(d) == _huella(json.loads(g["desglose"])))
             or (not (d and g["desglose"]) and g["pago"] == f["pago"] and f["pago"]))]
         v = viajes.get(f["semana"], {})
-        p = {"semana": f["semana"], "pago": f["pago"], "subido": f["creado"], "archivo": f["archivo"],
+        p = {"semana": f["semana"], "pago": f["pago"], "bono_extra": (d or {}).get("bono_extra") or 0, "subido": f["creado"], "archivo": f["archivo"],
              "origen": "Excel" if d else "A mano", "viajes_semana": sum(v.values()), "choferes": len(v),
              "repetido_en": iguales, "sin_viajes": not v}
         pagos.append(p)
@@ -128,6 +128,18 @@ def quitar_pago(semana: str, x_admin_key: str | None = Header(default=None)):
     with db.conexion() as con:
         con.execute("DELETE FROM pagos WHERE semana=?", (semana[:10],))
         return revision(con)
+
+
+@router.post("/admin/presupuesto/reconteo")
+def reconteo(x_admin_key: str | None = Header(default=None)):
+    """Borra todos los pagos guardados para volver a contar desde cero con los Excel «Cálculo Recompensa» reales.
+    No toca viajes, choferes ni premios."""
+    _admin(x_admin_key)
+    iniciar()
+    with db.conexion() as con:
+        n = con.execute("DELETE FROM pagos").rowcount
+        r = revision(con)
+    return {**r, "borrados": n}
 
 
 @router.delete("/admin/presupuesto/viajes/{semana}")
