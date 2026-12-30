@@ -163,7 +163,9 @@ def registrar_interesado(tel: str, nombre: str, zona: str, tiene_auto: str, nota
         con.execute(
             """INSERT INTO interesados(tel,nombre,zona,tiene_auto,notas,creado,actualizado) VALUES (?,?,?,?,?,?,?)
                ON CONFLICT(tel) DO UPDATE SET nombre=excluded.nombre, zona=excluded.zona, tiene_auto=excluded.tiene_auto,
-               notas=TRIM(COALESCE(interesados.notas,'') || ' ' || excluded.notas), actualizado=excluded.actualizado""",
+               notas=CASE WHEN excluded.notas='' OR INSTR(COALESCE(interesados.notas,''), excluded.notas)>0
+                          THEN interesados.notas ELSE TRIM(COALESCE(interesados.notas,'') || ' ' || excluded.notas) END,
+               actualizado=excluded.actualizado""",
             (tel, nombre, zona, tiene_auto, notas, ahora, ahora))
     placa = "".join(c for c in (placa or "").upper() if c.isalnum())[:10]
     if placa:

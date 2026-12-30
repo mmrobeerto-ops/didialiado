@@ -75,6 +75,17 @@ def lista(x_admin_key: str | None = Header(default=None)):
     return {"pendientes": pend, "llamados": hechos, "total_pendientes": len(pend)}
 
 
+@router.delete("/admin/con-auto/{tel}")
+def eliminar(tel: str, x_admin_key: str | None = Header(default=None)):
+    """Quita a la persona de los prospectos (y de «Llamar primero»). No borra su plática ni sus datos de conductor."""
+    _admin(x_admin_key)
+    iniciar()
+    tel = re.sub(r"\D", "", tel)[-10:]
+    with db.conexion() as con:
+        con.execute("DELETE FROM interesados WHERE tel=?", (tel,))
+    return lista(x_admin_key)
+
+
 class Llamado(BaseModel):
     nota: str = Field(default="", max_length=300)
     deshacer: bool = False

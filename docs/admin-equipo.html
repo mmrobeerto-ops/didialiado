@@ -747,6 +747,7 @@ if(new URLSearchParams(location.search).has("demo")){(()=>{
     if((x=p.match(/\/admin\/campanas\/(\d+)$/))){D.emb.campanas.campanas=D.emb.campanas.campanas.filter(c=>c.id!=x[1]);return ok(D.emb.campanas)}
     if(p.endsWith("/admin/con-auto"))return ok(D.conAuto);
     if(p.endsWith("/admin/reiniciar-prospectos"))return ok({detail:"En la demo no se borra nada."},400);
+    if(p.includes("/admin/con-auto/")&&m==="DELETE"){const tel=p.split("/").pop(),A=D.conAuto;A.pendientes=A.pendientes.filter(x=>x.tel!==tel);A.llamados=A.llamados.filter(x=>x.tel!==tel);A.total_pendientes=A.pendientes.length;return ok(A)}
     if(p.includes("/admin/con-auto/")){const tel=p.split("/")[3],b=JSON.parse(o.body),A=D.conAuto;
       if(b.deshacer){const i=A.llamados.findIndex(x=>x.tel===tel);if(i>=0){const x=A.llamados.splice(i,1)[0];x.llamado=null;A.pendientes.unshift(x)}}
       else{const i=A.pendientes.findIndex(x=>x.tel===tel);if(i>=0){const x=A.pendientes.splice(i,1)[0];x.llamado=Date.now()/1000;x.llamado_nota=b.nota;A.llamados.unshift(x)}}
@@ -1767,7 +1768,7 @@ function pintarAuto(){const d=CA,n=d.total_pendientes;$("caN").textContent=n;$("
   const fila=(x,hecho)=>`<div class="ca-p"><div><b>${esc(nom(x.nombre||"Sin nombre"))}</b> <small>· ${esc(x.zona||"")}</small><br>
     <small>${esc(x.notas||"")}${x.placa?" · Placa "+esc(x.placa):""}${x.mejor_hora?" · <b>Mejor hora: "+esc(x.mejor_hora)+"</b>":""}</small><br>
     ${hecho?`<small class="ca-t ok">✓ Le llamaste${x.llamado_nota?": "+esc(x.llamado_nota):""}</small>`:`<small class="ca-t">⏱️ Esperando ${espera_(x.minutos_esperando)}</small>`}</div>
-    <div class="ca-ac">${hecho?`<button class="emb-x" data-cad="${esc(x.tel)}">Deshacer</button>`:`<a class="tel" href="tel:+52${esc(x.tel.slice(-10))}">📞 Llamar</a><a class="wa" target="_blank" rel="noopener" href="https://wa.me/52${esc(x.tel.slice(-10))}?text=${encodeURIComponent(msg(x))}">WhatsApp</a><button data-cal="${esc(x.tel)}">✓ Ya le llamé</button>`}</div></div>`;
+    <div class="ca-ac">${hecho?`<button class="emb-x" data-cad="${esc(x.tel)}">Deshacer</button>`:`<a class="tel" href="tel:+52${esc(x.tel.slice(-10))}">📞 Llamar</a><a class="wa" target="_blank" rel="noopener" href="https://wa.me/52${esc(x.tel.slice(-10))}?text=${encodeURIComponent(msg(x))}">WhatsApp</a><button data-cal="${esc(x.tel)}">✓ Ya le llamé</button>`}<button class="emb-x" data-cae="${esc(x.tel)}" title="Quitar de la lista">🗑 Eliminar</button></div></div>`;
   $("caLista").innerHTML=d.pendientes.map(x=>fila(x,false)).join("")||`<p class="empty">Nadie con auto esperando llamada 🎉</p>`;
   $("caHechosL").innerHTML=d.llamados.map(x=>fila(x,true)).join("")||`<p class="empty">Todavía no.</p>`}
 $("caBox").onclick=async e=>{if(e.target.id==="caReset"){
@@ -1775,6 +1776,9 @@ $("caBox").onclick=async e=>{if(e.target.id==="caReset"){
     const c=prompt("Escribe BORRAR para confirmar");if(c===null)return;
     const r=await fetch(API+"/admin/reiniciar-prospectos",{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify({confirmar:c})});const d=await r.json();
     alert(r.ok?"Listo, empezamos de cero:\n"+Object.entries(d.borrados).map(([k,v])=>`• ${k}: ${v}`).join("\n"):(d.detail||"No se pudo borrar."));if(r.ok)location.reload();return}
+const del=e.target.closest("[data-cae]");if(del){const x=[...CA.pendientes,...CA.llamados].find(y=>y.tel===del.dataset.cae);
+    if(!confirm(`¿Eliminar a ${x&&x.nombre?nom(x.nombre):"esta persona"} de los prospectos? Ya no aparecerá en «Llamar primero».`))return;
+    const r=await fetch(API+`/admin/con-auto/${del.dataset.cae}`,{method:"DELETE",headers:H()});if(r.ok){CA=await r.json();pintarAuto()}return}
 const l=e.target.closest("[data-cal]"),u=e.target.closest("[data-cad]");if(!l&&!u)return;
   const tel=(l||u).dataset.cal||(l||u).dataset.cad;let nota="";if(l){nota=prompt("¿Qué te dijo? (opcional; ej. «viene el sábado a registrarse»)")??null;if(nota===null)return}
   const r=await fetch(API+`/admin/con-auto/${tel}/llamado`,{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify(l?{nota}:{deshacer:true})});
