@@ -67,6 +67,27 @@ def _ajuste(con, clave: str, defecto: dict) -> dict:
     return datos
 
 
+def _mes_de_pago(semana: str) -> str:
+    """Mes al que se cuenta el pago de una semana: el de su jueves (igual que el mes de DiDi)."""
+    return mes_de_semana((date.fromisoformat(semana) + timedelta(days=1)).isoformat())
+
+
+def acumulado(pagos: dict[str, float], mes: str) -> dict:
+    """Lo generado desde el primer pago capturado y lo del mes, repartido en las 4 partes."""
+    rep = lambda total: [{"clave": k, "nombre": n, "porcentaje": p, "monto": round(total * p, 2)} for k, n, p in REPARTO]
+    por_mes: dict[str, list[float]] = defaultdict(list)
+    for s, p in sorted(pagos.items()):
+        por_mes[_mes_de_pago(s)].append(p or 0)
+    total = round(sum(p or 0 for p in pagos.values()), 2)
+    del_mes = por_mes.get(mes, [])
+    return {
+        "desde": min(pagos) if pagos else None, "hasta": max(pagos) if pagos else None, "semanas": len(pagos),
+        "total": total, "reparto": rep(total),
+        "mes": {"mes": mes, "semanas": len(del_mes), "total": round(sum(del_mes), 2), "reparto": rep(sum(del_mes))},
+        "por_mes": [{"mes": m, "semanas": len(v), "total": round(sum(v), 2),
+                     "partes": {k: round(sum(v) * p, 2) for k, _, p in REPARTO}} for m, v in sorted(por_mes.items(), reverse=True)]}
+
+
 # ---------- proyección de premios del mes ----------
 def proyeccion(con, mes: str, costos: dict) -> dict:
     """Lo que costarían los premios del mes al ritmo de viajes actual: puntos, constancia, Bienvenida,
@@ -143,6 +164,7 @@ def ver(x_admin_key: str | None = Header(default=None)):
     reparto = [{"clave": k, "nombre": n, "porcentaje": p, "monto": round((pago or 0) * p)} for k, n, p in REPARTO]
     return {"semana": semana, "mes": mes, "pago": pago, "reparto": reparto, "desglose": desgloses.get(semana),
             "historial": [{"semana": s, "pago": p} for s, p in pagos.items()][-8:],
+            "acumulado": acumulado(pagos, mes),
             "gastos": gastos, "gasto_mes": gasto_mes,
             "jesus_neto_semana": round((pago or 0) * 0.50 - gasto_mes / SEMANAS_MES) if pago else None,
             "costos": costos, "proyeccion": proy,

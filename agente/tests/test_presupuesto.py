@@ -88,3 +88,16 @@ def test_pago_guardado_y_fondo_estimado():
     assert d["fondo_estimado"] and d["fondo_mes"] == round(4024.23 * 4.33 * 0.2)
     assert d["gastos"]["Página web y mantenimiento"] == 3000
     assert d["jesus_neto_semana"] == round(4024.23 * 0.5 - 3000 / 4.33)
+
+
+def test_acumulado_desde_el_inicio_y_del_mes():
+    from app.presupuesto import acumulado
+    pagos = {"2026-11-23": 10000, "2026-11-30": 8000, "2026-12-07": 12000, "2026-12-14": 10000}
+    a = acumulado(pagos, "2026-12")
+    assert a["total"] == 40000 and a["semanas"] == 4 and a["desde"] == "2026-11-23"
+    r = {x["clave"]: x["monto"] for x in a["reparto"]}
+    assert r == {"premios": 8000, "jesus": 20000, "socio": 8000, "publicidad": 4000}
+    # La semana del 30 de nov cuenta en diciembre (su jueves es 3 de dic)
+    assert a["mes"]["semanas"] == 3 and a["mes"]["total"] == 30000
+    assert [m["mes"] for m in a["por_mes"]] == ["2026-12", "2026-11"] and a["por_mes"][1]["partes"]["socio"] == 2000
+    assert acumulado({}, "2026-12")["total"] == 0
