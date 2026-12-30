@@ -133,3 +133,26 @@ def test_revision_detecta_repetidos_y_no_duplica_pago():
     with db.conexion() as con:
         assert con.execute("SELECT COUNT(*) n FROM viajes_semana").fetchone()["n"] == 4
     assert cli.get("/admin/presupuesto/revision").status_code == 401
+
+
+def test_lee_bono_extra_y_reconteo(tmp_path):
+    import openpyxl
+    from app import reporte
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "General"
+    for fila in (["Lunes de la semana", "2026-12-14"], ["% de ganancias como recompensas", 3000.5],
+                 ["Recompensa de nuevos conductores", 0], ["Ganancias Totales", 3000.5],
+                 ["Ganancias Totales + Bono extra ", 23000.5]):
+        ws.append(fila)
+    ruta = tmp_path / "Calculo Recompensa W50.xlsx"
+    wb.save(ruta)
+    p = reporte.leer(str(ruta), ruta.name)["pago"]
+    assert p["total"] == 23000.5 and p["total_semanal"] == 3000.5 and p["bono_extra"] == 20000
+    cli = TestClient(app)
+    presupuesto.iniciar()
+    with db.conexion() as con:
+        con.execute("INSERT OR REPLACE INTO pagos(semana,pago,creado) VALUES ('2026-01-05', 999, 0)")
+    r = cli.post("/admin/presupuesto/reconteo", headers={"x-admin-key": "clave-prueba"}).json()
+    assert r["borrados"] >= 1 and r["pagos"] == []
+    assert cli.post("/admin/presupuesto/reconteo").status_code == 401

@@ -656,6 +656,7 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
           <p class="sub" style="margin-top:6px">Cada semana guardada, con su origen y los viajes de esa semana. Si un Excel se guardó en dos semanas, aquí lo ves marcado y puedes quitar el que sobra.</p>
           <div style="overflow-x:auto"><table class="ac-t"><thead><tr><th>Semana</th><th>Pago</th><th>Origen</th><th>Subido</th><th>Viajes</th><th>Revisión</th><th></th></tr></thead><tbody id="rvPagos"></tbody></table></div>
           <div id="rvViajes"></div>
+          <div class="rv-a" style="background:#F5EDEB;border-color:#E4D7D3;color:inherit"><b>Reconteo desde cero</b><br>Borra todos los pagos guardados (no toca viajes ni choferes). Después sube con «Subir reporte de DiDi» solo los Excel «Cálculo Recompensa» reales, uno por semana.<br><button class="emb-x" id="rvReset" style="margin-top:8px">Borrar todos los pagos y empezar el reconteo</button></div>
         </details>
         <div style="overflow-x:auto;margin-top:14px"><table class="ac-t"><thead><tr><th>Mes</th><th>Semanas pagadas</th><th>Total DiDi</th><th>Premios 20%</th><th>Operación (Jesús) 50%</th><th>Tu parte 20%</th><th>Publicidad 10%</th></tr></thead><tbody id="acMeses"></tbody></table></div>
       </div>
@@ -782,6 +783,7 @@ if(new URLSearchParams(location.search).has("demo")){(()=>{
     if(p.endsWith("/admin/cuentas"))return ok(D.cuentas);
     if(p.endsWith("/admin/presupuesto")&&m==="GET")return ok(D.pres);
     if(p.endsWith("/admin/presupuesto/revision"))return ok(D.revision);
+    if(p.endsWith("/admin/presupuesto/reconteo"))return ok({detail:"En la demo no se borran pagos."},400);
     if(p.includes("/admin/presupuesto/pago/")&&m==="DELETE"){const s=p.split("/").pop(),R=D.revision;R.pagos=R.pagos.filter(x=>x.semana!==s);R.pagos.forEach(x=>x.repetido_en=x.repetido_en.filter(y=>y!==s));R.avisos=R.avisos.filter(a=>a.startsWith("Los viajes"));return ok(R)}
     if(p.includes("/admin/presupuesto/viajes/")&&m==="DELETE"){const s=p.split("/").pop(),R=D.revision;R.viajes_repetidos=R.viajes_repetidos.filter(x=>x.semana!==s);R.avisos=R.avisos.filter(a=>!a.startsWith("Los viajes"));return ok(R)}
     if(p.endsWith("/admin/reporte"))return ok({detail:"En la demo no se suben archivos: en el panel real aquí subes el Excel de DiDi."},400);
@@ -1658,7 +1660,7 @@ async function cargarPres(datos){
   $("pSem").textContent="Semana del "+fSem(d.semana)+".";
   if(d.pago!=null&&document.activeElement!==$("pPago"))$("pPago").value=d.pago;
   $("pRep").innerHTML=d.reparto.map(x=>`<div><small>${esc(x.nombre)} · ${Math.round(x.porcentaje*100)}%</small><b>${d.pago!=null?$$(x.monto):"—"}</b></div>`).join("");
-  const dg=d.desglose;$("pDes").innerHTML=dg?`Cómo lo calculó DiDi: ${$$(dg.por_ganancias)} por las ganancias de los choferes + ${$$(dg.bono_nuevos)} por nuevos con primer viaje (${$$(dg.bono_por_conductor)} c/u), × ${dg.multiplicador} de multiplicador.`:"";
+  const dg=d.desglose;$("pDes").innerHTML=dg?`Cómo lo calculó DiDi: ${$$(dg.por_ganancias)} por las ganancias de los choferes + ${$$(dg.bono_nuevos)} por nuevos con primer viaje (${$$(dg.bono_por_conductor)} c/u), × ${dg.multiplicador} de multiplicador${dg.bono_extra?` + ${$$(dg.bono_extra)} de bono extra`:""}.`:"";
   $("pJesus").innerHTML=d.pago!=null?`A Jesús le quedan <b>${$$(d.jesus_neto_semana)}</b> esta semana después de gastos (${$$(d.gasto_mes)} al mes ÷ 4.33 semanas).`:"Escribe el pago de DiDi para ver el reparto.";
   const p=d.proyeccion,dif=d.diferencia_mes;
   $("pComp").innerHTML=`<div><small>Fondo de premios del mes (${d.fondo_estimado?"estimado con las últimas semanas pagadas":d.semanas_capturadas_mes+" semana"+(d.semanas_capturadas_mes===1?"":"s")+" pagada"+(d.semanas_capturadas_mes===1?"":"s")+", proyectado a 4.33"})</small><b>${$$(d.fondo_mes)}</b></div>
@@ -1729,11 +1731,13 @@ async function verRevision(datos){let v=datos;if(!v){const r=await fetch(API+"/a
   const n=v.avisos.length;$("rvRes").textContent=n?`· ${n} posible${n>1?"s":""} repetido${n>1?"s":""}`:"· sin repetidos ✓";
   $("rvAvisos").innerHTML=v.avisos.map(a=>`<div class="rv-a">⚠️ ${esc(a)}</div>`).join("");if(n)$("rvBox").open=true;
   const f=t=>t?new Date(t*1000).toLocaleDateString("es-MX",{day:"numeric",month:"short"}):"—";
-  $("rvPagos").innerHTML=v.pagos.slice().reverse().map(p=>`<tr><td><b>${fSem(p.semana)}</b></td><td>${$$(p.pago)}</td><td>${esc(p.origen)}${p.archivo?`<br><small class="sub">${esc(p.archivo)}</small>`:""}</td><td>${f(p.subido)}</td><td>${p.sin_viajes?"—":miles(p.viajes_semana)+" · "+p.choferes+" choferes"}</td>
+  $("rvPagos").innerHTML=v.pagos.slice().reverse().map(p=>`<tr><td><b>${fSem(p.semana)}</b></td><td>${$$(p.pago)}${p.bono_extra?`<br><small class="sub">incluye bono extra ${$$(p.bono_extra)}</small>`:""}</td><td>${esc(p.origen)}${p.archivo?`<br><small class="sub">${esc(p.archivo)}</small>`:""}</td><td>${f(p.subido)}</td><td>${p.sin_viajes?"—":miles(p.viajes_semana)+" · "+p.choferes+" choferes"}</td>
     <td>${p.repetido_en.length?`<span class="rv-mal">Igual a ${p.repetido_en.map(fSem).join(", ")}</span>`:p.sin_viajes?`<span class="sub">Sin viajes esa semana</span>`:`<span class="rv-ok">✓ OK</span>`}</td>
     <td><button class="emb-x" data-qp="${esc(p.semana)}">Quitar</button></td></tr>`).join("")||`<tr><td colspan="7" class="empty">Todavía no hay pagos.</td></tr>`;
   $("rvViajes").innerHTML=v.viajes_repetidos.map(x=>`<div class="rv-a">Viajes de la semana del ${fSem(x.semana)} iguales a los del ${fSem(x.igual_a)} (${x.choferes} choferes). <button class="emb-x" data-qv="${esc(x.semana)}">Quitar viajes de la semana del ${fSem(x.semana)}</button></div>`).join("")}
-$("rvBox").onclick=async e=>{const b=e.target.closest("[data-qp],[data-qv]");if(!b)return;const pago=!!b.dataset.qp,sem=b.dataset.qp||b.dataset.qv;
+$("rvBox").onclick=async e=>{if(e.target.id==="rvReset"){if(!confirm("¿Borrar TODOS los pagos guardados? Los totales quedan en $0 hasta que vuelvas a subir los Excel «Cálculo Recompensa».")||prompt("Escribe BORRAR para confirmar")!=="BORRAR")return;
+    const r=await fetch(API+"/admin/presupuesto/reconteo",{method:"POST",headers:H()});if(r.ok){const d=await r.json();alert(`Listo: se borraron ${d.borrados} pagos. Ahora sube los Excel «Cálculo Recompensa» reales.`);await verRevision(d);cargarPres()}return}
+  const b=e.target.closest("[data-qp],[data-qv]");if(!b)return;const pago=!!b.dataset.qp,sem=b.dataset.qp||b.dataset.qv;
   if(!confirm(pago?`¿Quitar el pago de la semana del ${fSem(sem)}? Ya no se sumará en los totales.`:`¿Quitar TODOS los viajes de la semana del ${fSem(sem)}? Después vuelve a subir el reporte correcto de esa semana.`))return;
   const r=await fetch(API+`/admin/presupuesto/${pago?"pago":"viajes"}/${sem}`,{method:"DELETE",headers:H()});if(r.ok){await verRevision(await r.json());cargarPres()}};
 let CA=null,CA_T=null;
