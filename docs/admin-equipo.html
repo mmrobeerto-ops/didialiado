@@ -227,6 +227,17 @@ table th{text-transform:uppercase;letter-spacing:.04em;font-size:11px;color:#667
 #agKpi{grid-template-columns:repeat(3,minmax(0,1fr))}
 button.emb-x{background:#fff;color:var(--tx2);border:1px solid var(--ln)}
 .emb-f{margin-top:16px;display:grid;gap:10px}
+.rv-a{background:#FEF3F2;border:1px solid #FDA29B;color:#912018;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}.rv-ok{color:#067647;font-weight:600}.rv-mal{color:#b42318;font-weight:700}
+.ac-t tr.dp-tot td{font-weight:700;border-top:2px solid var(--tx);border-bottom:0}.dp-c{font-size:12px;color:var(--tx2);white-space:normal!important;min-width:200px;text-align:left!important}
+.ac-g{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}@media(max-width:760px){.ac-g{grid-template-columns:1fr}}
+.ac-c .rp{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ac-c{background:#F5EDEB;border-radius:14px;padding:14px}.ac-c>small{font-weight:600;color:var(--tx2)}.ac-c>b{display:block;font-size:28px;margin:2px 0 10px}
+.ac-t{width:100%;border-collapse:collapse;font-size:14px}.ac-t th,.ac-t td{padding:8px 10px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}.ac-t th:first-child,.ac-t td:first-child{text-align:left}.ac-t th{font-size:12px;color:var(--tx2);font-weight:600}
+.ca-box{border:2px solid var(--or,#FF5F14)}
+.ca-n{display:inline-block;min-width:24px;padding:1px 8px;border-radius:999px;background:var(--or,#FF5F14);color:#fff;font-size:13px;text-align:center}
+.ca-n.cero{background:#c9c2bf}
+.ca-p{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.ca-p small{color:var(--tx2)}.ca-t{font-weight:700;color:#b42318}.ca-t.ok{color:var(--tx2);font-weight:600}
+.ca-ac{display:flex;gap:6px;flex-wrap:wrap}.ca-ac a.tel{background:var(--or,#FF5F14);color:#fff;text-decoration:none;font-weight:700;padding:8px 14px;border-radius:10px}
 .en-q{margin-top:18px}.en-q h4{margin:0 0 8px;font-size:15px}.en-q h4 small{font-weight:400;color:var(--tx2)}
 .en-r{display:grid;grid-template-columns:minmax(0,230px) 1fr 44px;gap:10px;align-items:center;margin:5px 0;font-size:14px}
 .en-b{background:#F5EDEB;border-radius:8px;height:20px;overflow:hidden}.en-b i{display:block;height:100%;background:var(--or,#FF5F14);border-radius:8px}
@@ -300,7 +311,7 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
       <div class="hact" id="hAct" hidden><span class="dt" id="hCorte"></span><label class="hbtn pri" for="xls" title="Excel Dashboard diario o Cálculo Recompensa semanal">⬆ Subir reporte de DiDi</label><button class="hbtn" id="salir2">Salir</button></div>
     </div>
     <div class="srch" id="srch" hidden><input id="qBus" type="search" autocomplete="off" placeholder="🔎 Buscar persona por nombre o celular (ej. Chacón o 6641…)" aria-label="Buscar persona por nombre o celular"><div class="busr" id="busR" hidden></div></div>
-    <nav class="sec" id="secs" hidden><button class="on" data-s="dia">Resumen y seguimiento</button><button data-s="bono">Bonos</button><button data-s="comp">Competencia</button><button data-s="gan">Ganadores</button><button data-s="prem">Premios</button><button data-s="resp">Respuestas</button><button data-s="espera">Lista de espera</button><button data-s="sop">Soporte DiDi</button><button data-s="emb">Embudo y DiDi</button><button data-s="age">Agenda</button><button data-s="com">Grupo y encuesta</button><button data-s="rec">Recordatorios</button><button data-s="cuentas">Cuentas</button><button data-s="fotos">Muro</button><button data-s="pres">Presupuesto</button></nav>
+    <nav class="sec" id="secs" hidden><button class="on" data-s="dia">Resumen y seguimiento</button><button data-s="bono">Bonos</button><button data-s="comp">Competencia</button><button data-s="gan">Ganadores</button><button data-s="prem">Premios</button><button data-s="resp">Respuestas</button><button data-s="espera">Lista de espera</button><button data-s="sop">Soporte DiDi</button><button data-s="emb">Embudo y DiDi</button><button data-s="age">Agenda</button><button data-s="com">Mensaje al grupo</button><button data-s="rec">Recordatorios</button><button data-s="cuentas">Cuentas</button><button data-s="fotos">Muro</button><button data-s="pres">Presupuesto</button></nav>
   </div></header>
 <section class="hero" id="hero" hidden><div class="hw"><small id="hSal">Buen día</small><h1>Panel de operación</h1><p id="hSub">Aliado Autorizado DiDi · Zona Este, Tijuana</p></div></section>
 <div class="w">
@@ -317,6 +328,15 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
     <div class="msg toast" id="rMsg" role="status"></div>
 
     <div id="vDia">
+      <div class="box ca-box" id="caBox">
+        <div class="row" style="justify-content:space-between"><b>🚗 Llamar primero: con auto o que pasan el filtro <span class="ca-n" id="caN">0</span></b><span class="sub" id="caAct"></span></div>
+        <p class="sub" style="margin-top:4px">🚗 Tienen auto: pueden empezar a manejar en cuanto DiDi los apruebe. 🔑 No tienen auto pero cumplen lo que piden los socios para rentarles uno (licencia de más de 2 años, carta de no antecedentes, $6,000 de entrada, aval o casa propia, visita a su domicilio y doping). Gaxi te avisa por WhatsApp y les sigue contestando hasta que tú les escribas. Llámales primero, del que lleva más tiempo esperando al más nuevo.</p>
+        <div id="caLista"></div>
+        <details id="caHechos" style="margin-top:8px"><summary class="sub">Ya les llamaste (últimos 7 días)</summary><div id="caHechosL"></div></details>
+        <details style="margin-top:8px"><summary class="sub">Empezar de cero con pláticas y prospectos</summary>
+          <p class="sub" style="margin-top:6px">Borra las conversaciones de WhatsApp guardadas (Gaxi olvida lo que platicó), los prospectos y su seguimiento: «Llamar primero», chats que atendía Jesús, pendientes, inducciones, agenda, notas, motivos y recordatorios.<br><b>No borra:</b> conductores, viajes, pagos, premios, cuentas, la lista de espera de autos, ni a quien pidió que no le escribamos. Tampoco borra los chats de la app de WhatsApp del celular.</p>
+          <button class="emb-x" id="caReset">Borrar pláticas y prospectos</button></details>
+      </div>
       <div class="exh"><h2>Resumen ejecutivo</h2><span class="sub" id="exSem"></span></div>
       <div class="exe" id="exKpi"></div>
       <div class="two">
@@ -481,10 +501,10 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
         <details style="margin-top:10px"><summary><b>Últimos canjes</b></summary><div class="tw"><table><thead><tr><th>Fecha</th><th>Conductor</th><th>Premio</th><th>Puntos</th><th></th></tr></thead><tbody id="ptCanjes"></tbody></table></div></details>
       </div>
       <div class="box">
-        <b>🎆 Premios del año <span id="anAnio"></span></b>
+        <b>🎆 Premios finales <span id="anAnio"></span></b>
         <p class="sub" style="margin-top:4px" id="anSub"></p>
-        <div class="two"><div><b>✈️ Más viajes del año</b><div class="tw"><table><tbody id="anViajes"></tbody></table></div></div>
-        <div><b>⚽ Más semanas activas</b><div class="tw"><table><tbody id="anSemanas"></tbody></table></div></div></div>
+        <div class="two"><div><b>✈️ Más viajes del año (vuelo redondo para 2)</b><div class="tw"><table><tbody id="anViajes"></tbody></table></div></div>
+        <div><b>⚽ Más semanas activas (pase doble Liga MX)</b><div class="tw"><table><tbody id="anSemanas"></tbody></table></div></div></div>
       </div>
     </div>
 
@@ -505,10 +525,13 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
     <div id="vGan" hidden>
       <div class="box">
         <div class="row" style="justify-content:space-between"><b>🎁 Premios ganados y entregas</b><div class="pills" id="gnF" style="margin:0"></div></div>
-        <p class="sub" style="margin-top:4px">Se agregan solos al cerrar cada mes con el reporte de DiDi (Bienvenida apenas llegan a 120 viajes). El Premio Mayor lo eliges tú en Competencia. Marca «Entregado» cuando le des su premio.</p>
+        <p class="sub" style="margin-top:4px">Con la dinámica nueva se agregan solos al cerrar cada mes con el reporte de DiDi (Bienvenida apenas llegan a 120 viajes). El Premio Mayor lo eliges tú en Competencia. Marca «Entregado» cuando le des su premio.</p>
         <div class="exe" id="gnKpi"></div>
         <div class="msg" id="gnMsg"></div>
         <div id="gnLista"></div>
+        <details style="margin-top:12px"><summary class="sub">Empezar de cero con los premios</summary>
+          <p class="sub" style="margin-top:6px">Borra todos los premios ganados (pendientes y entregados) y los canjes de puntos registrados. No toca viajes ni choferes. Desde enero de 2027 los premios nuevos se agregan solos con la dinámica nueva de puntos.</p>
+          <button class="emb-x" id="gnReset">Borrar premios anteriores</button></details>
       </div>
     </div>
 
@@ -541,22 +564,6 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
         <div class="row" style="margin-top:10px;gap:6px" id="coPer"><button data-p="dia" class="l">Día</button><button data-p="semana">Semana</button><button data-p="mes" class="l">Mes</button></div>
         <textarea id="coTxt" rows="12" style="width:100%;margin-top:12px;font:inherit;font-size:15px;padding:12px;border:1px solid var(--ln);border-radius:12px"></textarea>
         <div class="row" style="margin-top:8px;gap:6px"><button id="coCop">📋 Copiar para el grupo</button><button class="emb-x" id="coOtra">🔄 Otra pregunta</button><span class="msg" id="coMsg" style="margin:0"></span></div>
-      </div>
-      <div class="box">
-        <b>📋 Encuesta para choferes</b>
-        <p class="sub" style="margin-top:4px">Pregunta cómo manejan, si tienen mecánico y contador de confianza y qué servicios les ayudarían. Con eso eliges qué premios y apoyos ofrecer. Comparte la liga en el grupo:</p>
-        <div class="row" style="margin-top:8px;gap:6px"><input id="enLiga" readonly value="https://didialiadotijuana.com/encuesta.html" style="flex:1;min-width:220px;font:inherit;padding:10px 12px;border:1px solid var(--ln);border-radius:10px"><button id="enCop">📋 Copiar invitación</button><span class="msg" id="enMsg" style="margin:0"></span></div>
-        <div class="exe" id="enKpi" style="margin-top:14px"></div>
-        <div id="enRes"></div>
-      </div>
-      <div class="box">
-        <b>🔧 Quieren que les recomiendes mecánico o contador</b>
-        <p class="sub" style="margin-top:4px">Dejaron su celular en la encuesta. Escríbeles con la recomendación.</p>
-        <div id="enAyuda"></div>
-      </div>
-      <div class="box">
-        <b>🗣️ Lo que nos escribieron</b>
-        <div id="enCom"></div>
       </div>
     </div>
     <div id="vAge" hidden>
@@ -629,6 +636,25 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
 
     <div id="vPres" hidden>
       <div class="box">
+        <b>💰 Lo que se ha generado con el sistema</b>
+        <p class="sub" style="margin-top:4px">Suma de los pagos de DiDi capturados (del Excel «Cálculo Recompensa» o escritos a mano), repartidos en las 4 partes. Cada semana cuenta en el mes de su jueves, como DiDi.</p>
+        <div class="ac-g">
+          <div class="ac-c"><small id="acMesT">Este mes</small><b id="acMesTot">—</b><div class="rp" id="acMesRep"></div></div>
+          <div class="ac-c"><small id="acTotT">Desde que empezamos</small><b id="acTot">—</b><div class="rp" id="acTotRep"></div></div>
+        </div>
+        <div class="row" style="justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:8px"><b>🧾 Depósitos de DiDi por semana</b><select id="dpMes"></select></div>
+        <p class="sub" style="margin-top:4px">Lo que DiDi depositó cada semana, cómo lo calculó y cuánto toca a cada parte. La última fila suma el periodo para que compares contra tus depósitos en el banco.</p>
+        <div style="overflow-x:auto"><table class="ac-t" id="dpTabla"><thead><tr><th>Semana</th><th>Depósito</th><th style="text-align:left">Cómo se calculó</th><th>Premios 20%</th><th>Jesús 50%</th><th>Tu parte 20%</th><th>Publicidad 10%</th></tr></thead><tbody id="dpFilas"></tbody></table></div>
+        <div id="rvAvisos"></div>
+        <details id="rvBox" style="margin-top:12px"><summary><b>🔎 Revisar pagos y reportes repetidos</b> <span class="sub" id="rvRes"></span></summary>
+          <p class="sub" style="margin-top:6px">Cada semana guardada, con su origen y los viajes de esa semana. Si un Excel se guardó en dos semanas, aquí lo ves marcado y puedes quitar el que sobra.</p>
+          <div style="overflow-x:auto"><table class="ac-t"><thead><tr><th>Semana</th><th>Pago</th><th>Origen</th><th>Subido</th><th>Viajes</th><th>Revisión</th><th></th></tr></thead><tbody id="rvPagos"></tbody></table></div>
+          <div id="rvViajes"></div>
+          <div class="rv-a" style="background:#F5EDEB;border-color:#E4D7D3;color:inherit"><b>Reconteo desde cero</b><br>Borra todos los pagos guardados (no toca viajes ni choferes). Después sube con «Subir reporte de DiDi» solo los Excel «Cálculo Recompensa» reales, uno por semana.<br><button class="emb-x" id="rvReset" style="margin-top:8px">Borrar todos los pagos y empezar el reconteo</button></div>
+        </details>
+        <div style="overflow-x:auto;margin-top:14px"><table class="ac-t"><thead><tr><th>Mes</th><th>Semanas pagadas</th><th>Total DiDi</th><th>Premios 20%</th><th>Operación (Jesús) 50%</th><th>Tu parte 20%</th><th>Publicidad 10%</th></tr></thead><tbody id="acMeses"></tbody></table></div>
+      </div>
+      <div class="box">
         <b>Pago de DiDi de la semana</b>
         <p class="sub" id="pSem"></p>
         <p class="sub">Se llena solo al subir el Excel "Cálculo Recompensa" de DiDi. También lo puedes escribir a mano.</p>
@@ -679,6 +705,8 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
   </div>
 </div>
 <script>
+// Número de WhatsApp completo: 52 + 10 dígitos, o el número de otro país (por ejemplo +1) si escribió desde ahí
+let WAN={};const wan=t=>{t=String(t||"").replace(/\D/g,"").slice(-10);return WAN[t]||"52"+t};
 // Modo demo (?demo): responde con datos de ejemplo de demo/datos.json, sin servidor ni clave
 if(new URLSearchParams(location.search).has("demo")){(()=>{
   const real=window.fetch.bind(window);let D=null,nid=1000;
@@ -700,19 +728,27 @@ if(new URLSearchParams(location.search).has("demo")){(()=>{
     if(p.includes("/admin/competencia")){const q=new URL(u,location.href).searchParams.get("mes");return ok(D.comp[q]||D.comp[D.comp_actual])}
     if(p.endsWith("/admin/ganadores/mayor")){const b=JSON.parse(o.body),c=D.comp[b.mes],f=c&&c.filas.find(y=>y.tel===b.tel);if(!f||f.viajes<c.meta_mayor)return ok({detail:"Necesita al menos "+(c?c.meta_mayor:900)+" viajes en el mes."},400);
       c.filas.forEach(y=>y.mayor_ganador=y.tel===b.tel);D.gan.filas=D.gan.filas.filter(g=>!(g.mes===b.mes&&g.dinamica==="Premio Mayor"&&g.estado==="pendiente"));
-      D.gan.filas.unshift({id:++nid,tel:f.tel,nombre:f.nombre,mes:b.mes,nombre_mes:c.nombre_mes,dinamica:"Premio Mayor",premio:"Premio Mayor: $1,000 en afinación completa, balatas con discos, detallado completo u hojalatería",viajes:f.viajes,etapa:f.etapa,etapa_nombre:f.etapa_nombre,estado:"pendiente"});return ok({ok:true})}
+      D.gan.filas.unshift({id:++nid,tel:f.tel,nombre:f.nombre,mes:b.mes,nombre_mes:c.nombre_mes,dinamica:"Premio Mayor",premio:"Premio Mayor: $2,000 en servicios para su auto o bonos de gasolina",viajes:f.viajes,etapa:f.etapa,etapa_nombre:f.etapa_nombre,estado:"pendiente"});return ok({ok:true})}
     if((x=p.match(/\/admin\/ganadores\/(\d+)\/(entregar|pendiente)$/))){const g=D.gan.filas.find(y=>y.id==x[1]);if(g){if(x[2]==="entregar"){g.estado="entregado";g.entregado_en=Date.now()/1000;g.nota=JSON.parse(o.body||"{}").nota||null}else{g.estado="pendiente";g.entregado_en=null;g.nota=null}}return ok({ok:true})}
     if(p.endsWith("/admin/embudo"))return ok(D.emb);
     if(p.endsWith("/admin/reporte-didi"))return ok(D.repdidi);
     if(p.endsWith("/admin/campanas")&&m==="POST"){const b=JSON.parse(o.body);D.emb.campanas.campanas.push({id:++nid,nombre:b.nombre,palabra:b.palabra,gasto:b.gasto,prospectos:0,cuenta:0,primer_viaje:0,por_prospecto:null,por_conductor:null});D.emb.campanas.gasto+=b.gasto;return ok(D.emb.campanas)}
     if((x=p.match(/\/admin\/campanas\/(\d+)$/))){D.emb.campanas.campanas=D.emb.campanas.campanas.filter(c=>c.id!=x[1]);return ok(D.emb.campanas)}
-    if(p.endsWith("/admin/encuesta"))return ok(D.encuesta);
+    if(p.endsWith("/admin/con-auto"))return ok(D.conAuto);
+    if(p.endsWith("/admin/premios/reiniciar"))return ok({detail:"En la demo no se borra nada."},400);
+    if(p.endsWith("/admin/reiniciar-prospectos"))return ok({detail:"En la demo no se borra nada."},400);
+    if(p.includes("/admin/con-auto/")&&m==="DELETE"){const tel=p.split("/").pop(),A=D.conAuto;A.pendientes=A.pendientes.filter(x=>x.tel!==tel);A.llamados=A.llamados.filter(x=>x.tel!==tel);A.total_pendientes=A.pendientes.length;return ok(A)}
+    if(p.includes("/admin/con-auto/")){const tel=p.split("/")[3],b=JSON.parse(o.body),A=D.conAuto;
+      if(b.deshacer){const i=A.llamados.findIndex(x=>x.tel===tel);if(i>=0){const x=A.llamados.splice(i,1)[0];x.llamado=null;A.pendientes.unshift(x)}}
+      else{const i=A.pendientes.findIndex(x=>x.tel===tel);if(i>=0){const x=A.pendientes.splice(i,1)[0];x.llamado=Date.now()/1000;x.llamado_nota=b.nota;A.llamados.unshift(x)}}
+      A.total_pendientes=A.pendientes.length;return ok(A)}
     if(p.includes("/admin/grupo/metricas")){const per=new URL(u,location.href).searchParams.get("periodo");return ok(D.grupo[per])}
     if(p.endsWith("/admin/agenda")&&m==="GET")return ok(D.agenda);
     if(p.endsWith("/admin/agenda")&&m==="POST"){const b=JSON.parse(o.body),T={llamar:"Llamar",visita:"Visita",registro:"Registro en la app",seguimiento:"Seguimiento"};D.agenda.citas.push({id:++nid,nombre:b.nombre,tel:(b.tel||"").replace(/\D/g,""),cuando:b.cuando,cuando_dia:b.cuando.slice(0,10),tipo:b.tipo,tipo_nombre:T[b.tipo],nota:b.nota,hecho:null,vencida:false});D.agenda.citas.sort((a,c)=>a.cuando<c.cuando?-1:1);D.agenda.pendientes++;if(b.cuando.slice(0,10)===D.agenda.hoy)D.agenda.para_hoy++;return ok(D.agenda)}
     if((x=p.match(/\/admin\/agenda\/(\d+)\/hecho/))){const c=D.agenda.citas.find(y=>y.id==x[1]),un=u.includes("deshacer");if(c){c.hecho=un?null:Date.now()/1000;D.agenda.pendientes+=un?1:-1;if(c.vencida)D.agenda.vencidas+=un?1:-1;if(c.cuando_dia===D.agenda.hoy)D.agenda.para_hoy+=un?1:-1}return ok(D.agenda)}
     if((x=p.match(/\/admin\/agenda\/(\d+)$/))){D.agenda.citas=D.agenda.citas.filter(y=>y.id!=x[1]);return ok(D.agenda)}
     if(p.endsWith("/admin/ganadores"))return ok(D.gan);
+    if(p.endsWith("/admin/wa_numeros"))return ok({});
     if(p.endsWith("/admin/premios"))return ok(D.prem);
     if(p.endsWith("/admin/bonos"))return ok(D.bono);
     if(p.includes("/admin/buscar")){const q=new URL(u,location.href).searchParams.get("q")||"",nz=t=>(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(),d=q.replace(/\D/g,"");
@@ -745,6 +781,10 @@ if(new URLSearchParams(location.search).has("demo")){(()=>{
       D.resp.lista.forEach(y=>{if(y.tel===r.tel)y.actual=false});D.resp.lista.unshift(r);if(f)(f.respuestas=f.respuestas||[]).unshift(r);return ok({ok:true,id:r.id})}
     if(p.endsWith("/admin/cuentas"))return ok(D.cuentas);
     if(p.endsWith("/admin/presupuesto")&&m==="GET")return ok(D.pres);
+    if(p.endsWith("/admin/presupuesto/revision"))return ok(D.revision);
+    if(p.endsWith("/admin/presupuesto/reconteo"))return ok({detail:"En la demo no se borran pagos."},400);
+    if(p.includes("/admin/presupuesto/pago/")&&m==="DELETE"){const s=p.split("/").pop(),R=D.revision;R.pagos=R.pagos.filter(x=>x.semana!==s);R.pagos.forEach(x=>x.repetido_en=x.repetido_en.filter(y=>y!==s));R.avisos=R.avisos.filter(a=>a.startsWith("Los viajes"));return ok(R)}
+    if(p.includes("/admin/presupuesto/viajes/")&&m==="DELETE"){const s=p.split("/").pop(),R=D.revision;R.viajes_repetidos=R.viajes_repetidos.filter(x=>x.semana!==s);R.avisos=R.avisos.filter(a=>!a.startsWith("Los viajes"));return ok(R)}
     if(p.endsWith("/admin/reporte"))return ok({detail:"En la demo no se suben archivos: en el panel real aquí subes el Excel de DiDi."},400);
     if(m!=="GET")return ok({ok:true,enviados:0});
     return ok({detail:"No disponible en la demo"},404)};
@@ -767,7 +807,8 @@ async function cargar(){
   const r=await fetch(API+"/admin/equipo",{headers:H()});
   if(r.status===401){salir();$("lMsg").textContent="Clave incorrecta.";$("lMsg").className="msg err";return}
   if(!r.ok){$("grid").innerHTML=`<div class="empty">No hay conexión con el agente (error ${r.status}).</div>`;return}
-  LISTA=await r.json();$("login").hidden=true;$("app").hidden=false;$("hAct").hidden=false;$("secs").hidden=false;$("srch").hidden=false;heroOn(true);pintar();if(!$("vDia").hidden){cargarDia();cargarControl()}
+  fetch(API+"/admin/wa_numeros",{headers:H()}).then(x=>x.ok?x.json():{}).then(m=>{WAN=m||{}}).catch(()=>{});
+  LISTA=await r.json();$("login").hidden=true;$("app").hidden=false;$("hAct").hidden=false;$("secs").hidden=false;$("srch").hidden=false;heroOn(true);pintar();if(!$("vDia").hidden){cargarDia();cargarControl();verAuto()}
 }
 function pintar(){
   const l=LISTA.filter(x=>!FILTRO||x.estado===FILTRO);
@@ -805,7 +846,7 @@ $("subir").onclick=async()=>{
   const f=$("xls").files[0],m=$("rMsg");if(!f){m.textContent="Elige el archivo .xlsx";m.className="msg err";return}
   const fd=new FormData();fd.append("archivo",f);$("subir").disabled=true;m.textContent="Subiendo…";m.className="msg";
   try{const r=await fetch(API+"/admin/reporte",{method:"POST",headers:H(),body:fd});const d=await r.json();
-    if(r.ok){m.textContent=`Listo: corte ${d.corte} · ${d.conductores} choferes · ${d.viajes} viajes · ${d.en_proceso} en proceso de registro.`;m.className="msg ok";cargar()}
+    if(r.ok){m.textContent=`Listo: corte ${d.corte} · ${d.conductores} choferes · ${d.viajes} viajes · ${d.en_proceso} en proceso de registro.${d.pago!=null?` Pago de DiDi: $${Math.round(d.pago).toLocaleString("es-MX")} (semana del ${d.semana_pago}).`:""}${d.nota_pago?" ⚠️ "+d.nota_pago:""}${d.nota?" "+d.nota:""}`;m.className="msg ok";cargar()}
     else{m.textContent=d.detail||"Error al subir";m.className="msg err"}
   }catch(e){m.textContent="No hay conexión con el agente.";m.className="msg err"}
   $("subir").disabled=false;
@@ -815,7 +856,7 @@ const PINES={};
 const nom=n=>String(n||"").split(/\s+/).filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1).toLowerCase()).join(" ");
 function waLink(tel,nombre,pin){
   const t=`Hola ${nom(nombre).split(" ")[0]} 👋 Ya tienes tu perfil en Zona Este: ahí ves tus viajes de cada semana y cómo va el grupo.\n\nEntra aquí: https://didialiadotijuana.com/#cuenta\nCelular: ${tel}\nPIN: ${pin}\n\nNo compartas tu PIN con nadie. 🚗🧡`;
-  return "https://wa.me/52"+tel+"?text="+encodeURIComponent(t)}
+  return "https://wa.me/"+wan(tel)+"?text="+encodeURIComponent(t)}
 async function cargarCuentas(){
   const r=await fetch(API+"/admin/cuentas",{headers:H()});if(!r.ok){$("cBody").innerHTML=`<tr><td colspan="6" class="empty">No hay conexión con el agente.</td></tr>`;return}
   const d=await r.json(),l=d.conductores;
@@ -874,7 +915,7 @@ async function cargarDia(){
   const s=d.resumen;$("dRes").innerHTML=`<span><b>${s.viajes}</b> viajes</span><span><b>$${Number(s.ingreso||0).toLocaleString("es-MX",{maximumFractionDigits:0})}</b> en ganancias</span><span><b>${s.con_viajes}</b> de <b>${s.conductores}</b> choferes con viajes</span>`;
   $("dGrupos").innerHTML=Object.entries(d.grupos).map(([g,v],i)=>`<details class="gr"${i===0&&v.lista.length?" open":""}><summary>${ICO[g]} ${esc(v.titulo)}<span class="n${v.lista.length?"":" cero"}">${v.lista.length}</span></summary>
     <p class="ay">${AYUDA[g]}</p>${v.lista.map(x=>`<div class="it"><div class="q"><button class="nm" data-f="${esc(x.tel)}">${esc(nom(x.nombre))}</button><small>${esc(x.detalle)}${x.promo&&g!=="pocos"?" · 🎁 "+esc(x.promo):""}</small>${x.con_jesus?`<span class="ok">⏸ Gaxi en pausa (lo atiende Jesús)</span> <button class="l" data-re="${esc(x.tel)}" style="padding:3px 10px;font-size:12px">Reactivar Gaxi</button> `:""}<span class="ok" data-h="${esc(x.tel)}">${hace(x.contactado)}</span></div>
-    <div class="acc" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="wa" target="_blank" rel="noopener" data-c="${esc(x.tel)}" href="https://wa.me/52${esc(x.tel)}?text=${encodeURIComponent(msgDia(x))}">WhatsApp</a>${btnRsp(x.tel,x.nombre)}</div></div>`).join("")||`<p class="ay">Nadie en este grupo 🎉</p>`}</details>`).join("");
+    <div class="acc" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="wa" target="_blank" rel="noopener" data-c="${esc(x.tel)}" href="https://wa.me/${wan(x.tel)}?text=${encodeURIComponent(msgDia(x))}">WhatsApp</a>${btnRsp(x.tel,x.nombre)}</div></div>`).join("")||`<p class="ay">Nadie en este grupo 🎉</p>`}</details>`).join("");
 }
 $("dGrupos").onclick=async e=>{if(abrirFicha(e))return;const re=e.target.closest("button[data-re]");
   if(re){re.disabled=true;const r=await fetch(API+"/admin/reanudar/"+re.dataset.re,{method:"POST",headers:H()});const d=await r.json().catch(()=>({}));
@@ -937,12 +978,12 @@ function pintarRec(){
     if(p.desde)chips.push(`<span class="ch g">Interesado ${rHace(p.desde)}</span>`);
     if(p.validacion)chips.push(`<span class="chip ${p.validacion.resultado==="potencial"?"sigue":"no"}">${p.validacion.resultado==="potencial"?"✓ Potencial":"Sin potencial"} · ${esc(p.validacion.tipo_txt)}${p.validacion.dias?` (${p.validacion.dias} días sin conexión)`:""}</span>`);
     let acc;
-    if(p.toques>=max)acc=`<a class="tel" href="tel:+52${esc(p.tel)}">📞 Llámale</a>`;
+    if(p.toques>=max)acc=`<a class="tel" href="tel:+${wan(p.tel)}">📞 Llámale</a>`;
     else{const espera=!p.toca_hoy&&p.ultimo?Math.max(1,Math.ceil(RD.dias_entre_toques-(Date.now()/1000-p.ultimo)/86400)):0;
       acc=(espera?`<span class="sub" style="font-size:12.5px">Espera ${espera} día${espera===1?"":"s"}</span> `:"")+
-        (QUIEN==="zoe"&&!p.ventana&&!RD.plantilla_zoe?`<span class="chip pendiente" title="No le ha escrito a Gaxi en 24 h y Meta todavía no aprueba la plantilla">sin plantilla: mándalo tú</span> <a class="wa${espera?" ol":""}" target="_blank" rel="noopener" data-rt="${esc(p.tel)}" href="https://wa.me/52${esc(p.tel)}?text=${encodeURIComponent(rTexto(p,t))}">WhatsApp · mensaje ${t+1}</a>`
+        (QUIEN==="zoe"&&!p.ventana&&!RD.plantilla_zoe?`<span class="chip pendiente" title="No le ha escrito a Gaxi en 24 h y Meta todavía no aprueba la plantilla">sin plantilla: mándalo tú</span> <a class="wa${espera?" ol":""}" target="_blank" rel="noopener" data-rt="${esc(p.tel)}" href="https://wa.me/${wan(p.tel)}?text=${encodeURIComponent(rTexto(p,t))}">WhatsApp · mensaje ${t+1}</a>`
         :QUIEN==="zoe"?`<span class="chip ${p.ventana?"sigue":"pendiente"}" title="${p.ventana?"Escribió en las últimas 24 h: va tu texto":"No ha escrito en 24 h: va la plantilla de Meta"}">${p.ventana?"texto":"plantilla"}</span> <button class="sm${espera?" l":""}" data-zt="${esc(p.tel)}" data-ti="${t}">🤖 Mandar con Gaxi · mensaje ${t+1}</button>`
-        :`<a class="wa${espera?" ol":""}" target="_blank" rel="noopener" data-rt="${esc(p.tel)}" href="https://wa.me/52${esc(p.tel)}?text=${encodeURIComponent(rTexto(p,t))}">WhatsApp · mensaje ${t+1}</a>`)}
+        :`<a class="wa${espera?" ol":""}" target="_blank" rel="noopener" data-rt="${esc(p.tel)}" href="https://wa.me/${wan(p.tel)}?text=${encodeURIComponent(rTexto(p,t))}">WhatsApp · mensaje ${t+1}</a>`)}
     return `<div class="rp2"><div class="q"><button class="nm" data-f="${esc(p.tel)}">${esc(nom(p.nombre)||"(sin nombre)")}</button><small>${esc(p.detalle||"")}</small>${chips.join("")}</div>
       <div class="ac">${acc}${p.validacion?"":`<button class="l sm" data-val="${esc(p.tel)}" data-n="${esc(p.nombre||"")}">🔎 Validar</button>`}<button class="x" data-rsp="${esc(p.tel)}" data-n="${esc(p.nombre||"")}" data-pre="no" title="Anota el motivo y ya no se le vuelve a escribir">Ya no le interesa</button></div></div>`}).join("")||`<p class="ay" style="padding:0 18px 18px">Nadie en este grupo 🎉</p>`)}
 $("rGr").onclick=e=>{const b=e.target.closest("button[data-g]");if(!b)return;R_G=b.dataset.g;R_T=0;pintarRec()};
@@ -1005,7 +1046,7 @@ const G_TXT={listo:"Listo sin primer viaje",registro:"Registro a la mitad",recha
 function pintarPri(l,ia){
   $("pLista").innerHTML=l.length?l.map((x,i)=>`<div class="pr"><span class="k">${i+1}</span><div class="q"><button class="nm" data-f="${esc(x.tel)}">${esc(nom(x.nombre)||"(sin nombre)")}</button> <span class="v" title="Estimado de lo que está en juego">$${miles(x.valor)} en juego</span>
     <small>${esc(x.razon)}</small>${x.notas&&x.notas.length?`<small>📝 ${esc(x.notas[0])}</small>`:""}${x.contactado?`<span class="ok" style="font-size:12px">${hace(x.contactado)}</span>`:""}</div>
-    <div class="acc"><a class="wa" target="_blank" rel="noopener" data-pc="${esc(x.tel)}" href="https://wa.me/52${esc(x.tel)}?text=${encodeURIComponent(msgPri(x))}">WhatsApp${ia&&x.mensaje?" · mensaje IA":""}</a>${btnRsp(x.tel,x.nombre)}</div></div>`).join("")
+    <div class="acc"><a class="wa" target="_blank" rel="noopener" data-pc="${esc(x.tel)}" href="https://wa.me/${wan(x.tel)}?text=${encodeURIComponent(msgPri(x))}">WhatsApp${ia&&x.mensaje?" · mensaje IA":""}</a>${btnRsp(x.tel,x.nombre)}</div></div>`).join("")
     :`<p class="empty">Nadie pendiente con los datos de hoy 🎉</p>`}
 $("iaBtn").onclick=async()=>{const b=$("iaBtn");b.disabled=true;b.textContent="Pensando…";$("iaRes").innerHTML="";
   try{const r=await fetch(API+"/admin/control/ia",{method:"POST",headers:H()});const d=await r.json();
@@ -1023,7 +1064,7 @@ function pintarAlertas(){const a=CTL.alertas;
   $("aSem").textContent=a.semana?`Semana del ${fCorta(a.semana)} · ${a.dias} día${a.dias===1?"":"s"} con datos`:"";
   if(!a.semana){$("aLista").innerHTML=`<p class="empty">Sube el reporte de DiDi para ver las alertas.</p>`;return}
   const html=Object.keys(AL).filter(k=>a[k].length).map(k=>`<h4>${AL[k].t} <span class="sub">(${a[k].length})</span></h4><p class="sub">${AL[k].ay}</p>`+a[k].map(x=>`<div class="pr"><div class="q"><button class="nm" data-f="${esc(x.tel)}">${esc(nom(x.nombre)||x.tel)}</button><small>Semana pasada: ${x.antes} viajes · esta semana: ${x.ahora}</small></div>
-    <div class="acc"><a class="wa" target="_blank" rel="noopener" data-pc="${esc(x.tel)}" href="https://wa.me/52${esc(x.tel)}?text=${encodeURIComponent(AL[k].m(nom(x.nombre).split(" ")[0]||""))}">WhatsApp</a>${btnRsp(x.tel,x.nombre)}</div></div>`).join("")).join("");
+    <div class="acc"><a class="wa" target="_blank" rel="noopener" data-pc="${esc(x.tel)}" href="https://wa.me/${wan(x.tel)}?text=${encodeURIComponent(AL[k].m(nom(x.nombre).split(" ")[0]||""))}">WhatsApp</a>${btnRsp(x.tel,x.nombre)}</div></div>`).join("")).join("");
   $("aLista").innerHTML=html||`<p class="empty">Sin alertas esta semana 🎉${a.dias<3?" (con menos de 3 días de datos todavía no se comparan)":""}</p>`}
 $("aLista").onclick=$("pLista").onclick;
 // Comparativo semanal y reporte para DiDi
@@ -1094,7 +1135,7 @@ async function ficha(tel){$("fMd").hidden=false;$("fC").innerHTML=`<p class="emp
     <div id="fNotas">${f.notas.map(n=>`<div class="nt"><p>${esc(n.texto)}<small>${fecha(n.creado)}</small></p><button data-dn="${n.id}" title="Borrar nota">✕</button></div>`).join("")||""}</div>
     <textarea id="fNota" maxlength="500" placeholder="Ej. Carro en taller, regresa el lunes"></textarea>
     <div class="row" style="margin-top:8px"><button id="fGuardar" data-t="${esc(f.tel)}">Guardar nota</button>
-      <a class="wa" target="_blank" rel="noopener" data-pc="${esc(f.tel)}" href="https://wa.me/52${esc(f.tel)}?text=${encodeURIComponent(`Hola ${nom(f.nombre).split(" ")[0]||""} 👋 ${FIRMA} `)}">WhatsApp</a><a class="tel" href="tel:+52${esc(f.tel)}">📞 Llamar</a></div>
+      <a class="wa" target="_blank" rel="noopener" data-pc="${esc(f.tel)}" href="https://wa.me/${wan(f.tel)}?text=${encodeURIComponent(`Hola ${nom(f.nombre).split(" ")[0]||""} 👋 ${FIRMA} `)}">WhatsApp</a><a class="tel" href="tel:+${wan(f.tel)}">📞 Llamar</a></div>
     <h4>🔎 Validación con el chatbot de DiDi</h4>${(f.validaciones||[]).map(v=>`<div class="nt"><p><span class="chip ${v.resultado==="potencial"?"sigue":"no"}">${esc(v.resultado_txt)}</span> <b>${esc(v.tipo_txt)}</b>${v.dias_sin_conexion!=null?` · ${v.dias_sin_conexion} días sin conexión`:""}${v.producto?" · "+esc(v.producto):""}<small>${fecha(v.creado)}${v.check_txt?" · check "+v.check_tipo+": "+esc(v.check_txt):""}${v.respuesta_bot?" · «"+esc(v.respuesta_bot)+"»":""}</small></p></div>`).join("")||`<p class="sub">Todavía no lo validas.</p>`}
     <div class="row" style="margin-top:8px"><button class="l sm" data-val="${esc(f.tel)}" data-n="${esc(f.nombre||"")}">🔎 Anotar validación</button>${f.placa?`<span class="sub">Placa: <b>${esc(f.placa)}</b></span><button class="l sm" data-cp="check 3 ${esc(f.placa)}">📋 Copiar «check 3 ${esc(f.placa)}»</button>`:""}</div>
     <h4>📞 Respuestas y motivos</h4>${(f.respuestas||[]).map(x=>`<div class="nt"><p><span class="chip ${esc(x.interes)}">${esc(x.interes_txt)}</span> <b>${esc(x.motivo_txt)}</b>${x.texto?" · "+esc(x.texto):""}<small>${fecha(x.creado)} · ${esc(x.fuente==="zoe"?"🤖 Gaxi":x.fuente_txt)}</small></p></div>`).join("")||`<p class="sub">Sin respuestas anotadas.</p>`}
@@ -1199,7 +1240,7 @@ function pintarEspera(){const C=ES.cuenta||{},E=ES.estatus||{};
     .map(([k,t])=>`<button data-esf="${k}" class="${ES_F===k?"on":""}">${t}</button>`).join("");
   const filas=ES.lista.filter(f=>!ES_F||f.estatus===ES_F);let n=0;
   $("esBody").innerHTML=filas.map(f=>{if(f.estatus==="espera")n++;const tel=String(f.tel);
-    const wa=`https://wa.me/52${tel}?text=${encodeURIComponent("Hola "+(f.nombre||"").split(" ")[0]+", soy Jesús de DiDi Aliado Autorizado · Zona Este. Te escribo por la lista de espera de autos 🚗")}`;
+    const wa=`https://wa.me/${wan(tel)}?text=${encodeURIComponent("Hola "+(f.nombre||"").split(" ")[0]+", soy Jesús de DiDi Aliado Autorizado · Zona Este. Te escribo por la lista de espera de autos 🚗")}`;
     return `<tr><td>${f.estatus==="espera"?n:"–"}</td><td><b>${esc(f.nombre||"")}</b>${f.notas?`<br><small class="sub">${esc(f.notas)}</small>`:""}</td><td>${esc(tel)}</td>
     <td><code>${esc(f.curp||"")}</code> <button class="l sm" data-escopy="${esc(f.curp||"")}" title="Copiar CURP">📋</button></td><td>${esc(f.zona||"")}</td><td>${esc(f.transmision_txt||"")}</td><td>${esc(f.licencia_txt||"")}</td>
     <td>${fFecha(f.creado)}</td><td><select data-est="${esc(tel)}">${Object.keys(E).map(k=>`<option value="${k}"${k===f.estatus?" selected":""}>${esc(E[k])}</option>`).join("")}</select></td>
@@ -1286,7 +1327,7 @@ function pintarPuntos(){const d=PT;$("ptEmp").textContent="Cuentan desde "+d.emp
     <td>${f.alcanza_para.length?`<select data-ptsel="${esc(f.tel)}">${d.catalogo.filter(c=>c.puntos<=f.saldo).map(c=>`<option>${esc(c.premio)}</option>`).join("")}</select> <button class="sm" data-ptc="${esc(f.tel)}">Registrar canje</button>`:""}</td></tr>`).join("")
     ||`<tr><td colspan="5" class="empty">Todavía nadie tiene puntos. Empiezan a contar desde ${esc(d.empieza)}.</td></tr>`;
   $("ptCanjes").innerHTML=d.canjes.map(c=>`<tr><td>${fFecha(c.creado)}</td><td>${esc(nom(c.nombre||c.tel))}</td><td>${esc(c.premio)}</td><td>${miles(c.puntos)}</td><td><button class="l sm" data-ptdel="${c.id}" title="Borrar canje">🗑</button></td></tr>`).join("")||`<tr><td colspan="5" class="empty">Sin canjes todavía.</td></tr>`;
-  const a=d.anual;$("anAnio").textContent=a.anio;$("anSub").textContent=`✈️ ${a.premios.viajes}. ⚽ ${a.premios.semanas}. ${d.reglas.vender}`;
+  const a=d.anual;$("anAnio").textContent=a.anio;$("anSub").textContent=`🎯 Activos ${a.activos_mes?"en "+a.activos_mes:""}: ${a.activos||0} de ${a.meta_activos||100}. Se entregan ${a.condicion||"si cerramos el año con 100 activos"}. ✈️ ${a.premios.viajes}. ⚽ ${a.premios.semanas}. ${d.reglas.vender}`;
   const t=(l,k)=>l.map((f,i)=>`<tr><td>${i+1}.</td><td>${esc(nom(f.nombre))}</td><td><b>${miles(f[k])}</b> ${k==="viajes"?"viajes":"semanas"}</td></tr>`).join("")||`<tr><td class="empty">Sin viajes en ${a.anio} todavía.</td></tr>`;
   $("anViajes").innerHTML=t(a.por_viajes,"viajes");$("anSemanas").innerHTML=t(a.por_semanas,"semanas")}
 $("ptBody").onclick=async e=>{const b=e.target.closest("button[data-ptc]");if(!b)return;const tel=b.dataset.ptc,premio=document.querySelector(`select[data-ptsel="${tel}"]`).value;
@@ -1312,7 +1353,7 @@ function pintarPrem(){let et="";
     return hd+`<div class="pr"><div class="q"><button class="nm" data-f="${esc(c.tel)}">${esc(nom(c.nombre))}</button> <span class="ch">${PRM_ICO[c.dinamica.split(" (")[0]]||""} ${esc(c.dinamica)}</span>
       <small>Lleva ${miles(c.lleva)} de ${miles(c.meta)} viajes${c.faltan?` · le faltan <b style="color:var(--ink)">${miles(c.faltan)}</b>`:" · ✅ ya lo alcanzó"}${c.dias?` · quedan ${c.dias} días`:""} → ${esc(c.premio)}</small>
       <div class="bar" style="background:#F2F4F7;max-width:420px"><i style="width:${Math.max(2,c.pct*100)}%;background:${col}"></i></div></div>
-      ${c.no_recordar?`<span class="chip no">Ya no le interesa</span>`:QUIEN==="zoe"&&PREM.plantilla_zoe?`<button class="sm" data-zt="${esc(c.tel)}">🤖 Mandar con Gaxi</button>`:`<a class="wa" target="_blank" rel="noopener" data-pc="${esc(c.tel)}" href="https://wa.me/52${esc(c.tel)}?text=${encodeURIComponent(msgPremio(c))}">Recordarle su premio</a>`}</div>`}).join("")
+      ${c.no_recordar?`<span class="chip no">Ya no le interesa</span>`:QUIEN==="zoe"&&PREM.plantilla_zoe?`<button class="sm" data-zt="${esc(c.tel)}">🤖 Mandar con Gaxi</button>`:`<a class="wa" target="_blank" rel="noopener" data-pc="${esc(c.tel)}" href="https://wa.me/${wan(c.tel)}?text=${encodeURIComponent(msgPremio(c))}">Recordarle su premio</a>`}</div>`}).join("")
     ||`<p class="empty">${C.length?"Nadie en este filtro.":"Sube el reporte de DiDi para ver el avance de cada chofer."}</p>`}
 function msgPremio(c){const n=nom(c.nombre).split(" ")[0]||"";
   if(c.dinamica==="Bienvenida")return `Hola ${n} 👋 ${FIRMA} Llevas ${miles(c.lleva)} viajes desde tu alta 🚗 Te faltan ${miles(c.faltan)} en ${c.dias} días para tu premio de Bienvenida: ${c.premio} 🎁 ¿Te paso los retos de 4 horas de hoy?`;
@@ -1363,6 +1404,10 @@ $("cpLista").onclick=async e=>{if(abrirFicha(e))return;const b=e.target.closest(
   const r=await fetch(API+"/admin/ganadores/mayor",{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify({tel:f.tel,mes:CP.mes})}),j=await r.json().catch(()=>({}));
   $("cpMsg").textContent=r.ok?"✓ Guardado. Ya aparece en Ganadores como pendiente de entregar.":(j.detail||"No se pudo guardar.");$("cpMsg").className="msg "+(r.ok?"ok":"err");if(r.ok)verComp(CP.mes)};
 // ===== Ganadores =====
+$("gnReset").onclick=async()=>{if(!confirm("¿Borrar TODOS los premios ganados y los canjes registrados? No se puede deshacer."))return;
+  const c=prompt("Escribe BORRAR para confirmar");if(c===null)return;
+  const r=await fetch(API+"/admin/premios/reiniciar",{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify({confirmar:c})});const d=await r.json();
+  alert(r.ok?`Listo: se borraron ${d.premios_borrados} premios y ${d.canjes_borrados} canjes.`:(d.detail||"No se pudo borrar."));if(r.ok)verGan()};
 async function verGan(){const r=await fetch(API+"/admin/ganadores",{headers:H()});if(!r.ok){$("gnLista").innerHTML=`<p class="empty">No hay conexión con el agente.</p>`;return}GN=await r.json();pintarGan()}
 function msgGanaste(g){const n=nom(g.nombre).split(" ")[0]||"";return `Hola ${n} 👋 ${FIRMA} ¡Felicidades! 🎉 Ganaste tu ${g.dinamica} de ${g.nombre_mes} con ${miles(g.viajes)} viajes: ${g.premio} 🎁 ¿Cuándo puedes pasar por él?`}
 function pintarGan(){const A=GN.filas||[],P=A.filter(g=>g.estado==="pendiente"),E=A.filter(g=>g.estado==="entregado");
@@ -1372,7 +1417,7 @@ function pintarGan(){const A=GN.filas||[],P=A.filter(g=>g.estado==="pendiente"),
   $("gnLista").innerHTML=l.map(g=>{const n=l.filter(x=>x.etapa===g.etapa).length,hd=g.etapa!==et?`<div class="etg">${esc(g.etapa_nombre)}<small>${n} premio${n===1?"":"s"}</small></div>`:"";et=g.etapa;const [pn,pd]=String(g.premio).split(": ");
     return hd+`<div class="pr"><div class="q"><button class="nm" data-f="${esc(g.tel)}">${esc(nom(g.nombre))}</button> <span class="ch">${PRM_ICO[g.dinamica]||"🎁"} ${esc(g.dinamica)} · ${esc(g.nombre_mes)}</span>
       <small><b style="color:var(--ink)">${esc(pn)}</b>${pd?": "+esc(pd):""} · ${miles(g.viajes)} viajes${g.estado==="entregado"?` · ✅ entregado${g.entregado_en?" el "+new Date(g.entregado_en*1000).toLocaleDateString("es-MX"):""}${g.nota?" · "+esc(g.nota):""}`:""}</small></div>
-      <div class="gn-a">${g.estado==="pendiente"?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/52${esc(g.tel)}?text=${encodeURIComponent(msgGanaste(g))}">Avisarle que ganó</a><button class="sm" data-ge="${g.id}">✓ Marcar entregado</button>`:`<span class="chip sigue">Entregado</span><button class="sm" data-gp="${g.id}" style="background:#fff;color:#000;border:1px solid var(--ln)">Deshacer</button>`}</div></div>`}).join("")
+      <div class="gn-a">${g.estado==="pendiente"?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${wan(g.tel)}?text=${encodeURIComponent(msgGanaste(g))}">Avisarle que ganó</a><button class="sm" data-ge="${g.id}">✓ Marcar entregado</button>`:`<span class="chip sigue">Entregado</span><button class="sm" data-gp="${g.id}" style="background:#fff;color:#000;border:1px solid var(--ln)">Deshacer</button>`}</div></div>`}).join("")
     ||`<p class="empty">${A.length?"Nada en este filtro.":"Todavía no hay premios ganados. Aparecen al cerrar el mes con el reporte de DiDi."}</p>`}
 $("gnF").onclick=e=>{const b=e.target.closest("[data-gf]");if(!b)return;GN_F=b.dataset.gf;pintarGan()};
 $("gnLista").onclick=async e=>{if(abrirFicha(e))return;const b=e.target.closest("button[data-ge],button[data-gp]");if(!b)return;
@@ -1610,10 +1655,24 @@ const fSem=s=>{const [a,m,d]=s.split("-").map(Number),i=new Date(a,m-1,d),f=new 
 async function cargarPres(datos){
   let d=datos;if(!d){const r=await fetch(API+"/admin/presupuesto",{headers:H()});if(!r.ok){$("pMsg").textContent="No hay conexión con el agente.";$("pMsg").className="msg err";return}d=await r.json()}
   PRES=d;
+  const MS=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"],nMes=m=>MS[+m.slice(5,7)-1]+" "+m.slice(0,4);
+  const A=d.acumulado,cards=rep=>rep.map(x=>`<div><small>${esc(x.nombre)} · ${Math.round(x.porcentaje*100)}%</small><b>${$$(x.monto)}</b></div>`).join("");
+  if(A){$("acMesT").textContent=`Este mes · ${nMes(A.mes.mes)} · ${A.mes.semanas} semana${A.mes.semanas===1?"":"s"} pagada${A.mes.semanas===1?"":"s"}`;$("acMesTot").textContent=$$(A.mes.total);$("acMesRep").innerHTML=cards(A.mes.reparto);
+    $("acTotT").textContent=A.desde?`Desde que empezamos · semana del ${fSem(A.desde)} · ${A.semanas} semanas`:"Desde que empezamos";$("acTot").textContent=$$(A.total);$("acTotRep").innerHTML=cards(A.reparto);
+    $("acMeses").innerHTML=A.por_mes.map(r=>`<tr><td><b>${nMes(r.mes)}</b></td><td>${r.semanas}</td><td><b>${$$(r.total)}</b></td><td>${$$(r.partes.premios)}</td><td>${$$(r.partes.jesus)}</td><td>${$$(r.partes.socio)}</td><td>${$$(r.partes.publicidad)}</td></tr>`).join("")||`<tr><td colspan="7" class="empty">Todavía no hay pagos capturados.</td></tr>`}
+  if(A&&A.depositos){const meses=[...new Set(A.depositos.map(x=>x.mes))],sel=$("dpMes"),prev=sel.value;
+    sel.innerHTML=`<option value="">Todas las semanas</option>`+meses.map(m=>`<option value="${m}">${nMes(m)}</option>`).join("");
+    sel.value=prev&&(prev===""||meses.includes(prev))?prev:(meses.includes(A.mes.mes)?A.mes.mes:"");
+    const c2=n=>"$"+(Number(n)||0).toLocaleString("es-MX",{minimumFractionDigits:2,maximumFractionDigits:2});const pinta=()=>{const L=A.depositos.filter(x=>!sel.value||x.mes===sel.value),s=k=>L.reduce((a,x)=>a+(k?x.partes[k]:x.pago),0);
+      const como=x=>x.origen!=="Excel"?"Capturado a mano":[x.por_ganancias!=null?`${$$(x.por_ganancias)} por ganancias de choferes`:"",x.bono_nuevos?`${$$(x.bono_nuevos)} por ${x.nuevos||""} nuevo${x.nuevos===1?"":"s"}`:"",x.multiplicador&&x.multiplicador!==1?`× ${x.multiplicador}`:"",x.bono_extra?`<b>+ ${$$(x.bono_extra)} bono extra</b>`:""].filter(Boolean).join(" + ").replace("+ × ","× ").replace("+ <b>+ ","<b>+ ");
+      $("dpFilas").innerHTML=L.map(x=>`<tr><td><b>${fSem(x.semana)}</b></td><td><b>${c2(x.pago)}</b></td><td class="dp-c">${como(x)}</td><td>${$$(x.partes.premios)}</td><td>${$$(x.partes.jesus)}</td><td>${$$(x.partes.socio)}</td><td>${$$(x.partes.publicidad)}</td></tr>`).join("")
+        +(L.length?`<tr class="dp-tot"><td>Total · ${L.length} semana${L.length===1?"":"s"}</td><td>${c2(s())}</td><td></td><td>${$$(s("premios"))}</td><td>${$$(s("jesus"))}</td><td>${$$(s("socio"))}</td><td>${$$(s("publicidad"))}</td></tr>`:`<tr><td colspan="7" class="empty">Sin depósitos en este periodo.</td></tr>`)};
+    sel.onchange=pinta;pinta()}
+  verRevision();
   $("pSem").textContent="Semana del "+fSem(d.semana)+".";
   if(d.pago!=null&&document.activeElement!==$("pPago"))$("pPago").value=d.pago;
   $("pRep").innerHTML=d.reparto.map(x=>`<div><small>${esc(x.nombre)} · ${Math.round(x.porcentaje*100)}%</small><b>${d.pago!=null?$$(x.monto):"—"}</b></div>`).join("");
-  const dg=d.desglose;$("pDes").innerHTML=dg?`Cómo lo calculó DiDi: ${$$(dg.por_ganancias)} por las ganancias de los choferes + ${$$(dg.bono_nuevos)} por nuevos con primer viaje (${$$(dg.bono_por_conductor)} c/u), × ${dg.multiplicador} de multiplicador.`:"";
+  const dg=d.desglose;$("pDes").innerHTML=dg?`Cómo lo calculó DiDi: ${$$(dg.por_ganancias)} por las ganancias de los choferes + ${$$(dg.bono_nuevos)} por nuevos con primer viaje (${$$(dg.bono_por_conductor)} c/u), × ${dg.multiplicador} de multiplicador${dg.bono_extra?` + ${$$(dg.bono_extra)} de bono extra`:""}.`:"";
   $("pJesus").innerHTML=d.pago!=null?`A Jesús le quedan <b>${$$(d.jesus_neto_semana)}</b> esta semana después de gastos (${$$(d.gasto_mes)} al mes ÷ 4.33 semanas).`:"Escribe el pago de DiDi para ver el reparto.";
   const p=d.proyeccion,dif=d.diferencia_mes;
   $("pComp").innerHTML=`<div><small>Fondo de premios del mes (${d.fondo_estimado?"estimado con las últimas semanas pagadas":d.semanas_capturadas_mes+" semana"+(d.semanas_capturadas_mes===1?"":"s")+" pagada"+(d.semanas_capturadas_mes===1?"":"s")+", proyectado a 4.33"})</small><b>${$$(d.fondo_mes)}</b></div>
@@ -1623,7 +1682,7 @@ async function cargarPres(datos){
   $("pPrem").innerHTML=[["Puntos","⭐ Puntos (viajes)",`${inp("Valor del punto")}<br><small class="sub">pesos por punto</small>`],
     ["Constancia","📅 Constancia (100 puntos)",'<small class="sub">100 puntos × valor del punto</small>'],
     ["Bienvenida","🎉 Bienvenida",inp("Bienvenida")],
-    ["Premio mayor","🏆 Premio Mayor",`<b>${$$(p.premio_mayor_monto)}</b><br><small class="sub">según ${miles(p.viajes_equipo_proyectados)} viajes del equipo</small>`]]
+    ["Premio mayor","🏆 Premio Mayor",`<b>${$$(p.premio_mayor_monto)}</b><br><small class="sub">fijo, al primero en llegar a 750</small>`]]
     .map(([k,t,c])=>`<tr><td><b>${t}</b></td><td>${miles(p.ganados_ya[k]??0)}</td><td>${miles(p.premios[k]??0)}</td><td>${c}</td></tr>`).join("")
     +`<tr><td><b>🎆 Premios del año</b><br><small class="sub">apartado de cada mes</small></td><td>—</td><td>—</td><td>${inp("Premios del año (apartado al mes)")}</td></tr>`;
   $("pGastos").innerHTML=Object.entries(d.gastos).map(([k,v])=>`<label>${esc(k)}<input data-gasto="${esc(k)}" inputmode="decimal" value="${v||""}" placeholder="$ al mes"></label>`).join("");
@@ -1680,8 +1739,49 @@ $("erImp").onclick=()=>{const R=EMB&&EMB.rep;if(!R)return;const w=window.open(""
     <script>print()<\/script><\/body><\/html>`);w.document.close()};
 // ===== Agenda =====
 let AGE=null;
+async function verRevision(datos){let v=datos;if(!v){const r=await fetch(API+"/admin/presupuesto/revision",{headers:H()}).catch(()=>null);if(!r||!r.ok)return;v=await r.json()}
+  const n=v.avisos.length;$("rvRes").textContent=n?`· ${n} posible${n>1?"s":""} repetido${n>1?"s":""}`:"· sin repetidos ✓";
+  $("rvAvisos").innerHTML=v.avisos.map(a=>`<div class="rv-a">⚠️ ${esc(a)}</div>`).join("");if(n)$("rvBox").open=true;
+  const f=t=>t?new Date(t*1000).toLocaleDateString("es-MX",{day:"numeric",month:"short"}):"—";
+  $("rvPagos").innerHTML=v.pagos.slice().reverse().map(p=>`<tr><td><b>${fSem(p.semana)}</b></td><td>${$$(p.pago)}${p.bono_extra?`<br><small class="sub">incluye bono extra ${$$(p.bono_extra)}</small>`:""}</td><td>${esc(p.origen)}${p.archivo?`<br><small class="sub">${esc(p.archivo)}</small>`:""}</td><td>${f(p.subido)}</td><td>${p.sin_viajes?"—":miles(p.viajes_semana)+" · "+p.choferes+" choferes"}</td>
+    <td>${p.repetido_en.length?`<span class="rv-mal">Igual a ${p.repetido_en.map(fSem).join(", ")}</span>`:p.sin_viajes?`<span class="sub">Sin viajes esa semana</span>`:`<span class="rv-ok">✓ OK</span>`}</td>
+    <td><button class="emb-x" data-qp="${esc(p.semana)}">Quitar</button></td></tr>`).join("")||`<tr><td colspan="7" class="empty">Todavía no hay pagos.</td></tr>`;
+  $("rvViajes").innerHTML=v.viajes_repetidos.map(x=>`<div class="rv-a">Viajes de la semana del ${fSem(x.semana)} iguales a los del ${fSem(x.igual_a)} (${x.choferes} choferes). <button class="emb-x" data-qv="${esc(x.semana)}">Quitar viajes de la semana del ${fSem(x.semana)}</button></div>`).join("")}
+$("rvBox").onclick=async e=>{if(e.target.id==="rvReset"){if(!confirm("¿Borrar TODOS los pagos guardados? Los totales quedan en $0 hasta que vuelvas a subir los Excel «Cálculo Recompensa».")||prompt("Escribe BORRAR para confirmar")!=="BORRAR")return;
+    const r=await fetch(API+"/admin/presupuesto/reconteo",{method:"POST",headers:H()});if(r.ok){const d=await r.json();alert(`Listo: se borraron ${d.borrados} pagos. Ahora sube los Excel «Cálculo Recompensa» reales.`);await verRevision(d);cargarPres()}return}
+  const b=e.target.closest("[data-qp],[data-qv]");if(!b)return;const pago=!!b.dataset.qp,sem=b.dataset.qp||b.dataset.qv;
+  if(!confirm(pago?`¿Quitar el pago de la semana del ${fSem(sem)}? Ya no se sumará en los totales.`:`¿Quitar TODOS los viajes de la semana del ${fSem(sem)}? Después vuelve a subir el reporte correcto de esa semana.`))return;
+  const r=await fetch(API+`/admin/presupuesto/${pago?"pago":"viajes"}/${sem}`,{method:"DELETE",headers:H()});if(r.ok){await verRevision(await r.json());cargarPres()}};
+let CA=null,CA_T=null;
+const espera_=m=>m<60?`${m} min`:m<1440?`${Math.floor(m/60)} h ${m%60} min`:`${Math.floor(m/1440)} día${m>=2880?"s":""}`;
+async function verAuto(){clearTimeout(CA_T);const r=await fetch(API+"/admin/con-auto",{headers:H()}).catch(()=>null);
+  if(!r||!r.ok){$("caLista").innerHTML=`<p class="empty">No hay conexión con el agente.</p>`;return}CA=await r.json();pintarAuto();
+  CA_T=setTimeout(()=>{if(!$("vDia").hidden&&!$("app").hidden)verAuto()},60000)}
+function pintarAuto(){const d=CA,n=d.total_pendientes;$("caN").textContent=n;$("caN").className="ca-n"+(n?"":" cero");
+  $("caAct").textContent="Se actualiza cada minuto";
+  const msg=x=>x.tipo==="socio"?`Hola ${nom(x.nombre||"").split(" ")[0]||""} 👋 Soy Jesús, de DiDi Aliado Autorizado · Zona Este. Gaxi me contó que tienes autos y te interesa ser socio 🤝 ¿Te puedo llamar para platicarte cómo filtramos a los choferes y cómo cuidamos tus autos?`
+    :x.tipo==="filtro"?`Hola ${nom(x.nombre||"").split(" ")[0]||""} 👋 Soy Jesús, de DiDi Aliado Autorizado · Zona Este. Gaxi me contó que te interesa rentar un auto de nuestros socios y que cumples los requisitos 🔑 ¿Te puedo llamar para agendar que vengas a la oficina con tus papeles?`
+    :`Hola ${nom(x.nombre||"").split(" ")[0]||""} 👋 Soy Jesús, de DiDi Aliado Autorizado · Zona Este. Gaxi me pasó tus datos: vi que ya tienes auto 🚗 ¿Te puedo llamar ahorita para ayudarte con tu registro?`;
+  const fila=(x,hecho)=>`<div class="ca-p"><div><b>${esc(nom(x.nombre||"Sin nombre"))}</b> <small>· ${esc(x.zona||"")}</small> <span class="ch ${x.tipo==="auto"?"v":"o"}">${x.tipo==="socio"?"🤝 Dueño de autos · quiere ser socio":x.tipo==="filtro"?"🔑 Sin auto · pasó el filtro":"🚗 Con auto"}</span><br>
+    ${x.socio_txt?`<small>${esc(x.socio_txt)}</small><br>`:""}${x.filtro_txt?`<small>${esc(x.filtro_txt)}</small><br>`:""}<small>${esc(x.notas||"")}${x.placa?" · Placa "+esc(x.placa):""}${x.mejor_hora?" · <b>Mejor hora: "+esc(x.mejor_hora)+"</b>":""}</small><br>
+    ${hecho?`<small class="ca-t ok">✓ Le llamaste${x.llamado_nota?": "+esc(x.llamado_nota):""}</small>`:`<small class="ca-t">⏱️ Esperando ${espera_(x.minutos_esperando)}</small>`}</div>
+    <div class="ca-ac">${hecho?`<button class="emb-x" data-cad="${esc(x.tel)}">Deshacer</button>`:`<a class="tel" href="tel:+${wan(x.tel)}">📞 Llamar</a><a class="wa" target="_blank" rel="noopener" href="https://wa.me/${wan(x.tel)}?text=${encodeURIComponent(msg(x))}">WhatsApp</a><button data-cal="${esc(x.tel)}">✓ Ya le llamé</button>`}<button class="emb-x" data-cae="${esc(x.tel)}" title="Quitar de la lista">🗑 Eliminar</button></div></div>`;
+  $("caLista").innerHTML=d.pendientes.map(x=>fila(x,false)).join("")||`<p class="empty">Nadie esperando llamada 🎉</p>`;
+  $("caHechosL").innerHTML=d.llamados.map(x=>fila(x,true)).join("")||`<p class="empty">Todavía no.</p>`}
+$("caBox").onclick=async e=>{if(e.target.id==="caReset"){
+    if(!confirm("¿Borrar TODAS las pláticas de WhatsApp guardadas y todos los prospectos? No se puede deshacer."))return;
+    const c=prompt("Escribe BORRAR para confirmar");if(c===null)return;
+    const r=await fetch(API+"/admin/reiniciar-prospectos",{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify({confirmar:c})});const d=await r.json();
+    alert(r.ok?"Listo, empezamos de cero:\n"+Object.entries(d.borrados).map(([k,v])=>`• ${k}: ${v}`).join("\n"):(d.detail||"No se pudo borrar."));if(r.ok)location.reload();return}
+const del=e.target.closest("[data-cae]");if(del){const x=[...CA.pendientes,...CA.llamados].find(y=>y.tel===del.dataset.cae);
+    if(!confirm(`¿Eliminar a ${x&&x.nombre?nom(x.nombre):"esta persona"} de los prospectos? Ya no aparecerá en «Llamar primero».`))return;
+    const r=await fetch(API+`/admin/con-auto/${del.dataset.cae}`,{method:"DELETE",headers:H()});if(r.ok){CA=await r.json();pintarAuto()}return}
+const l=e.target.closest("[data-cal]"),u=e.target.closest("[data-cad]");if(!l&&!u)return;
+  const tel=(l||u).dataset.cal||(l||u).dataset.cad;let nota="";if(l){nota=prompt("¿Qué te dijo? (opcional; ej. «viene el sábado a registrarse»)")??null;if(nota===null)return}
+  const r=await fetch(API+`/admin/con-auto/${tel}/llamado`,{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify(l?{nota}:{deshacer:true})});
+  if(r.ok){CA=await r.json();pintarAuto()}};
 let CO_P="semana",CO=null,ENC=null;
-async function verCom(){pedirGrupo(CO_P);const r=await fetch(API+"/admin/encuesta",{headers:H()});if(!r.ok){$("enRes").innerHTML=`<p class="empty">No hay conexión con el agente.</p>`;return}ENC=await r.json();pintarEnc()}
+async function verCom(){pedirGrupo(CO_P)}
 async function pedirGrupo(p){CO_P=p;document.querySelectorAll("#coPer button").forEach(b=>b.className=b.dataset.p===p?"":"l");
   const r=await fetch(API+"/admin/grupo/metricas?periodo="+p,{headers:H()});if(!r.ok){$("coTxt").value="No hay conexión con el agente.";return}
   CO=await r.json();$("coTxt").value=CO.hay_datos?CO.texto:(p==="dia"?"Todavía no hay reporte del día. Súbelo en Resumen y seguimiento.":"Todavía no hay reportes semanales. Súbelos en Resumen y seguimiento.")}
@@ -1689,22 +1789,13 @@ $("coPer").onclick=e=>{const b=e.target.closest("button[data-p]");if(b)pedirGrup
 $("coOtra").onclick=()=>{if(!CO?.hay_datos)return;const q=CO.preguntas_charla,act=q.find(x=>$("coTxt").value.includes(x));let n=q[Math.floor(Math.random()*q.length)];if(n===act)n=q[(q.indexOf(n)+1)%q.length];
   $("coTxt").value=act?$("coTxt").value.replace(act,n):$("coTxt").value+"\n\n💬 "+n};
 $("coCop").onclick=async()=>{await navigator.clipboard.writeText($("coTxt").value).catch(()=>{});$("coMsg").textContent="✓ Copiado. Pégalo en el grupo.";$("coMsg").className="msg ok";setTimeout(()=>$("coMsg").textContent="",4000)};
-$("enCop").onclick=async()=>{const t=`📋 *Encuesta Zona Este* 🧡\n\nQueremos saber cómo manejan y qué servicios les ayudarían: mecánico y contador de confianza, llantas, lavado, seguro… Con sus respuestas elegimos los próximos premios y apoyos.\n\nSon 2 minutos 👉 ${$("enLiga").value}\n\nNo pedimos CURP, INE ni datos de su cuenta de DiDi.`;
-  await navigator.clipboard.writeText(t).catch(()=>{});$("enMsg").textContent="✓ Copiada";$("enMsg").className="msg ok";setTimeout(()=>$("enMsg").textContent="",4000)};
-function pintarEnc(){const d=ENC;
-  $("enKpi").innerHTML=[["Respuestas",d.total],["Dejaron celular",d.con_celular],["Quieren recomendación",d.quieren_ayuda.length]].map(([t,v])=>`<div class="kpi"><small>${t}</small><b>${miles(v)}</b></div>`).join("");
-  $("enRes").innerHTML=d.total?d.preguntas.map(q=>{const mx=Math.max(1,...q.opciones.map(o=>o.n));return `<div class="en-q"><h4>${esc(q.titulo)} <small>· ${q.contestaron} contestaron${q.multi?" · hasta 3 opciones":""}</small></h4>${q.opciones.map(o=>`<div class="en-r"><span>${esc(o.opcion)}</span><div class="en-b"><i style="width:${o.n/mx*100}%"></i></div><b>${o.n}</b></div>`).join("")}</div>`}).join(""):`<p class="empty">Todavía no hay respuestas. Comparte la liga en el grupo.</p>`;
-  $("enAyuda").innerHTML=d.quieren_ayuda.map(x=>{const que=x.quiere==="Los dos"?"un mecánico y un contador":x.quiere==="Sí, mecánico"?"un mecánico":"un contador";
-    const t=`Hola ${nom(x.nombre||"").split(" ")[0]||""} 👋 Gracias por contestar la encuesta de Zona Este. Me pediste que te recomendara ${que} de confianza. Te paso los datos y el descuento que conseguimos para el equipo 🙌`;
-    return `<div class="en-p"><div><b>${esc(nom(x.nombre||"Sin nombre"))}</b> <span class="ch o">${esc(x.quiere)}</span>${x.es_conductor?"":" <span class=\"ch\">No está en el reporte</span>"}</div><a class="wa" target="_blank" rel="noopener" href="https://wa.me/52${esc(x.tel)}?text=${encodeURIComponent(t)}">WhatsApp</a></div>`}).join("")||`<p class="empty">Nadie lo ha pedido todavía.</p>`;
-  $("enCom").innerHTML=d.comentarios.map(c=>`<div class="en-c"><small>${esc(c.nombre)}</small><div>${esc(c.texto)}</div></div>`).join("")||`<p class="empty">Sin comentarios todavía.</p>`}
 async function verAge(){const r=await fetch(API+"/admin/agenda",{headers:H()});if(!r.ok){$("agLista").innerHTML=`<p class="empty">No hay conexión con el agente.</p>`;return}AGE=await r.json();pintarAge()}
 function pintarAge(){const d=AGE;if(!$("agDia").value)$("agDia").value=d.hoy;
   $("agKpi").innerHTML=[["Para hoy",d.para_hoy],["Vencidas",d.vencidas],["Pendientes",d.pendientes]].map(([t,v])=>`<div class="kpi"><small>${t}</small><b>${miles(v)}</b></div>`).join("");
   const C=d.citas,pend=C.filter(c=>!c.hecho),G=[["⚠️ Vencidas",pend.filter(c=>c.vencida)],["Hoy",pend.filter(c=>c.cuando_dia===d.hoy)],["Próximas",pend.filter(c=>c.cuando_dia>d.hoy)],["✓ Hechas (últimos 7 días)",C.filter(c=>c.hecho)]];
   const fecha=c=>{const [a,m,dd]=c.cuando_dia.split("-");return `${+dd}/${+m}`+(c.cuando.length>10?" · "+c.cuando.slice(11,16):"")};
   const card=c=>`<div class="ag-c ${c.vencida?"v":""} ${c.hecho?"h":""}"><div><b>${esc(c.nombre)}</b> <span class="ch">${esc(c.tipo_nombre)}</span> <span class="ch">${fecha(c)}</span>${c.nota?`<p>${esc(c.nota)}</p>`:""}</div>
-    <div class="row">${c.tel?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/52${esc(c.tel.slice(-10))}">WhatsApp</a>`:""}${c.hecho?`<button class="sm emb-x" data-agu="${c.id}">Deshacer</button>`:`<button class="sm" data-agh="${c.id}">✓ Hecho</button>`}<button class="sm emb-x" data-agb="${c.id}">Borrar</button></div></div>`;
+    <div class="row">${c.tel?`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${wan(c.tel)}">WhatsApp</a>`:""}${c.hecho?`<button class="sm emb-x" data-agu="${c.id}">Deshacer</button>`:`<button class="sm" data-agh="${c.id}">✓ Hecho</button>`}<button class="sm emb-x" data-agb="${c.id}">Borrar</button></div></div>`;
   $("agLista").innerHTML=G.filter(([,l])=>l.length).map(([t,l])=>`<div class="ag-g"><h4>${t}</h4>${l.map(card).join("")}</div>`).join("")||`<p class="empty">No hay citas. Agenda la primera arriba.</p>`}
 $("agAdd").onclick=async()=>{const n=$("agNom").value.trim(),dia=$("agDia").value;if(!n||!dia){$("agMsg").textContent="Pon nombre y fecha.";$("agMsg").className="msg err";return}
   const h=$("agHora").value,r=await fetch(API+"/admin/agenda",{method:"POST",headers:{...H(),"Content-Type":"application/json"},body:JSON.stringify({nombre:n,tel:$("agTel").value,cuando:dia+(h?"T"+h:""),tipo:$("agTipo").value,nota:$("agNota").value})});
@@ -1717,7 +1808,7 @@ $("agLista").onclick=async e=>{const b=e.target.closest("[data-agh],[data-agu],[
   if(r&&r.ok){AGE=await r.json();pintarAge()}};
 $("secs").onclick=e=>{const b=e.target.closest("button[data-s]");if(!b)return;[...$("secs").children].forEach(x=>x.classList.toggle("on",x===b));
   const v=b.dataset.s;$("vDia").hidden=v!=="dia";$("vPrem").hidden=v!=="prem";$("vSop").hidden=v!=="sop";$("vEmb").hidden=v!=="emb";$("vAge").hidden=v!=="age";$("vCom").hidden=v!=="com";$("vComp").hidden=v!=="comp";$("vGan").hidden=v!=="gan";$("vBono").hidden=v!=="bono";$("vResp").hidden=v!=="resp";$("vEspera").hidden=v!=="espera";$("vCuentas").hidden=v!=="cuentas";$("vFotos").hidden=v!=="fotos";$("vPres").hidden=v!=="pres";$("vRec").hidden=v!=="rec";
-  if(v==="cuentas")cargarCuentas();if(v==="dia"){cargarDia();cargarControl()}if(v==="pres")cargarPres();if(v==="rec")cargarRec();if(v==="prem"){verPrem();verPuntos()}if(v==="resp")verResp();if(v==="espera")verEspera();if(v==="bono")verBono();if(v==="comp")verComp();if(v==="gan")verGan();if(v==="sop")pintarSop();if(v==="emb")verEmb();if(v==="age")verAge();if(v==="com")verCom()};
+  if(v==="cuentas")cargarCuentas();if(v==="dia"){cargarDia();cargarControl();verAuto()}if(v==="pres")cargarPres();if(v==="rec")cargarRec();if(v==="prem"){verPrem();verPuntos()}if(v==="resp")verResp();if(v==="espera")verEspera();if(v==="bono")verBono();if(v==="comp")verComp();if(v==="gan")verGan();if(v==="sop")pintarSop();if(v==="emb")verEmb();if(v==="age")verAge();if(v==="com")verCom()};
 if(KEY)cargar();
 </script>
 </body>

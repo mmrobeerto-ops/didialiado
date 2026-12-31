@@ -1,51 +1,18 @@
-"""Comunidad: encuesta para los choferes y mensajes con las métricas del grupo.
+"""Comunidad: mensajes con las métricas del grupo de choferes.
 
-- La encuesta (docs/encuesta.html) pregunta cómo manejan, si tienen mecánico y contador de confianza
-  y qué servicios les ayudarían, para saber qué premios y apoyos ofrecer. Nombre y celular son opcionales.
 - Los mensajes del grupo comparan el día, la semana o el mes contra el periodo anterior y terminan con
   una pregunta para abrir la charla. Solo totales y nombre + inicial; nunca teléfonos.
 """
-import json
 import random
-import re
-import time
-from collections import Counter, defaultdict
+from collections import defaultdict
 
-from fastapi import APIRouter, Header, HTTPException, Request
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Header, HTTPException
 
 from . import db
 from .cuentas import mes_de_semana, nombre_mes
 from .equipo import _admin, nombre_corto
 
 router = APIRouter()
-
-# Opciones válidas de cada pregunta. Lo que no esté aquí se descarta.
-PREGUNTAS = {
-    "dias": ("¿Cuántos días a la semana manejas?", False, ["1 o 2", "3 o 4", "5 o 6", "Los 7"]),
-    "horario": ("¿En qué horario manejas?", True, ["Mañana", "Tarde", "Tarde-noche", "Noche / madrugada"]),
-    "mecanico": ("¿Tienes mecánico de confianza?", False, ["Sí", "No", "Tengo, pero me sale caro"]),
-    "contador": ("¿Tienes contador o alguien que te ayude con el SAT?", False, ["Sí", "No", "No sé si lo necesito"]),
-    "servicios": ("¿Qué servicios te ayudarían más?", True, [
-        "Afinación y servicio", "Llantas y alineación", "Lavado y detallado", "Contador y declaraciones SAT",
-        "Seguro de auto", "Refacciones con descuento", "Gasolina", "Consulta médica",
-        "Asesoría de tránsito o legal", "Apoyo para comprar o rentar auto"]),
-    "premio": ("¿Qué premio te motivaría más?", False, [
-        "Afinación o servicio pagado", "Llantas", "Lavado y detallado", "Vales de gasolina",
-        "Declaración del SAT pagada", "Accesorios para el auto", "Descuento en seguro"]),
-    "dificil": ("¿Qué es lo más difícil de manejar hoy?", True, [
-        "Pocos viajes", "Gasolina cara", "Inseguridad", "Tarifas bajas", "Cancelaciones",
-        "Mantenimiento del auto", "Impuestos y papeleo"]),
-    "ayuda": ("¿Quieres que te recomendemos uno de confianza con descuento?", False, [
-        "Sí, mecánico", "Sí, contador", "Los dos", "Por ahora no"]),
-}
-MAX_MULTI = 3
-
-ESQUEMA = """
-CREATE TABLE IF NOT EXISTS encuestas (id INTEGER PRIMARY KEY AUTOINCREMENT, tel TEXT, nombre TEXT,
-  respuestas TEXT NOT NULL, comentario TEXT, creado REAL);
-"""
-_ENVIOS: dict[str, list[float]] = defaultdict(list)  # freno por IP contra envíos repetidos
 
 PREGUNTAS_CHARLA = [
     "¿A qué hora les ha ido mejor esta semana? 🕐",
@@ -58,84 +25,7 @@ PREGUNTAS_CHARLA = [
 
 
 def iniciar():
-    with db.conexion() as con:
-        con.executescript(ESQUEMA)
-
-
-class Encuesta(BaseModel):
-    respuestas: dict[str, list[str] | str] = Field(default_factory=dict)
-    comentario: str = Field(default="", max_length=400)
-    nombre: str = Field(default="", max_length=60)
-    tel: str = Field(default="", max_length=16)
-
-
-def _limpiar(resp: dict) -> dict:
-    out = {}
-    for clave, (_, multi, opciones) in PREGUNTAS.items():
-        v = resp.get(clave)
-        vals = v if isinstance(v, list) else [v] if v else []
-        vals = [x for x in dict.fromkeys(vals) if x in opciones][: MAX_MULTI if multi else 1]
-        if vals:
-            out[clave] = vals
-    return out
-
-
-def _sin_datos_sensibles(texto: str) -> str:
-    texto = re.sub(r"\b[A-Z]{4}\d{6}[HM][A-Z]{5}[A-Z0-9]\d\b", "[CURP]", texto, flags=re.I)
-    texto = re.sub(r"\S+@\S+\.\S+", "[correo]", texto)
-    return re.sub(r"\d[\d\s-]{8,}\d", "[número]", texto).strip()
-
-
-@router.post("/api/encuesta")
-def responder(datos: Encuesta, request: Request):
-    ip = request.client.host if request.client else "?"
-    ahora = time.time()
-    _ENVIOS[ip] = [t for t in _ENVIOS[ip] if ahora - t < 3600]
-    if len(_ENVIOS[ip]) >= 5:
-        raise HTTPException(429, "Ya recibimos tus respuestas. ¡Gracias!")
-    resp = _limpiar(datos.respuestas)
-    if len(resp) < 3:
-        raise HTTPException(400, "Contesta al menos 3 preguntas")
-    tel = re.sub(r"\D", "", datos.tel)[-10:]
-    if tel and len(tel) != 10:
-        raise HTTPException(400, "El celular debe tener 10 dígitos")
-    nombre = re.sub(r"\s+", " ", datos.nombre).strip()[:60]
-    iniciar()
-    with db.conexion() as con:
-        if tel:  # una respuesta por celular: la nueva reemplaza la anterior
-            con.execute("DELETE FROM encuestas WHERE tel=?", (tel,))
-        con.execute("INSERT INTO encuestas(tel, nombre, respuestas, comentario, creado) VALUES (?,?,?,?,?)",
-                    (tel or None, nombre or None, json.dumps(resp, ensure_ascii=False),
-                     _sin_datos_sensibles(datos.comentario)[:400] or None, ahora))
-    _ENVIOS[ip].append(ahora)
-    return {"ok": True}
-
-
-@router.get("/admin/encuesta")
-def resultados(x_admin_key: str | None = Header(default=None)):
-    _admin(x_admin_key)
-    iniciar()
-    with db.conexion() as con:
-        filas = [dict(f) for f in con.execute("SELECT * FROM encuestas ORDER BY creado DESC")]
-        conductores = {f["tel"]: f["nombre"] for f in con.execute("SELECT tel, nombre FROM conductores")}
-    cuenta = {k: Counter() for k in PREGUNTAS}
-    for f in filas:
-        f["respuestas"] = json.loads(f["respuestas"])
-        for k, vals in f["respuestas"].items():
-            cuenta[k].update(vals)
-    preguntas = [{"clave": k, "titulo": t, "multi": m, "contestaron": sum(1 for f in filas if k in f["respuestas"]),
-                  "opciones": [{"opcion": o, "n": cuenta[k][o]} for o in sorted(ops, key=lambda o: -cuenta[k][o])]}
-                 for k, (t, m, ops) in PREGUNTAS.items()]
-    quieren = []
-    for f in filas:
-        a = (f["respuestas"].get("ayuda") or [""])[0]
-        if f["tel"] and a and a != "Por ahora no":
-            quieren.append({"tel": f["tel"], "nombre": f["nombre"] or conductores.get(f["tel"]) or "",
-                            "quiere": a, "es_conductor": f["tel"] in conductores, "creado": f["creado"]})
-    comentarios = [{"nombre": nombre_corto(f["nombre"]) if f["nombre"] else "Anónimo", "texto": f["comentario"],
-                    "creado": f["creado"]} for f in filas if f["comentario"]][:50]
-    return {"total": len(filas), "con_celular": sum(1 for f in filas if f["tel"]),
-            "preguntas": preguntas, "quieren_ayuda": quieren, "comentarios": comentarios}
+    """Ya no hay tablas propias: la encuesta se quitó."""
 
 
 # ---------- métricas para el grupo de choferes ----------

@@ -1,11 +1,11 @@
 """Competencia del mes, premios ganados y control de entregas (premios 2027).
 
-- Competencia: viajes de cada chofer en el mes (reporte oficial de DiDi), quién llegó primero a 900 (Premio Mayor)
+- Competencia: viajes de cada chofer en el mes (reporte oficial de DiDi), quién llegó primero a 750 (Premio Mayor)
   y cuánto le falta a cada quien.
-- Premios ganados: al cerrar cada mes se anota solo el Premio Mayor (el primero en llegar a 900; su monto depende
+- Premios ganados: al cerrar cada mes se anota solo el Premio Mayor (el primero en llegar a 750; su monto depende
   de los viajes del equipo) y, en cuanto alguien completa la Bienvenida, su lavado de regalo. Quedan "pendientes"
   hasta que el admin marca que ya se entregaron. Los puntos y la constancia se ven en la sección de puntos.
-- Si el reporte no deja claro quién llegó primero, el admin puede elegir al ganador entre los que llegaron a 900.
+- Si el reporte no deja claro quién llegó primero, el admin puede elegir al ganador entre los que llegaron a 750.
 """
 import time
 from collections import defaultdict
@@ -101,10 +101,29 @@ def calcular(con) -> list[dict]:
                         "etapa": H.etapa(cond[t]["alta"], _d1(mes))})
     for tel, c in cond.items():
         b = _bienvenida(c["alta"], semanas.get(tel, []), ult)
-        if b:
+        if b and b["mes"] >= P.INICIO_PUNTOS:  # los premios de 2026 ya se anotaron aparte
             out.append({"tel": tel, "nombre": c["nombre"], "mes": b["mes"], "dinamica": "Bienvenida",
                         "premio": "Bienvenida: " + P.REGALO.lower(), "viajes": b["viajes"], "etapa": "e1"})
     return out
+
+
+class Confirmacion(BaseModel):
+    confirmar: str = ""
+
+
+@router.post("/admin/premios/reiniciar")
+def reiniciar(datos: Confirmacion, x_admin_key: str | None = Header(default=None)):
+    """Empieza de cero con los premios: borra los premios ganados (pendientes y entregados) y los canjes de puntos.
+    No toca viajes ni conductores. Los premios nuevos se generan solos con la dinámica nueva."""
+    _admin(x_admin_key)
+    if datos.confirmar.strip().upper() != "BORRAR":
+        raise HTTPException(400, "Escribe BORRAR para confirmar.")
+    iniciar()
+    P.iniciar()
+    with db.conexion() as con:
+        g = con.execute("DELETE FROM premios_ganados").rowcount
+        k = con.execute("DELETE FROM canjes").rowcount
+    return {"ok": True, "premios_borrados": g, "canjes_borrados": k}
 
 
 def sincronizar() -> int:
@@ -215,7 +234,7 @@ class Mayor(BaseModel):
 
 @router.post("/admin/ganadores/mayor")
 def marcar_mayor(m: Mayor, x_admin_key: str | None = Header(default=None)):
-    """El admin elige al ganador del Premio Mayor entre los que llegaron a 900 (si el reporte no deja claro quién fue primero)."""
+    """El admin elige al ganador del Premio Mayor entre los que llegaron a 750 (si el reporte no deja claro quién fue primero)."""
     _admin(x_admin_key)
     c = competencia(m.mes)
     f = next((f for f in c["filas"] if f["tel"] == m.tel), None)

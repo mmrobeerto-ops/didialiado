@@ -15,8 +15,8 @@ ETAPAS = {
     "e3": {"nombre": "Etapa 3 · Veteranos", "meses": "mes 6 en adelante", "hasta_mes": None},
 }
 BIENVENIDA_VIAJES, BIENVENIDA_DIAS = 120, 30
-PREMIO_MAYOR_MIN = 900
-RECOMENDADO_VIAJES = 100
+PREMIO_MAYOR_MIN = 750
+RECOMENDADO_VIAJES, RECOMENDADO_DIAS = 50, 30  # el recomendado hace 50 viajes en su primer mes
 
 
 SCHEMAS = [
@@ -27,8 +27,30 @@ SCHEMAS = [
          "zona": {"type": "string", "description": "Tijuana (colonia si la dijo), Tecate o Rosarito"},
          "tiene_auto": {"type": "string", "enum": ["Sí", "No", "No sabe"]},
          "notas": {"type": "string", "description": "Datos útiles: modelo del auto, si ya manejó en otra app, cuenta inactiva, horario preferido"},
-         "placa": {"type": "string", "description": "Placa del auto, solo si la persona la dio (sirve para que Jesús valide su registro con DiDi)"}},
+         "placa": {"type": "string", "description": "Placa del auto, solo si la persona la dio (sirve para que Jesús valide su registro con DiDi)"},
+         "mejor_hora": {"type": "string", "description": "Si tiene auto: a qué hora prefiere que Jesús le llame (ej. 'hoy después de las 5', 'mañana en la mañana')"}},
          "required": ["nombre", "zona", "tiene_auto"]}},
+    {"name": "registrar_socio",
+     "description": "Úsala cuando un DUEÑO DE AUTOS quiere ser socio (rentar sus autos a nuestros choferes). Guarda sus datos y avisa a Jesús con prioridad; tú sigues contestando. Llámala en cuanto diga que tiene autos para rentar, aunque falten datos, y otra vez si te da más.",
+     "input_schema": {"type": "object", "properties": {
+         "nombre": {"type": "string"},
+         "autos": {"type": "string", "description": "Cuántos autos tiene para rentar"},
+         "modelos": {"type": "string", "description": "Modelos y años"},
+         "renta_semanal": {"type": "string", "description": "Cuánto cobra de renta por semana"},
+         "zona": {"type": "string"},
+         "problema": {"type": "string", "description": "Lo que le preocupa o el problema que ha tenido con choferes"},
+         "notas": {"type": "string"}}}},
+    {"name": "filtro_socio",
+     "description": "Guarda las respuestas del filtro para rentar un auto de nuestros socios (personas SIN auto). Úsala cuando ya te contestó las 6 preguntas. Si cumple, Jesús recibe un aviso de prioridad para llamarle; tú sigues contestando hasta que Jesús le escriba. Si no cumple, te dice qué le falta.",
+     "input_schema": {"type": "object", "properties": {
+         "licencia_2_anios": {"type": "string", "enum": ["si", "no", "no_sabe"], "description": "Licencia vigente de Tijuana con más de 2 años"},
+         "carta_antecedentes": {"type": "string", "enum": ["si", "puede_tramitar", "no"], "description": "Carta de no antecedentes penales"},
+         "deposito_6000": {"type": "string", "enum": ["si", "no", "no_sabe"], "description": "Puede dar $6,000 de entrada (renta y depósito)"},
+         "aval": {"type": "string", "enum": ["aval", "casa_propia", "ninguno"], "description": "Tiene aval; si no, casa propia con comprobante de domicilio"},
+         "visita_domicilio": {"type": "string", "enum": ["si", "no"], "description": "Acepta que vayamos a tomar foto de su domicilio y venir a la oficina en persona"},
+         "doping": {"type": "string", "enum": ["si", "no"], "description": "Acepta hacerse un doping si el socio lo pide"},
+         "notas": {"type": "string", "description": "Algo útil que haya dicho: cuándo podría juntar el depósito, si ya trabajó con autos rentados, etc."}},
+         "required": ["licencia_2_anios", "carta_antecedentes", "deposito_6000", "aval", "visita_domicilio", "doping"]}},
     {"name": "anotar_lista_espera",
      "description": "Anota a una persona SIN AUTO en la lista de espera para que Jesús le asigne un auto de nuestros socios. Úsala solo cuando ya tengas su nombre completo con apellidos, su CURP, su zona, qué transmisión maneja y si tiene licencia vigente. Si responde ok=false, pide solo el dato que falta.",
      "input_schema": {"type": "object", "properties": {
@@ -40,7 +62,7 @@ SCHEMAS = [
          "notas": {"type": "string", "description": "Horario o días en que puede manejar, experiencia en apps, lo que pregunte del auto"}},
          "required": ["nombre_completo", "curp", "zona", "transmision", "licencia"]}},
     {"name": "consultar_mis_viajes",
-     "description": "Consulta los viajes del mes, los puntos, lo que le alcanza, el siguiente premio, la constancia y la carrera a 900 de la persona que está escribiendo (según su número de WhatsApp). No recibe parámetros.",
+     "description": "Consulta los viajes del mes, los puntos, lo que le alcanza, el siguiente premio, la constancia y la carrera a 750 de la persona que está escribiendo (según su número de WhatsApp). No recibe parámetros.",
      "input_schema": {"type": "object", "properties": {}}},
     {"name": "liga_enviada",
      "description": "Anota que ya le mandaste a la persona la liga oficial de registro de DiDi.",
@@ -115,16 +137,17 @@ def dinamicas_de(et: str | None) -> list[str]:
     lista = []
     if et == "e1":
         lista.append(f"Bienvenida: {BIENVENIDA_VIAJES} viajes en tus primeros {BIENVENIDA_DIAS} días → {P.REGALO}")
-    lista.append(f"Puntos: 1 viaje = 1 punto (desde enero de 2027). Se cambian por: "
+    lista.append(f"Puntos: 1 viaje = 1 punto (desde {P.EMPIEZA}). Se cambian por: "
                  + "; ".join(f"{p} {n:,} puntos" for n, p, _ in P.CATALOGO)
                  + f". No caducan mientras sigas activo (se pierden con {P.VENCEN_DIAS} días sin viajes).")
     lista.append(f"Constancia: {P.CONSTANCIA_PUNTOS} puntos extra al mes si haces mínimo {P.CONSTANCIA_VIAJES} viajes en cada semana del mes")
-    lista.append(f"Premio Mayor del mes: el primero en llegar a {P.MAYOR_VIAJES} viajes gana de $1,000 a $3,000"
-                 f" en servicio para su auto ({P.MAYOR_SERVICIOS}); el monto sube según los viajes de todo el equipo en el mes "
-                 "($1,000 con menos de 15,000 viajes, $2,000 desde 15,000 y $3,000 desde 21,000)")
-    lista.append(f"Premios del año: al de más viajes del año, {P.ANUAL['viajes'].lower()}; al que estuvo activo más semanas, "
-                 f"{P.ANUAL['semanas'].lower()}")
-    lista.append(f"Recomienda y gana: {P.REGALO.lower()} cuando tu recomendado complete {RECOMENDADO_VIAJES} viajes")
+    lista.append(f"Premio Mayor del mes: el primero en llegar a {P.MAYOR_VIAJES} viajes gana ${P.monto_mayor(0):,} "
+                 f"en {P.MAYOR_SERVICIOS}")
+    lista.append(f"Premios finales del año: {P.ANUAL['viajes'][:1].lower() + P.ANUAL['viajes'][1:]} para quien haga más viajes en el año, y "
+                 f"{P.ANUAL['semanas'][:1].lower() + P.ANUAL['semanas'][1:]} para quien más semanas se conecte haciendo mínimo {P.CONSTANCIA_VIAJES} viajes; "
+                 f"{P.ANUAL_CONDICION}; {P.ANUAL_AVISO}")
+    lista.append(f"Recomienda y gana: {P.REFERIDO.lower()} cuando tu recomendado haga {RECOMENDADO_VIAJES} viajes "
+                 f"en sus primeros {RECOMENDADO_DIAS} días")
     lista.append(P.VENDER)
     return lista
 
@@ -155,13 +178,16 @@ def bienvenida(con, tel: str, alta: str | None, hoy: date | None = None) -> dict
             "premio": "Bienvenida: lavado completo de regalo"}
 
 
-def registrar_interesado(tel: str, nombre: str, zona: str, tiene_auto: str, notas: str = "", placa: str = "") -> dict:
+def registrar_interesado(tel: str, nombre: str, zona: str, tiene_auto: str, notas: str = "", placa: str = "",
+                         mejor_hora: str = "") -> dict:
     ahora = time.time()
     with db.conexion() as con:
         con.execute(
             """INSERT INTO interesados(tel,nombre,zona,tiene_auto,notas,creado,actualizado) VALUES (?,?,?,?,?,?,?)
                ON CONFLICT(tel) DO UPDATE SET nombre=excluded.nombre, zona=excluded.zona, tiene_auto=excluded.tiene_auto,
-               notas=TRIM(COALESCE(interesados.notas,'') || ' ' || excluded.notas), actualizado=excluded.actualizado""",
+               notas=CASE WHEN excluded.notas='' OR INSTR(COALESCE(interesados.notas,''), excluded.notas)>0
+                          THEN interesados.notas ELSE TRIM(COALESCE(interesados.notas,'') || ' ' || excluded.notas) END,
+               actualizado=excluded.actualizado""",
             (tel, nombre, zona, tiene_auto, notas, ahora, ahora))
     placa = "".join(c for c in (placa or "").upper() if c.isalnum())[:10]
     if placa:
@@ -169,7 +195,29 @@ def registrar_interesado(tel: str, nombre: str, zona: str, tiene_auto: str, nota
         validacion.iniciar()
         with db.conexion() as con:
             con.execute("UPDATE interesados SET placa=? WHERE tel=?", (placa, tel))
+    if tiene_auto == "Sí":
+        from . import con_auto
+        con_auto.iniciar()
+        hora = " ".join((mejor_hora or "").split())[:80]
+        if hora:
+            with db.conexion() as con:
+                con.execute("UPDATE interesados SET mejor_hora=? WHERE tel=?", (hora, tel))
+        con_auto.avisar(tel)
+        return {"ok": True, "mensaje": "Interesado con auto guardado y Jesús ya fue avisado para llamarle primero. "
+                "Dile que Jesús le va a llamar en breve para ayudarle con su registro"
+                + (" y que ya anotaste la hora que prefiere." if hora else " y pregúntale a qué hora le queda mejor la llamada; "
+                   "si te la dice, vuelve a usar registrar_interesado con mejor_hora.")}
     return {"ok": True, "mensaje": "Interesado guardado. Jesús lo verá en su panel."}
+
+
+def registrar_socio(tel, nombre="", notas="", **datos):
+    from . import filtro_socio as F
+    return F.registrar_dueno(tel, nombre, notas, **datos)
+
+
+def filtro_socio(tel: str, notas: str = "", **respuestas) -> dict:
+    from . import filtro_socio as F
+    return F.guardar(tel, respuestas, notas)
 
 
 def anotar_lista_espera(tel: str, nombre_completo: str, curp: str, zona: str, transmision: str, licencia: str = "si",
@@ -345,6 +393,8 @@ def registrar_motivo(tel: str, motivo: str, interes: str, resumen: str = "") -> 
 FUNCIONES = {
     "registrar_interesado": registrar_interesado,
     "anotar_lista_espera": anotar_lista_espera,
+    "filtro_socio": filtro_socio,
+    "registrar_socio": registrar_socio,
     "consultar_mis_viajes": consultar_mis_viajes,
     "liga_enviada": liga_enviada,
     "registro_llenado": registro_llenado,

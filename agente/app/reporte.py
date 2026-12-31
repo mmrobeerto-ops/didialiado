@@ -8,6 +8,7 @@ import sys
 from datetime import date, datetime, timedelta
 
 import openpyxl
+from fastapi import HTTPException
 
 from . import db
 from .cuentas import lunes_de
@@ -78,7 +79,7 @@ def _filas(ws):
         yield dict(zip(hdr, fila))
 
 
-PAGO = {"total": "ganancias totales", "bono_nuevos": "recompensa de nuevos conductores",
+PAGO = {"total_con_extra": "ganancias totales + bono extra", "total": "ganancias totales", "bono_nuevos": "recompensa de nuevos conductores",
         "por_ganancias": "% de ganancias como recompensas", "multiplicador": "multiplicador correspondiente",
         "bono_por_conductor": "bono por conductor adquirido"}
 
@@ -109,6 +110,10 @@ def leer(path: str, nombre_archivo: str = "") -> dict:
             for i, c in enumerate(fila):
                 if isinstance(c, str) and "data hasta" in c.lower() and i + 1 < len(fila):
                     corte = _fecha(fila[i + 1])
+                elif isinstance(c, str) and "lunes de la semana" in c.lower() and i + 1 < len(fila) and not corte:
+                    # «Cálculo Recompensa»: trae el lunes siguiente a la semana pagada (W50 → lunes 14 dic),
+                    # que equivale a un «Data hasta» de esa semana cerrada
+                    corte = _fecha(fila[i + 1])
             vals = [c for c in fila if c is not None and str(c).strip() != ""]
             if len(vals) >= 3 and isinstance(vals[0], str) and _es_num(vals[1]) and _es_num(vals[2]):
                 kpis.append({"nombre": vals[0].strip(), "actual": _num(vals[1]), "meta": _num(vals[2]),
@@ -117,9 +122,10 @@ def leer(path: str, nombre_archivo: str = "") -> dict:
                 kpis.append({"nombre": vals[0].strip(), "actual": _num(vals[1]), "meta": 1.0, "cumplimiento": _num(vals[1])})
             elif len(vals) == 2 and isinstance(vals[0], str) and _es_num(vals[1]):
                 etiqueta = vals[0].strip().lower()
-                for clave, texto in PAGO.items():
+                for clave, texto in PAGO.items():  # «Ganancias Totales + Bono extra» va antes que «Ganancias Totales»
                     if etiqueta.startswith(texto):
                         pago[clave] = _num(vals[1])
+                        break
     conductores = []
     for nombre_hoja, origen in (("Productividad", "Nuevo"), ("Recuperaci", "Recuperado")):
         ws = hoja(nombre_hoja)
@@ -152,18 +158,29 @@ def leer(path: str, nombre_archivo: str = "") -> dict:
                 proceso.append({"tel": t, "nombre": _nombre(r.get("nombre")), "estatus": str(_v(r.get("estatus")) or ""),
                                 "rol": str(_v(r.get("rol")) or ""), "docs": docs,
                                 "revision": str(_v(r.get("_revision")) or "")})
+    if "total_con_extra" in pago:  # bono extra de DiDi (por ejemplo, el del programa de 12 semanas)
+        semanal = pago.get("total", 0)
+        pago["total"] = pago.pop("total_con_extra")
+        pago["total_semanal"] = semanal
+        pago["bono_extra"] = round(pago["total"] - semanal, 2)
     if not corte and "total" in pago:
         # El cálculo de recompensa es de una semana cerrada (lunes a domingo): se ubica por la semana del archivo
         # (W48 en el nombre) o, si no, por el último viaje que trae
         lun = _lunes_semana(semana_archivo, conductores)
         corte = (lun + timedelta(days=7)).isoformat() if lun else None
+    sin_fecha = not corte
     return {"corte": corte or date.today().isoformat(), "conductores": conductores, "proceso": proceso, "kpis": kpis,
-            "pago": pago if "total" in pago else None}
+            "pago": pago if "total" in pago else None, "sin_fecha": sin_fecha}
 
 
 def importar(path: str, nombre_archivo: str = "") -> dict:
     db.iniciar()
     datos = leer(path, nombre_archivo)
+    if datos.get("sin_fecha"):
+        # Sin «Data hasta» ni semana en el nombre no se sabe de qué semana es: guardarlo con la fecha de hoy
+        # duplicaría viajes o pagos de otra semana si el archivo se sube días después.
+        raise HTTPException(400, "No pude saber de qué semana es este reporte: no trae «Data hasta» ni la semana en el "
+                                 "nombre. Renómbralo con la semana, por ejemplo «Reporte W51.xlsx», y vuelve a subirlo.")
     from . import bonos
     bonos.guardar_kpis(datos["corte"], datos.get("kpis", []), datos["conductores"])  # resumen de la semana para los bonos
     lun = lunes_de(datos["corte"])
@@ -202,11 +219,12 @@ def importar(path: str, nombre_archivo: str = "") -> dict:
         for c in datos["conductores"]:
             con.execute("UPDATE interesados SET estatus_didi=?, etapa='Conductor', actualizado=? WHERE tel=?", (c["estatus"], ahora, c["tel"]))
     from . import presupuesto, seguimiento
-    if datos.get("pago"):
-        presupuesto.guardar_pago(ini, datos["pago"])
+    repetido = presupuesto.guardar_pago(ini, datos["pago"], nombre_archivo) if datos.get("pago") else None
     if reciente:
         seguimiento.guardar(datos)
     extra = {"pago": round(datos["pago"]["total"], 2), "semana_pago": ini} if datos.get("pago") else {}
+    if repetido:
+        extra = {"nota_pago": f"Este pago ya estaba guardado en la semana del {repetido}: no se volvió a sumar."}
     if not reciente:
         extra["nota"] = "Reporte de una semana pasada: se guardaron sus viajes" + (" y el pago" if extra else "")
     return {**extra, "corte": datos["corte"], "conductores": len(datos["conductores"]), "en_proceso": len(datos["proceso"]),

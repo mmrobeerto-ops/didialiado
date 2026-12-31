@@ -33,7 +33,7 @@ REPARTO = [("premios", "Premios para choferes", 0.20), ("jesus", "Jesús (operac
 GASTOS = ["Renta de oficina", "Luz", "Agua", "Internet", "Volanteros", "Página web y mantenimiento"]
 GASTOS_BASE = {g: (3000 if g.startswith("Página") else 0) for g in GASTOS}  # el único fijo: la página, $3,000 al mes
 # Costos para proyectar el mes (se ajustan en el panel). El Premio Mayor sale de la escala de puntos.py.
-COSTOS = {"Bienvenida": 200, "Valor del punto": 0.33, "Premios del año (apartado al mes)": 600}
+COSTOS = {"Bienvenida": 150, "Valor del punto": 0.25, "Premios del año (apartado al mes)": 400}
 SEMANAS_MES = 4.33
 
 ESQUEMA = """
@@ -47,16 +47,110 @@ CREATE TABLE IF NOT EXISTS sin_avisos (tel TEXT PRIMARY KEY, creado REAL);
 def iniciar():
     with db.conexion() as con:
         con.executescript(ESQUEMA)
-        if "desglose" not in [c["name"] for c in con.execute("PRAGMA table_info(pagos)")]:
-            con.execute("ALTER TABLE pagos ADD COLUMN desglose TEXT")
+        cols = [c["name"] for c in con.execute("PRAGMA table_info(pagos)")]
+        for col in ("desglose", "archivo"):
+            if col not in cols:
+                con.execute(f"ALTER TABLE pagos ADD COLUMN {col} TEXT")
 
 
-def guardar_pago(semana: str, pago: dict) -> None:
-    """Pago de DiDi leído del "Cálculo Recompensa" (semana = lunes)."""
+def _huella(pago: dict) -> str:
+    return json.dumps({k: round(float(v), 2) for k, v in sorted(pago.items())})
+
+
+def guardar_pago(semana: str, pago: dict, archivo: str = "") -> str | None:
+    """Pago de DiDi leído del "Cálculo Recompensa" (semana = lunes). Si el mismo pago, con el mismo desglose, ya está
+    guardado en otra semana, no se duplica: devuelve esa semana."""
     iniciar()
     with db.conexion() as con:
-        con.execute("INSERT OR REPLACE INTO pagos(semana, pago, creado, desglose) VALUES (?,?,?,?)",
-                    (semana, round(pago["total"], 2), time.time(), json.dumps(pago)))
+        for f in con.execute("SELECT semana, desglose FROM pagos WHERE semana<>? AND desglose IS NOT NULL", (semana,)):
+            if _huella(json.loads(f["desglose"])) == _huella(pago):
+                return f["semana"]
+        con.execute("INSERT OR REPLACE INTO pagos(semana, pago, creado, desglose, archivo) VALUES (?,?,?,?,?)",
+                    (semana, round(pago["total"], 2), time.time(), json.dumps(pago), (archivo or "")[:120]))
+    return None
+
+
+_MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
+
+
+def _sem(lunes: str) -> str:
+    a, b = date.fromisoformat(lunes), date.fromisoformat(lunes) + timedelta(days=6)
+    return f"{a.day} {_MES[a.month - 1]} al {b.day} {_MES[b.month - 1]}"
+
+
+def revision(con) -> dict:
+    """Busca reportes repetidos: el mismo pago guardado en dos semanas y semanas con los mismos viajes por chofer."""
+    filas = [dict(f) for f in con.execute("SELECT semana, pago, creado, desglose, archivo FROM pagos ORDER BY semana")]
+    viajes = defaultdict(dict)
+    for f in con.execute("SELECT tel, corte, viajes FROM viajes_semana"):
+        viajes[lunes_de(f["corte"]).isoformat()][f["tel"]] = f["viajes"] or 0
+    pagos, avisos = [], []
+    for f in filas:
+        d = json.loads(f["desglose"]) if f["desglose"] else None
+        iguales = [g["semana"] for g in filas if g is not f and (
+            (d and g["desglose"] and _huella(d) == _huella(json.loads(g["desglose"])))
+            or (not (d and g["desglose"]) and g["pago"] == f["pago"] and f["pago"]))]
+        v = viajes.get(f["semana"], {})
+        p = {"semana": f["semana"], "pago": f["pago"], "bono_extra": (d or {}).get("bono_extra") or 0, "subido": f["creado"], "archivo": f["archivo"],
+             "origen": "Excel" if d else "A mano", "viajes_semana": sum(v.values()), "choferes": len(v),
+             "repetido_en": iguales, "sin_viajes": not v}
+        pagos.append(p)
+        if iguales and min(iguales) > f["semana"]:
+            avisos.append(f"El pago de la semana del {_sem(f['semana'])} (${f['pago']:,.0f}) es idéntico al de la semana del "
+                          f"{', '.join(map(_sem, iguales))}: "
+                          "probablemente es el mismo Excel guardado dos veces. Quita el que no corresponde.")
+    sem = sorted(viajes)
+    viajes_rep = []
+    for a, b in zip(sem, sem[1:]):
+        va, vb = viajes[a], viajes[b]
+        comunes = [t for t in va if t in vb and va[t] > 0]
+        if len(comunes) >= 3 and sum(va[t] == vb[t] for t in comunes) >= 0.9 * len(comunes):
+            viajes_rep.append({"semana": b, "igual_a": a, "choferes": len(comunes), "viajes": sum(vb.values())})
+            avisos.append(f"Los viajes de la semana del {_sem(b)} son casi idénticos a los del {_sem(a)} ({len(comunes)} choferes con el mismo "
+                          "número): parece el mismo reporte subido en otra semana.")
+    dup = {x for p in pagos for x in p["repetido_en"] if x > p["semana"]}
+    return {"pagos": pagos, "viajes_repetidos": viajes_rep, "avisos": avisos,
+            "total_sin_repetidos": round(sum(p["pago"] or 0 for p in pagos if p["semana"] not in dup), 2)}
+
+
+@router.get("/admin/presupuesto/revision")
+def ver_revision(x_admin_key: str | None = Header(default=None)):
+    _admin(x_admin_key)
+    iniciar()
+    with db.conexion() as con:
+        return revision(con)
+
+
+@router.delete("/admin/presupuesto/pago/{semana}")
+def quitar_pago(semana: str, x_admin_key: str | None = Header(default=None)):
+    _admin(x_admin_key)
+    iniciar()
+    with db.conexion() as con:
+        con.execute("DELETE FROM pagos WHERE semana=?", (semana[:10],))
+        return revision(con)
+
+
+@router.post("/admin/presupuesto/reconteo")
+def reconteo(x_admin_key: str | None = Header(default=None)):
+    """Borra todos los pagos guardados para volver a contar desde cero con los Excel «Cálculo Recompensa» reales.
+    No toca viajes, choferes ni premios."""
+    _admin(x_admin_key)
+    iniciar()
+    with db.conexion() as con:
+        n = con.execute("DELETE FROM pagos").rowcount
+        r = revision(con)
+    return {**r, "borrados": n}
+
+
+@router.delete("/admin/presupuesto/viajes/{semana}")
+def quitar_viajes(semana: str, x_admin_key: str | None = Header(default=None)):
+    """Quita los viajes de una semana subida por error (todos los choferes de esa semana)."""
+    _admin(x_admin_key)
+    iniciar()
+    lun = date.fromisoformat(semana[:10])
+    with db.conexion() as con:
+        con.execute("DELETE FROM viajes_semana WHERE corte>? AND corte<=?", (lun.isoformat(), (lun + timedelta(days=7)).isoformat()))
+        return revision(con)
 
 
 def _ajuste(con, clave: str, defecto: dict) -> dict:
@@ -65,6 +159,39 @@ def _ajuste(con, clave: str, defecto: dict) -> dict:
     if f:
         datos.update({k: v for k, v in json.loads(f["valor"]).items() if k in defecto})
     return datos
+
+
+def _mes_de_pago(semana: str) -> str:
+    """Mes al que se cuenta el pago de una semana: el de su jueves (igual que el mes de DiDi)."""
+    return mes_de_semana((date.fromisoformat(semana) + timedelta(days=1)).isoformat())
+
+
+def acumulado(pagos: dict[str, float], mes: str, desgloses: dict | None = None) -> dict:
+    """Lo generado desde el primer pago capturado y lo del mes, repartido en las 4 partes."""
+    rep = lambda total: [{"clave": k, "nombre": n, "porcentaje": p, "monto": round(total * p, 2)} for k, n, p in REPARTO]
+    por_mes: dict[str, list[float]] = defaultdict(list)
+    for s, p in sorted(pagos.items()):
+        por_mes[_mes_de_pago(s)].append(p or 0)
+    total = round(sum(p or 0 for p in pagos.values()), 2)
+    del_mes = por_mes.get(mes, [])
+    return {
+        "desde": min(pagos) if pagos else None, "hasta": max(pagos) if pagos else None, "semanas": len(pagos),
+        "total": total, "reparto": rep(total),
+        "mes": {"mes": mes, "semanas": len(del_mes), "total": round(sum(del_mes), 2), "reparto": rep(sum(del_mes))},
+        "depositos": [_deposito(s, p, (desgloses or {}).get(s)) for s, p in sorted(pagos.items(), reverse=True)],
+        "por_mes": [{"mes": m, "semanas": len(v), "total": round(sum(v), 2),
+                     "partes": {k: round(sum(v) * p, 2) for k, _, p in REPARTO}} for m, v in sorted(por_mes.items(), reverse=True)]}
+
+
+def _deposito(semana: str, pago: float, d: dict | None) -> dict:
+    """Un depósito semanal de DiDi con su desglose y cómo se reparte."""
+    d = d or {}
+    return {"semana": semana, "mes": _mes_de_pago(semana), "pago": round(pago or 0, 2),
+            "por_ganancias": d.get("por_ganancias"), "bono_nuevos": d.get("bono_nuevos"),
+            "nuevos": round(d["bono_nuevos"] / d["bono_por_conductor"]) if d.get("bono_nuevos") and d.get("bono_por_conductor") else 0,
+            "multiplicador": d.get("multiplicador"), "bono_extra": d.get("bono_extra") or 0,
+            "origen": "Excel" if d else "A mano",
+            "partes": {k: round((pago or 0) * p, 2) for k, _, p in REPARTO}}
 
 
 # ---------- proyección de premios del mes ----------
@@ -143,6 +270,7 @@ def ver(x_admin_key: str | None = Header(default=None)):
     reparto = [{"clave": k, "nombre": n, "porcentaje": p, "monto": round((pago or 0) * p)} for k, n, p in REPARTO]
     return {"semana": semana, "mes": mes, "pago": pago, "reparto": reparto, "desglose": desgloses.get(semana),
             "historial": [{"semana": s, "pago": p} for s, p in pagos.items()][-8:],
+            "acumulado": acumulado(pagos, mes, desgloses),
             "gastos": gastos, "gasto_mes": gasto_mes,
             "jesus_neto_semana": round((pago or 0) * 0.50 - gasto_mes / SEMANAS_MES) if pago else None,
             "costos": costos, "proyeccion": proy,

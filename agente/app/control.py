@@ -351,13 +351,13 @@ def tabla_premios() -> list[dict]:
                "meta": f"Mínimo {P.CONSTANCIA_VIAJES} viajes en cada semana del mes", "premio": f"{P.CONSTANCIA_PUNTOS} puntos extra"},
               {"etapa": "Todos", "cuando": "cada mes", "dinamica": "Premio Mayor",
                "meta": f"El primero en llegar a {P.MAYOR_VIAJES} viajes",
-               "premio": f"$1,000 a $3,000 en {P.MAYOR_SERVICIOS} (según los viajes del equipo)"},
+               "premio": f"${P.monto_mayor(0):,} en {P.MAYOR_SERVICIOS}"},
               {"etapa": "Todos", "cuando": "cada año", "dinamica": "Premio del año · viajes",
                "meta": "El de más viajes del año", "premio": P.ANUAL["viajes"]},
               {"etapa": "Todos", "cuando": "cada año", "dinamica": "Premio del año · constancia",
-               "meta": "El que estuvo activo más semanas del año", "premio": P.ANUAL["semanas"]},
+               "meta": f"El que más semanas hizo mínimo {P.CONSTANCIA_VIAJES} viajes", "premio": P.ANUAL["semanas"]},
               {"etapa": "Todos", "cuando": "siempre", "dinamica": "Recomienda y gana",
-               "meta": f"Su recomendado completa {H.RECOMENDADO_VIAJES} viajes", "premio": P.REGALO}]
+               "meta": f"Su recomendado hace {H.RECOMENDADO_VIAJES} viajes en sus primeros {H.RECOMENDADO_DIAS} días", "premio": P.REFERIDO}]
     return filas
 
 
@@ -393,7 +393,7 @@ def premios() -> dict:
             choferes.append({**a, "tel": c["tel"], "nombre": c["nombre"], "no_recordar": c["tel"] in fuera})
     choferes.sort(key=lambda x: (-x["pct"], x["faltan"]))
     return {"tabla": tabla_premios(), "choferes": choferes, "plantilla_zoe": bool(plantillas.activa("avance")),
-            "reglas": "Desde el 1 de enero de 2027. 1 viaje completado = 1 punto (reporte oficial de DiDi). Los puntos no caducan "
+            "reglas": "Desde el 31 de diciembre de 2026. 1 viaje completado = 1 punto (reporte oficial de DiDi). Los puntos no caducan "
                       "mientras el conductor siga activo; se pierden con 60 días sin viajes. Los premios se pueden ceder o vender "
                       "si el conductor así lo decide. Todo se gana por mérito, nunca por sorteo."}
 

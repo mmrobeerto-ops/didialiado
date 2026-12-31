@@ -15,7 +15,7 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
 from . import asesor, agente, cuentas, db, equipo, reporte, whatsapp
-from . import bonos, buscar, control, ganadores, comunidad, espera, gestion, puntos, motivos, plantillas, validacion, presupuesto, recordatorios
+from . import bonos, buscar, con_auto, reinicio, control, ganadores, comunidad, espera, gestion, puntos, motivos, plantillas, validacion, presupuesto, recordatorios
 from . import seguimiento as seg_dia
 from .config import CFG
 
@@ -50,6 +50,8 @@ ganadores.iniciar()
 app.include_router(ganadores.router)
 app.include_router(gestion.router)
 app.include_router(comunidad.router)
+app.include_router(con_auto.router)
+app.include_router(reinicio.router)
 espera.iniciar()
 app.include_router(espera.router)
 puntos.iniciar()
@@ -273,6 +275,14 @@ def enviar_seguimiento(x_admin_key: str | None = Header(default=None)):
                 con.execute("UPDATE interesados SET recordatorios=recordatorios+1, ultimo_recordatorio=? WHERE tel=?", (time.time(), f["tel"]))
                 enviados += 1
     return {"enviados": enviados}
+
+
+@app.get("/admin/wa_numeros")
+def wa_numeros(x_admin_key: str | None = Header(default=None)):
+    """Números de WhatsApp de otros países (por ejemplo +1), para que los enlaces del panel marquen bien."""
+    _admin(x_admin_key)
+    with db.conexion() as con:
+        return {f["tel"]: f["wa"] for f in con.execute("SELECT tel, wa FROM wa_numeros")}
 
 
 @app.post("/admin/reanudar/{tel}")

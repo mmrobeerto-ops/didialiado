@@ -1,4 +1,4 @@
-"""Premios 2027: puntos canjeables, constancia, Premio Mayor al primero en llegar a 900 y premios del año."""
+"""Premios 2027: puntos canjeables, constancia, Premio Mayor al primero en llegar a 750 y premios del año."""
 import os
 import tempfile
 
@@ -24,6 +24,7 @@ HOY = date(2026, 12, 15)
 def datos(monkeypatch):
     """Datos de 2026, así que los puntos empiezan a contar en octubre para la prueba."""
     monkeypatch.setattr(puntos, "INICIO_PUNTOS", "2026-10")
+    monkeypatch.setattr(puntos, "INICIO_SEMANA", date(2026, 9, 28))
     puntos.iniciar()
     with db.conexion() as con:
         for t in ("viajes_semana", "conductores", "canjes"):
@@ -33,8 +34,8 @@ def datos(monkeypatch):
             con.execute("INSERT INTO conductores(tel,nombre,alta) VALUES (?,?,?)", (tel, nom, alta))
         filas = [  # noviembre: 4 semanas (cortes del domingo 8, 15, 22 y 29)
             ("6645550001", "2026-11-08", 300), ("6645550001", "2026-11-15", 300), ("6645550001", "2026-11-22", 320),
-            ("6645550001", "2026-11-29", 100),  # Ana: 1,020 → llega a 900 la semana del 22
-            ("6645550002", "2026-11-08", 450), ("6645550002", "2026-11-15", 460),  # Beto: llega a 900 la semana del 15 (primero)
+            ("6645550001", "2026-11-29", 100),  # Ana: 1,020 → llega a 750 la semana del 22
+            ("6645550002", "2026-11-08", 450), ("6645550002", "2026-11-15", 460),  # Beto: llega a 750 la semana del 15 (primero)
             ("6645550003", "2026-11-08", 20), ("6645550003", "2026-11-15", 16), ("6645550003", "2026-11-22", 15),
             ("6645550003", "2026-11-29", 30),  # Caro: medio tiempo, constancia cumplida (15+ cada semana)
             ("6645550003", "2026-09-13", 500),  # septiembre: antes del inicio, no suma puntos
@@ -52,11 +53,11 @@ def test_puntos_constancia_y_saldo(datos):
         beto = puntos.estado(con, "6645550002", HOY)
     # Caro: 81 viajes (sep no cuenta) + 100 de constancia de noviembre; diciembre (10) aún no cierra
     assert caro["viajes_que_suman"] == 91 and caro["meses_constancia"] == ["2026-11"] and caro["saldo"] == 191
-    assert caro["siguiente"] == {"premio": "Lavado completo", "puntos": 600, "faltan": 409}
+    assert caro["siguiente"] == {"premio": "Lavado de auto", "puntos": 600, "faltan": 409}
     assert not caro["constancia_mes"]["va_bien"]  # 10 viajes en la semana de diciembre
     # Ana: 1,220 viajes; constancia de noviembre también (100+ cada semana) → 1,320
-    assert ana["saldo"] == 1320 and "Recarga de gas" in ana["alcanza_para"]
-    assert ana["siguiente"]["premio"] == "Cambio de aceite con filtro" and ana["siguiente"]["faltan"] == 1080
+    assert ana["saldo"] == 1320 and "Recarga de gas del aire acondicionado (tanque chico)" in ana["alcanza_para"]
+    assert ana["siguiente"]["premio"] == "Recarga de gas del aire acondicionado (tanque grande)" and ana["siguiente"]["faltan"] == 80
     # Beto faltó dos semanas de noviembre: sin constancia
     assert beto["saldo"] == 910 and beto["meses_constancia"] == []
 
@@ -71,39 +72,39 @@ def test_puntos_se_pierden_con_60_dias_sin_viajes(datos):
     assert e["vencidos"] and e["saldo"] == 0
 
 
-def test_premio_mayor_al_primero_en_llegar_a_900(datos):
+def test_premio_mayor_al_primero_en_llegar_a_750(datos):
     with db.conexion() as con:
         c = puntos.carrera_mayor(con, "2026-11")
     assert c["primero"] == "6645550002" and set(c["llegaron"]) == {"6645550001", "6645550002"}
-    assert c["viajes_equipo"] == 2011 and c["monto"] == 1000
-    assert puntos.monto_mayor(15000) == 2000 and puntos.monto_mayor(21000) == 3000 and puntos.monto_mayor(14999) == 1000
+    assert c["viajes_equipo"] == 2011 and c["monto"] == 3000
+    assert puntos.monto_mayor(0) == 3000 and puntos.monto_mayor(20000) == 3000  # premio fijo
     g = cli.get("/admin/ganadores", headers=ADM).json()
     mayor = [f for f in g["filas"] if f["dinamica"] == "Premio Mayor"]
-    assert [(f["nombre"], f["mes"]) for f in mayor] == [("BETO RUIZ", "2026-11")] and "$1,000" in mayor[0]["premio"]
+    assert [(f["nombre"], f["mes"]) for f in mayor] == [("BETO RUIZ", "2026-11")] and "$3,000" in mayor[0]["premio"]
 
 
 def test_canjes_desde_el_panel(datos):
     assert cli.get("/admin/puntos").status_code == 401
     d = cli.get("/admin/puntos", headers=ADM).json()
-    assert [c["puntos"] for c in d["catalogo"]] == [600, 900, 900, 2400, 2700, 3000, 6000, 9000]
+    assert [c["puntos"] for c in d["catalogo"]] == [600, 800, 1000, 1200, 1300, 1400, 2000]
     ana = next(f for f in d["filas"] if f["tel"] == "6645550001")
     assert ana["saldo"] == ana["viajes_que_suman"] + ana["puntos_constancia"]
-    r = cli.post("/admin/puntos/canje", json={"tel": "6645550003", "premio": "Lavado completo"}, headers=ADM)
+    r = cli.post("/admin/puntos/canje", json={"tel": "6645550003", "premio": "Lavado de auto"}, headers=ADM)
     assert r.status_code == 400 and "faltan" in r.json()["detail"].lower()
-    d = cli.post("/admin/puntos/canje", json={"tel": "6645550001", "premio": "Recarga de gas"}, headers=ADM).json()
+    d = cli.post("/admin/puntos/canje", json={"tel": "6645550001", "premio": "Recarga de gas del aire acondicionado (tanque chico)"}, headers=ADM).json()
     ana2 = next(f for f in d["filas"] if f["tel"] == "6645550001")
-    assert ana2["saldo"] == ana["saldo"] - 900 and d["canjes"][0]["premio"] == "Recarga de gas"
+    assert ana2["saldo"] == ana["saldo"] - 1000 and d["canjes"][0]["premio"] == "Recarga de gas del aire acondicionado (tanque chico)"
     d = cli.delete(f"/admin/puntos/canje/{d['canjes'][0]['id']}", headers=ADM).json()
     assert next(f for f in d["filas"] if f["tel"] == "6645550001")["saldo"] == ana["saldo"]
 
 
 def test_lo_que_ve_gaxi_y_los_avisos(datos):
     d = herramientas.consultar_mis_viajes("6645550003")
-    assert d["puntos"]["saldo"] == 191 and d["premio_mayor"]["meta"] == 900
+    assert d["puntos"]["saldo"] == 191 and d["premio_mayor"]["meta"] == 750
     assert any(x.startswith("Puntos: 1 viaje = 1 punto") for x in d["lo_que_puede_ganar"])
-    assert any("primero en llegar a 900" in x for x in d["lo_que_puede_ganar"])
+    assert any("primero en llegar a 750" in x for x in d["lo_que_puede_ganar"])
     assert not any("Bienvenida" in x for x in d["lo_que_puede_ganar"])  # ya no es nueva
-    assert presupuesto.variables_avance("6645550003") == ["Caro", "191 puntos", "409 puntos", "tu lavado completo"]
+    assert presupuesto.variables_avance("6645550003") == ["Caro", "191 puntos", "409 puntos", "tu lavado de auto"]
     assert any(x.startswith("Bienvenida: 120") for x in herramientas.dinamicas_de("e1"))
 
 
@@ -111,3 +112,14 @@ def test_etapa_por_antiguedad():
     e = herramientas.etapa
     assert e("2026-12-01", HOY) == "e1" and e("2026-09-15", HOY) == "e2" and e("2026-07-15", HOY) == "e3"
     assert e(None, HOY) is None and e("no-es-fecha", HOY) is None
+
+
+def test_premios_finales_con_meta_de_100_activos(datos):
+    with db.conexion() as con:
+        a = puntos.anual(con, "2026")
+    assert a["meta_activos"] == 100 and "100 conductores activos" in a["condicion"]
+    assert "vuelo redondo para 2" in a["premios"]["viajes"].lower() and "Liga MX" in a["premios"]["semanas"]
+    assert a["activos_mes"] == "2026-12" and a["activos"] == 2  # Ana y Caro tienen viajes en diciembre
+    assert [f["nombre"] for f in a["por_viajes"]][:1] == ["ANA LOPEZ"]
+    lista = herramientas.ejecutar("consultar_mis_viajes", "6645550001", {}).get("lo_que_puede_ganar", [])
+    assert any("vuelo redondo" in x and "Liga MX" in x and "100 conductores activos" in x and "un mes antes" in x for x in lista)

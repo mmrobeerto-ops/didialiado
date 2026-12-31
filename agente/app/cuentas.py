@@ -220,12 +220,12 @@ def podio():
                                    "foto": "/api/equipo/foto/" + f["foto"] if f["foto"] else None} for f in filas]}
 
 
-META_CARRERA = 900
+META_CARRERA = 750  # igual que puntos.MAYOR_VIAJES
 
 
 @router.get("/api/carrera")
 def carrera():
-    """Carrera del mes al Premio Mayor: el primero en llegar a 900 viajes en el mes.
+    """Carrera del mes al Premio Mayor: el primero en llegar a 750 viajes en el mes.
     Toma el mes del último reporte. Solo nombre + inicial, sin teléfonos, y respeta a quien se ocultó."""
     with db.conexion() as con:
         ult = con.execute("SELECT MAX(corte) AS c FROM viajes_semana").fetchone()["c"]
