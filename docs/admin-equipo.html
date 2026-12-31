@@ -1678,7 +1678,7 @@ async function cargarPres(datos){
   $("pPrem").innerHTML=[["Puntos","⭐ Puntos (viajes)",`${inp("Valor del punto")}<br><small class="sub">pesos por punto</small>`],
     ["Constancia","📅 Constancia (100 puntos)",'<small class="sub">100 puntos × valor del punto</small>'],
     ["Bienvenida","🎉 Bienvenida",inp("Bienvenida")],
-    ["Premio mayor","🏆 Premio Mayor",`<b>${$$(p.premio_mayor_monto)}</b><br><small class="sub">según ${miles(p.viajes_equipo_proyectados)} viajes del equipo</small>`]]
+    ["Premio mayor","🏆 Premio Mayor",`<b>${$$(p.premio_mayor_monto)}</b><br><small class="sub">fijo, al primero en llegar a 750</small>`]]
     .map(([k,t,c])=>`<tr><td><b>${t}</b></td><td>${miles(p.ganados_ya[k]??0)}</td><td>${miles(p.premios[k]??0)}</td><td>${c}</td></tr>`).join("")
     +`<tr><td><b>🎆 Premios del año</b><br><small class="sub">apartado de cada mes</small></td><td>—</td><td>—</td><td>${inp("Premios del año (apartado al mes)")}</td></tr>`;
   $("pGastos").innerHTML=Object.entries(d.gastos).map(([k,v])=>`<label>${esc(k)}<input data-gasto="${esc(k)}" inputmode="decimal" value="${v||""}" placeholder="$ al mes"></label>`).join("");

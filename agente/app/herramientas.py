@@ -15,7 +15,7 @@ ETAPAS = {
     "e3": {"nombre": "Etapa 3 · Veteranos", "meses": "mes 6 en adelante", "hasta_mes": None},
 }
 BIENVENIDA_VIAJES, BIENVENIDA_DIAS = 120, 30
-PREMIO_MAYOR_MIN = 900
+PREMIO_MAYOR_MIN = 750
 RECOMENDADO_VIAJES, RECOMENDADO_DIAS = 50, 30  # el recomendado hace 50 viajes en su primer mes
 
 
@@ -52,7 +52,7 @@ SCHEMAS = [
          "notas": {"type": "string", "description": "Horario o días en que puede manejar, experiencia en apps, lo que pregunte del auto"}},
          "required": ["nombre_completo", "curp", "zona", "transmision", "licencia"]}},
     {"name": "consultar_mis_viajes",
-     "description": "Consulta los viajes del mes, los puntos, lo que le alcanza, el siguiente premio, la constancia y la carrera a 900 de la persona que está escribiendo (según su número de WhatsApp). No recibe parámetros.",
+     "description": "Consulta los viajes del mes, los puntos, lo que le alcanza, el siguiente premio, la constancia y la carrera a 750 de la persona que está escribiendo (según su número de WhatsApp). No recibe parámetros.",
      "input_schema": {"type": "object", "properties": {}}},
     {"name": "liga_enviada",
      "description": "Anota que ya le mandaste a la persona la liga oficial de registro de DiDi.",
@@ -131,9 +131,8 @@ def dinamicas_de(et: str | None) -> list[str]:
                  + "; ".join(f"{p} {n:,} puntos" for n, p, _ in P.CATALOGO)
                  + f". No caducan mientras sigas activo (se pierden con {P.VENCEN_DIAS} días sin viajes).")
     lista.append(f"Constancia: {P.CONSTANCIA_PUNTOS} puntos extra al mes si haces mínimo {P.CONSTANCIA_VIAJES} viajes en cada semana del mes")
-    esc = ", ".join(f"${m:,} desde {d:,} viajes del equipo" if d else f"${m:,}" for d, m in reversed(P.MAYOR_ESCALA))
-    lista.append(f"Premio Mayor del mes: el primero en llegar a {P.MAYOR_VIAJES} viajes gana en {P.MAYOR_SERVICIOS} "
-                 f"({esc}); el monto sube según los viajes de todo el equipo en el mes")
+    lista.append(f"Premio Mayor del mes: el primero en llegar a {P.MAYOR_VIAJES} viajes gana ${P.monto_mayor(0):,} "
+                 f"en {P.MAYOR_SERVICIOS}")
     lista.append(f"Premios del año: al de más viajes del año y al que más semanas hizo mínimo {P.CONSTANCIA_VIAJES} viajes; "
                  "los premios se definen con lo que pidan los choferes")
     lista.append(f"Recomienda y gana: {P.REFERIDO.lower()} cuando tu recomendado haga {RECOMENDADO_VIAJES} viajes "

@@ -50,8 +50,8 @@ def test_reparto_y_gastos():
     p = d["proyeccion"]
     assert p["premios"]["Puntos"] == 775  # 50 viajes en 2 días → 775 al mes
     assert p["premios"]["Bienvenida"] == 1  # a ese ritmo llega a 120 en sus primeros 30 días
-    assert p["premios"]["Premio mayor"] == 0 and p["premio_mayor_monto"] == 2000  # 775 < 900
-    assert p["costo_mes"] == round(775 * 0.25 + 100 * 0.25 + 150 + 400)  # puntos + constancia + Bienvenida + apartado anual
+    assert p["premios"]["Premio mayor"] == 1 and p["premio_mayor_monto"] == 3000  # 775 ≥ 750
+    assert p["costo_mes"] == round(775 * 0.25 + 100 * 0.25 + 150 + 3000 + 400)  # puntos + constancia + Bienvenida + Premio Mayor + apartado anual
 
 def test_avances_y_baja(monkeypatch):
     preparar()
