@@ -501,9 +501,9 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
         <details style="margin-top:10px"><summary><b>Últimos canjes</b></summary><div class="tw"><table><thead><tr><th>Fecha</th><th>Conductor</th><th>Premio</th><th>Puntos</th><th></th></tr></thead><tbody id="ptCanjes"></tbody></table></div></details>
       </div>
       <div class="box">
-        <b>🎆 Premios del año <span id="anAnio"></span></b>
+        <b>🎆 Premios finales <span id="anAnio"></span></b>
         <p class="sub" style="margin-top:4px" id="anSub"></p>
-        <div class="two"><div><b>✈️ Más viajes del año</b><div class="tw"><table><tbody id="anViajes"></tbody></table></div></div>
+        <div class="two"><div><b>✈️ Más viajes del año (viaje en avión para 2)</b><div class="tw"><table><tbody id="anViajes"></tbody></table></div></div>
         <div><b>⚽ Más semanas activas</b><div class="tw"><table><tbody id="anSemanas"></tbody></table></div></div></div>
       </div>
     </div>
@@ -1323,7 +1323,7 @@ function pintarPuntos(){const d=PT;$("ptEmp").textContent="Cuentan desde "+d.emp
     <td>${f.alcanza_para.length?`<select data-ptsel="${esc(f.tel)}">${d.catalogo.filter(c=>c.puntos<=f.saldo).map(c=>`<option>${esc(c.premio)}</option>`).join("")}</select> <button class="sm" data-ptc="${esc(f.tel)}">Registrar canje</button>`:""}</td></tr>`).join("")
     ||`<tr><td colspan="5" class="empty">Todavía nadie tiene puntos. Empiezan a contar desde ${esc(d.empieza)}.</td></tr>`;
   $("ptCanjes").innerHTML=d.canjes.map(c=>`<tr><td>${fFecha(c.creado)}</td><td>${esc(nom(c.nombre||c.tel))}</td><td>${esc(c.premio)}</td><td>${miles(c.puntos)}</td><td><button class="l sm" data-ptdel="${c.id}" title="Borrar canje">🗑</button></td></tr>`).join("")||`<tr><td colspan="5" class="empty">Sin canjes todavía.</td></tr>`;
-  const a=d.anual;$("anAnio").textContent=a.anio;$("anSub").textContent=`✈️ ${a.premios.viajes}. ⚽ ${a.premios.semanas}. ${d.reglas.vender}`;
+  const a=d.anual;$("anAnio").textContent=a.anio;$("anSub").textContent=`🎯 Activos ${a.activos_mes?"en "+a.activos_mes:""}: ${a.activos||0} de ${a.meta_activos||100}. Se entregan ${a.condicion||"si cerramos el año con 100 activos"}. ✈️ ${a.premios.viajes}. ⚽ ${a.premios.semanas}. ${d.reglas.vender}`;
   const t=(l,k)=>l.map((f,i)=>`<tr><td>${i+1}.</td><td>${esc(nom(f.nombre))}</td><td><b>${miles(f[k])}</b> ${k==="viajes"?"viajes":"semanas"}</td></tr>`).join("")||`<tr><td class="empty">Sin viajes en ${a.anio} todavía.</td></tr>`;
   $("anViajes").innerHTML=t(a.por_viajes,"viajes");$("anSemanas").innerHTML=t(a.por_semanas,"semanas")}
 $("ptBody").onclick=async e=>{const b=e.target.closest("button[data-ptc]");if(!b)return;const tel=b.dataset.ptc,premio=document.querySelector(`select[data-ptsel="${tel}"]`).value;

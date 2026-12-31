@@ -133,8 +133,8 @@ def dinamicas_de(et: str | None) -> list[str]:
     lista.append(f"Constancia: {P.CONSTANCIA_PUNTOS} puntos extra al mes si haces mínimo {P.CONSTANCIA_VIAJES} viajes en cada semana del mes")
     lista.append(f"Premio Mayor del mes: el primero en llegar a {P.MAYOR_VIAJES} viajes gana ${P.monto_mayor(0):,} "
                  f"en {P.MAYOR_SERVICIOS}")
-    lista.append(f"Premios del año: al de más viajes del año y al que más semanas hizo mínimo {P.CONSTANCIA_VIAJES} viajes; "
-                 "los premios se definen con lo que pidan los choferes")
+    lista.append(f"Premios finales del año: {P.ANUAL['viajes'].lower()} para quien haga más viajes en el año, y un segundo "
+                 f"premio para quien más semanas se conecte haciendo mínimo {P.CONSTANCIA_VIAJES} viajes; {P.ANUAL_CONDICION}")
     lista.append(f"Recomienda y gana: {P.REFERIDO.lower()} cuando tu recomendado haga {RECOMENDADO_VIAJES} viajes "
                  f"en sus primeros {RECOMENDADO_DIAS} días")
     lista.append(P.VENDER)

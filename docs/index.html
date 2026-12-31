@@ -1543,7 +1543,7 @@ section.alt{background:#E9E9E9}
   <p><b>Puntos:</b> cada viaje completado desde el 31 de diciembre de 2026 suma 1 punto. Se cambian por: lavado de auto 600, bono de gasolina de $200 800, recarga de gas del aire acondicionado tanque chico 1,000, cambio de aceite (mano de obra y filtro; tú traes el aceite) 1,200, filtro de aire con instalación 1,300, recarga de gas del aire acondicionado tanque grande 1,400 y bono de gasolina de $500 2,000. Los puntos no caducan mientras sigas activo; se pierden si pasas 60 días sin viajes. Si rentas el auto, el servicio se le hace al auto que manejas.</p>
   <p><b>Constancia:</b> 100 puntos extra al cerrar el mes si te conectaste e hiciste mínimo 15 viajes en cada semana del mes.</p>
   <p><b>Premio Mayor del mes:</b> 1 solo ganador al mes, el primero en llegar a 750 viajes completados según el reporte semanal. Si dos llegan en la misma semana, gana el que lleve más viajes. El premio es de $3,000 en servicios para tu auto o bonos de gasolina.</p>
-  <p><b>Premios del año 2027:</b> uno para el conductor con más viajes del año y otro para el que más semanas se conectó haciendo mínimo 15 viajes. Los premios los elegiremos con lo que nos pidan los conductores y los anunciaremos aquí.</p>
+  <p><b>Premios finales 2027:</b> se entregan solo si cerramos 2027 con 100 conductores activos (con al menos 1 viaje en diciembre de 2027 según el reporte oficial de DiDi). 1.er premio: un viaje en avión para 2 personas en 2028, a donde elija el ganador dentro de la República Mexicana, para quien haga más viajes en 2027; las fechas y la aerolínea se acuerdan con Zona Este. 2.º premio: para quien más semanas se conecte haciendo mínimo 15 viajes; lo anunciaremos aquí. Si la misma persona gana los dos, el 2.º pasa al siguiente lugar en semanas.</p>
   <p><b>Si rentas el auto de un socio:</b> el servicio que ganes se le hace al auto que manejas y el socio te descuenta de tu renta lo que vale. Por ejemplo, si el cambio de aceite vale $1,000, te descuenta $1,000.</p>
   <p><b>Bienvenida:</b> lavado de auto de regalo al hacer 120 viajes en tus primeros 30 días.</p>
   <p><b>Recomienda y gana:</b> bono de gasolina de $300 cuando tu recomendado haga 50 viajes en sus primeros 30 días. Tu recomendado debe decirnos quién lo recomendó.</p>
@@ -2078,15 +2078,15 @@ const TESTIMONIOS = [
 
 /* Etapas: solo describen la antigüedad con nosotros (los premios 2027 son para todos) */
 const ETAPAS={e1:{t:"Etapa 1 · Nuevos"},e2:{t:"Etapa 2 · Intermedios"},e3:{t:"Etapa 3 · Veteranos"}};
-const CATS={mes:{t:"Cada mes",d:"Suma puntos con cada viaje, gana la constancia y pelea el Premio Mayor."},anio:{t:"Premios del año",d:"Los dos premios grandes de 2027, para el más trabajador y el más constante."}};
+const CATS={mes:{t:"Cada mes",d:"Suma puntos con cada viaje, gana la constancia y pelea el Premio Mayor."},anio:{t:"Premios finales 2027",d:"Si cerramos el año con 100 activos: un viaje en avión para dos y un segundo premio para el más constante."}};
 const DINAMICAS=[
  {et:"mes",em:"⭐",premio:"Puntos",desc:"Cada viaje completado suma 1 punto. Cámbialos por servicios para tu auto o bonos de gasolina.",meta:"1 viaje = 1 punto",nivel:"Catálogo de puntos",nuevo:true},
  {et:"mes",em:"📅",premio:"Constancia",desc:"Haz mínimo 15 viajes en cada semana del mes.",meta:"15 por semana",nivel:"100 puntos extra",nuevo:true},
  {et:"mes",em:"🏆",premio:"Premio Mayor del mes",desc:"Para el primero en llegar a 750 viajes en el mes.",meta:"750 viajes",nivel:"$3,000"},
  {et:"mes",em:"🎉",premio:"Bienvenida",desc:"Si eres nuevo, haz 120 viajes en tus primeros 30 días.",meta:"120 viajes",nivel:"Lavado de auto"},
  {et:"mes",em:"📣",premio:"Recomienda y gana",desc:"Cuando tu recomendado haga 50 viajes en su primer mes.",meta:"Por recomendado",nivel:"$300 de gasolina"},
- {et:"anio",em:"🚀",premio:"Más viajes del año",desc:"Para el conductor que haga más viajes en 2027. El premio lo elegimos con lo que nos pidan.",meta:"1.er lugar en viajes",nivel:"Por anunciar",nuevo:true},
- {et:"anio",em:"📆",premio:"Más semanas conectado",desc:"Para el que más semanas se conecte haciendo mínimo 15 viajes. El premio lo elegimos con lo que nos pidan.",meta:"Semanas con 15+ viajes",nivel:"Por anunciar",nuevo:true}
+ {et:"anio",em:"✈️",premio:"Viaje en avión para dos",desc:"Para quien haga más viajes en 2027: viaje doble en 2028 a donde quieras dentro de México. Si cerramos el año con 100 activos.",meta:"1.er lugar en viajes",nivel:"Viaje doble",nuevo:true},
+ {et:"anio",em:"📆",premio:"Más semanas conectado",desc:"Segundo premio final para quien más semanas se conecte haciendo mínimo 15 viajes. Si cerramos el año con 100 activos.",meta:"Semanas con 15+ viajes",nivel:"Muy pronto",nuevo:true}
 ];
 function avatar(o, bg){
   const s=o.s,hc=o.h,c=o.c; let hair="";
