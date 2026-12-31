@@ -91,3 +91,19 @@ def test_filtro_socio_sin_auto(monkeypatch):
         assert r["cumple"] is False
     finally:
         object.__setattr__(config.CFG, "asesor_tel", antes)
+
+
+def test_dueno_de_autos_quiere_ser_socio():
+    """Un dueño de autos queda en «Llamar primero», Jesús recibe aviso y Gaxi NO se pausa."""
+    from app import db, herramientas, whatsapp
+    tel = "6647770001"
+    n = len(whatsapp.ENVIADOS)
+    r = herramientas.ejecutar("registrar_socio", tel, {"nombre": "Franco", "autos": "5", "modelos": "Versa 2019"})
+    assert r["ok"] and "no uses pasar_con_asesor" in r["mensaje"] and "renta semanal" in r["mensaje"]
+    assert not db.en_pausa(tel)
+    if herramientas.CFG.asesor_tel:
+        assert len(whatsapp.ENVIADOS) > n and "socio" in str(whatsapp.ENVIADOS[-1]).lower()
+    herramientas.ejecutar("registrar_socio", tel, {"renta_semanal": "$3,000"})
+    lista = cli.get("/admin/con-auto", headers=H).json()["pendientes"]
+    f = next(x for x in lista if x["tel"] == tel)
+    assert f["tipo"] == "socio" and "Autos: 5" in f["socio_txt"] and "$3,000" in f["socio_txt"] and "Versa" in f["socio_txt"]

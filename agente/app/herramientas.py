@@ -30,6 +30,16 @@ SCHEMAS = [
          "placa": {"type": "string", "description": "Placa del auto, solo si la persona la dio (sirve para que Jesús valide su registro con DiDi)"},
          "mejor_hora": {"type": "string", "description": "Si tiene auto: a qué hora prefiere que Jesús le llame (ej. 'hoy después de las 5', 'mañana en la mañana')"}},
          "required": ["nombre", "zona", "tiene_auto"]}},
+    {"name": "registrar_socio",
+     "description": "Úsala cuando un DUEÑO DE AUTOS quiere ser socio (rentar sus autos a nuestros choferes). Guarda sus datos y avisa a Jesús con prioridad; tú sigues contestando. Llámala en cuanto diga que tiene autos para rentar, aunque falten datos, y otra vez si te da más.",
+     "input_schema": {"type": "object", "properties": {
+         "nombre": {"type": "string"},
+         "autos": {"type": "string", "description": "Cuántos autos tiene para rentar"},
+         "modelos": {"type": "string", "description": "Modelos y años"},
+         "renta_semanal": {"type": "string", "description": "Cuánto cobra de renta por semana"},
+         "zona": {"type": "string"},
+         "problema": {"type": "string", "description": "Lo que le preocupa o el problema que ha tenido con choferes"},
+         "notas": {"type": "string"}}}},
     {"name": "filtro_socio",
      "description": "Guarda las respuestas del filtro para rentar un auto de nuestros socios (personas SIN auto). Úsala cuando ya te contestó las 6 preguntas. Si cumple, Jesús recibe un aviso de prioridad para llamarle; tú sigues contestando hasta que Jesús le escriba. Si no cumple, te dice qué le falta.",
      "input_schema": {"type": "object", "properties": {
@@ -198,6 +208,11 @@ def registrar_interesado(tel: str, nombre: str, zona: str, tiene_auto: str, nota
                 + (" y que ya anotaste la hora que prefiere." if hora else " y pregúntale a qué hora le queda mejor la llamada; "
                    "si te la dice, vuelve a usar registrar_interesado con mejor_hora.")}
     return {"ok": True, "mensaje": "Interesado guardado. Jesús lo verá en su panel."}
+
+
+def registrar_socio(tel, nombre="", notas="", **datos):
+    from . import filtro_socio as F
+    return F.registrar_dueno(tel, nombre, notas, **datos)
 
 
 def filtro_socio(tel: str, notas: str = "", **respuestas) -> dict:
@@ -379,6 +394,7 @@ FUNCIONES = {
     "registrar_interesado": registrar_interesado,
     "anotar_lista_espera": anotar_lista_espera,
     "filtro_socio": filtro_socio,
+    "registrar_socio": registrar_socio,
     "consultar_mis_viajes": consultar_mis_viajes,
     "liga_enviada": liga_enviada,
     "registro_llenado": registro_llenado,

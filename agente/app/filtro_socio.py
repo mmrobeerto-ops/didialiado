@@ -33,7 +33,7 @@ def iniciar():
     with db.conexion() as con:
         cols = {f["name"] for f in con.execute("PRAGMA table_info(interesados)")}
         for c, t in (("filtro", "TEXT"), ("filtro_ok", "INTEGER"), ("aviso_auto", "REAL"), ("llamado", "REAL"),
-                     ("llamado_nota", "TEXT"), ("mejor_hora", "TEXT")):
+                     ("llamado_nota", "TEXT"), ("mejor_hora", "TEXT"), ("socio_dueno", "TEXT")):
             if c not in cols:
                 con.execute(f"ALTER TABLE interesados ADD COLUMN {c} {t}")
 
@@ -76,6 +76,58 @@ def guardar(tel: str, respuestas: dict, notas: str = "") -> dict:
             "mensaje": "Todavía no cumple todo lo que piden los socios. Dile con amabilidad qué le falta: "
                        + "; ".join(faltan) + ". Si lo consigue, que te avise y vuelves a usar filtro_socio. "
                        "Puedes ofrecerle anotarse en la lista de espera; Jesús lo ve en su panel."}
+
+
+# ---------- Dueños de autos que quieren ser socios ----------
+DUENO = {"autos": "Autos", "modelos": "Modelos", "renta_semanal": "Renta semanal", "zona": "Zona",
+         "problema": "Lo que le preocupa"}
+
+
+def resumen_dueno(d: dict) -> str:
+    return " · ".join(f"{DUENO[k]}: {v}" for k, v in d.items() if k in DUENO and v)
+
+
+def registrar_dueno(tel: str, nombre: str = "", notas: str = "", **datos) -> dict:
+    """Dueño de autos que quiere ser socio: guarda sus datos y avisa a Jesús con prioridad (Gaxi sigue contestando)."""
+    iniciar()
+    d = {k: " ".join(str(datos.get(k) or "").split())[:120] for k in DUENO}
+    ahora = time.time()
+    with db.conexion() as con:
+        i = con.execute("SELECT * FROM interesados WHERE tel=?", (tel,)).fetchone()
+        if not i:
+            con.execute("INSERT INTO interesados(tel,creado,actualizado,origen,etapa) VALUES (?,?,?,?,?)",
+                        (tel, ahora, ahora, "Socio con autos", "Socio prospecto"))
+            i = con.execute("SELECT * FROM interesados WHERE tel=?", (tel,)).fetchone()
+        previo = json.loads(i["socio_dueno"]) if i["socio_dueno"] else {}
+        d = {k: d[k] or previo.get(k, "") for k in DUENO}
+        ya_avisado = bool(i["aviso_auto"])
+        nota = " ".join((notas or "").split())[:200]
+        con.execute("UPDATE interesados SET socio_dueno=?, nombre=COALESCE(NULLIF(?,''),nombre), "
+                    "zona=COALESCE(NULLIF(?,''),zona), etapa='Socio prospecto', "
+                    "notas=TRIM(COALESCE(notas,'') || CASE WHEN ?='' OR INSTR(COALESCE(notas,''), ?)>0 THEN '' ELSE ' ' || ? END), "
+                    "actualizado=?, aviso_auto=COALESCE(aviso_auto, ?) WHERE tel=?",
+                    (json.dumps(d, ensure_ascii=False), nombre.strip()[:80], d["zona"], nota, nota, nota, ahora, ahora, tel))
+        i = con.execute("SELECT * FROM interesados WHERE tel=?", (tel,)).fetchone()
+    avisado = False
+    if not ya_avisado and CFG.asesor_tel:
+        from .buscar import es_jesus
+        if not es_jesus(tel):
+            datos_t = " · ".join(x for x in [i["nombre"] or "", resumen_dueno(d)] if x)
+            from . import plantillas
+            plantilla = plantillas.activa("aviso_cliente")
+            avisado = bool(plantilla and whatsapp.enviar_plantilla(
+                CFG.asesor_tel, plantilla, [tel, f"🤝 PRIORIDAD: dueño de autos quiere ser socio · {datos_t}"[:500]]))
+            if not avisado:
+                avisado = whatsapp.enviar_texto(CFG.asesor_tel, "\n".join([
+                    "🤝 PRIORIDAD · Dueño de autos quiere ser socio", f"Cel: {tel}", datos_t, "",
+                    f"Llámale: tel:+{whatsapp.a_wa(tel)}", "Gaxi le sigue contestando hasta que tú le escribas.",
+                    "Cuando le llames, márcalo en el panel → Resumen → Llamar primero."]))
+    falta = [DUENO[k] for k in ("autos", "modelos", "renta_semanal") if not d[k]]
+    return {"ok": True, "avisado": avisado,
+            "mensaje": "Datos del socio guardados y Jesús avisado para llamarle. "
+                       + (f"Si se puede, pregúntale también: {', '.join(falta).lower()}. " if falta else "")
+                       + "Sigue contestando sus dudas sobre el programa de socios (cómo filtramos a los choferes, "
+                         "la revisión semanal y el descuento de premios en la renta); no uses pasar_con_asesor."}
 
 
 def _avisar(i, resp: dict) -> bool:
