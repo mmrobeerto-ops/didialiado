@@ -277,6 +277,14 @@ def enviar_seguimiento(x_admin_key: str | None = Header(default=None)):
     return {"enviados": enviados}
 
 
+@app.get("/admin/wa_numeros")
+def wa_numeros(x_admin_key: str | None = Header(default=None)):
+    """Números de WhatsApp de otros países (por ejemplo +1), para que los enlaces del panel marquen bien."""
+    _admin(x_admin_key)
+    with db.conexion() as con:
+        return {f["tel"]: f["wa"] for f in con.execute("SELECT tel, wa FROM wa_numeros")}
+
+
 @app.post("/admin/reanudar/{tel}")
 def reanudar(tel: str, tareas: BackgroundTasks, x_admin_key: str | None = Header(default=None)):
     """Vuelve a activar las respuestas automáticas en un chat."""

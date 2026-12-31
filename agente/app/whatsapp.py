@@ -19,8 +19,16 @@ def _url_y_headers():
 
 
 def a_wa(tel10: str) -> str:
-    """664... -> 52664... (formato internacional sin +)."""
+    """664... -> 52664... (formato internacional sin +). Si la persona escribió desde un número de otro
+    país (por ejemplo +1 de Estados Unidos), se usa su número completo guardado al recibir su mensaje."""
     d = "".join(ch for ch in tel10 if ch.isdigit())
+    if len(d) > 10 and not d.startswith("52"):
+        return d
+    if len(d) == 10:
+        from . import db
+        otro = db.wa_de(d)
+        if otro:
+            return otro
     return d if d.startswith("52") and len(d) >= 12 else "52" + d[-10:]
 
 
@@ -114,5 +122,8 @@ def eventos(payload: dict):
                 anuncio = (ref.get("headline") or ref.get("body") or "").strip() if ref else ""
                 if ref and not anuncio:
                     anuncio = f"anuncio {ref.get('source_id', '')}".strip()
+                if str(m.get("from", ""))[:2] != "52":
+                    from . import db
+                    db.guardar_wa(m.get("from", ""))
                 yield {"tipo": "mensaje", "id": m.get("id"), "tel": str(m.get("from", ""))[-10:],
                        "nombre": nombres.get(m.get("from"), ""), "texto": texto, "anuncio": anuncio[:120]}

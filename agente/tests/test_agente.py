@@ -312,3 +312,17 @@ def test_gaxi_solo_pide_curp_para_la_lista_de_espera():
     p = agente._sistema("6640000003", "")
     assert "## Lista de espera de autos" in p and "La CURP solo se pide para la lista de espera" in p
     assert any(s["name"] == "anotar_lista_espera" for s in agente.herramientas.SCHEMAS)
+
+
+def test_contesta_a_numero_de_estados_unidos():
+    """Quien escribe desde un número +1 (Estados Unidos) recibe la respuesta en su mismo número, no en +52."""
+    p = {"object": "whatsapp_business_account", "entry": [{"changes": [{"field": "messages", "value": {
+        "messaging_product": "whatsapp", "contacts": [{"wa_id": "15415317339", "profile": {"name": "Albert"}}],
+        "messages": [{"from": "15415317339", "id": "wamid.us1", "type": "text", "text": {"body": "Hola"},
+                      "referral": {"headline": "Maneja con DiDi en la Zona Este"}}]}}]}]}
+    n = len(whatsapp.ENVIADOS)
+    cli.post("/webhook", json=p)
+    assert len(whatsapp.ENVIADOS) > n and whatsapp.ENVIADOS[-1]["to"] == "15415317339"
+    assert whatsapp.a_wa("5415317339") == "15415317339" and whatsapp.a_wa("6641234567") == "526641234567"
+    r = cli.get("/admin/wa_numeros", headers={"x-admin-key": os.environ.get("ADMIN_KEY", "")})
+    assert r.status_code == 200 and r.json().get("5415317339") == "15415317339"
