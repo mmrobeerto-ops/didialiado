@@ -41,7 +41,7 @@ def test_competencia_y_ganadores_por_etapa():
     assert c["mes"] == "2026-12" and c["en_curso"]
     assert [(f["nombre"], f["viajes"], f["lugar"]) for f in c["filas"]] == [("CARO DIAZ", 980, 1), ("BETO RUIZ", 300, 2)]
     assert c["filas"][0]["mayor_calificado"] and c["filas"][0]["primero_900"] and c["filas"][1]["etapa"] == "e2"
-    assert c["filas"][1]["siguiente"] == {"nombre": "Premio Mayor", "meta": 900, "faltan": 600} and c["premio_mayor"] == 2000
+    assert c["filas"][1]["siguiente"] == {"nombre": "Premio Mayor", "meta": 750, "faltan": 450} and c["premio_mayor"] == 3000
     nov = cli.get("/admin/competencia?mes=2026-11", headers=ADM).json()
     ana = next(f for f in nov["filas"] if f["nombre"] == "ANA LOPEZ")
     assert ana["etapa"] == "e1" and not ana["mayor_calificado"]
@@ -65,7 +65,7 @@ def test_competencia_y_ganadores_por_etapa():
     pub = cli.get("/api/ganadores").json()["ganadores"]
     assert pub == [{"nombre": "Ana L.", "mes": "octubre 2026", "dinamica": "Bienvenida", "premio": "Bienvenida"}]
 
-    # Premio Mayor: solo a quien llegó a 900
+    # Premio Mayor: solo a quien llegó a 750
     assert cli.post("/admin/ganadores/mayor", json={"tel": "6640000002", "mes": "2026-12"}, headers=ADM).status_code == 400
     assert cli.post("/admin/ganadores/mayor", json={"tel": "6640000003", "mes": "2026-12"}, headers=ADM).status_code == 200
     c = cli.get("/admin/competencia", headers=ADM).json()

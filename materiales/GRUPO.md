@@ -40,7 +40,7 @@ Cierra con la pregunta que trae el mensaje; si no te gusta, toca *Otra pregunta*
 ## 4. Premios nuevos (31 de diciembre)
 
 > ¡Arrancamos con premios nuevos! 🎉 Desde hoy cada viaje completado te suma 1 punto. Cámbialos por lavado, bonos de gasolina de $200 y $500, cambio de aceite (tú traes el aceite), filtro de aire o recarga de gas del aire acondicionado.
-> 🏆 Cada mes, el primero en llegar a 900 viajes gana de $2,000 a $5,000 en servicios o gasolina.
+> 🏆 Cada mes, el primero en llegar a 750 viajes gana $3,000 en servicios o gasolina.
 > 📅 100 puntos extra al mes si haces mínimo 15 viajes cada semana.
 > 📣 Recomienda a alguien y te llevas $300 de gasolina cuando haga 50 viajes en su primer mes.
 > Pregúntale a Gaxi cuántos puntos llevas 👉 663 148 5878

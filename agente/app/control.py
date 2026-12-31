@@ -351,7 +351,7 @@ def tabla_premios() -> list[dict]:
                "meta": f"Mínimo {P.CONSTANCIA_VIAJES} viajes en cada semana del mes", "premio": f"{P.CONSTANCIA_PUNTOS} puntos extra"},
               {"etapa": "Todos", "cuando": "cada mes", "dinamica": "Premio Mayor",
                "meta": f"El primero en llegar a {P.MAYOR_VIAJES} viajes",
-               "premio": f"${P.MAYOR_ESCALA[-1][1]:,} a ${P.MAYOR_ESCALA[0][1]:,} en {P.MAYOR_SERVICIOS} (según los viajes del equipo)"},
+               "premio": f"${P.monto_mayor(0):,} en {P.MAYOR_SERVICIOS}"},
               {"etapa": "Todos", "cuando": "cada año", "dinamica": "Premio del año · viajes",
                "meta": "El de más viajes del año", "premio": P.ANUAL["viajes"]},
               {"etapa": "Todos", "cuando": "cada año", "dinamica": "Premio del año · constancia",

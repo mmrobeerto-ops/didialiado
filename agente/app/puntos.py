@@ -3,13 +3,14 @@
 Se pagan con el 20 % de lo que DiDi le paga al aliado. En diciembre de 2026 DiDi pagó unos $4 por viaje del equipo,
 así que el fondo de premios es de unos $0.80 por viaje. Para que se sostenga:
   - 4 puntos ≈ $1 de premio (cada viaje regresa unos $0.25 en puntos, alrededor de un tercio del fondo).
-  - El Premio Mayor sube con los viajes del equipo: solo se paga $3,000 a $5,000 cuando el equipo genera para cubrirlo.
+  - El Premio Mayor es de $3,000 fijos; mientras el fondo no alcance, la diferencia la ponen Jesús y el dueño.
 
 - Puntos: 1 viaje = 1 punto (reporte oficial de DiDi, desde la semana del 31 de diciembre de 2026).
   Se canjean por servicios para el auto del catálogo. No caducan mientras el conductor siga activo: se pierden
   si pasa 60 días sin viajes. Jesús registra cada canje en el panel y se descuenta del saldo.
 - Constancia: 100 puntos extra al cerrar el mes si hizo mínimo 15 viajes en cada semana de ese mes.
-- Premio mayor: el primero en llegar a 900 viajes en el mes. Su monto sube con los viajes del equipo en el mes.
+- Premio mayor: el primero en llegar a 750 viajes en el mes gana $3,000 fijos. Mientras el fondo no alcance,
+  la diferencia la ponen Jesús y el dueño.
 - Premios del año: el de más viajes en el año y el que más semanas hizo mínimo 15 viajes. Los premios se
   definen con lo que pidan los choferes.
 - Cualquier premio se puede ceder o vender a otra persona si el conductor así lo decide.
@@ -42,9 +43,9 @@ CATALOGO = [  # (puntos, premio, lo que nos cuesta aproximadamente en pesos)
 ]
 EMPIEZA = "el 31 de diciembre de 2026"
 CONSTANCIA_VIAJES, CONSTANCIA_PUNTOS = 15, 100
-MAYOR_VIAJES = 900
-# (viajes del equipo en el mes, premio en pesos). Con ~5,500 viajes al mes el fondo es de ~$4,400: alcanza para $2,000
-MAYOR_ESCALA = [(10000, 5000), (8000, 4000), (6000, 3000), (0, 2000)]
+MAYOR_VIAJES = 750
+# (viajes del equipo en el mes, premio en pesos). Premio fijo de $3,000.
+MAYOR_ESCALA = [(0, 3000)]
 MAYOR_SERVICIOS = "servicios para su auto o bonos de gasolina"
 ANUAL = {"viajes": "Premio por definir con lo que pidan los choferes",
          "semanas": "Premio por definir con lo que pidan los choferes"}
@@ -115,7 +116,7 @@ def estado(con, tel: str, hoy: date | None = None) -> dict:
 
 
 def carrera_mayor(con, mes: str) -> dict:
-    """Quién llegó primero a 900 viajes en el mes (por semana del reporte; empate: más viajes esa semana)."""
+    """Quién llegó primero a 750 viajes en el mes (por semana del reporte; empate: más viajes esa semana)."""
     acum: dict[str, list] = defaultdict(list)
     total = 0
     for f in con.execute("SELECT tel, corte, viajes FROM viajes_semana ORDER BY corte"):
