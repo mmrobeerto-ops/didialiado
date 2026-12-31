@@ -11,8 +11,8 @@ así que el fondo de premios es de unos $0.80 por viaje. Para que se sostenga:
 - Constancia: 100 puntos extra al cerrar el mes si hizo mínimo 15 viajes en cada semana de ese mes.
 - Premio mayor: el primero en llegar a 750 viajes en el mes gana $3,000 fijos. Mientras el fondo no alcance,
   la diferencia la ponen Jesús y el dueño.
-- Premios finales del año: viaje en avión para 2 al de más viajes y un segundo premio al que más semanas hizo
-  mínimo 15 viajes. Solo si el equipo cierra el año con 100 activos (1+ viaje en diciembre).
+- Premios finales del año: vuelo redondo para 2 al de más viajes y pase doble a un partido de la Liga MX al que
+  más semanas hizo mínimo 15 viajes (solo vuelos / solo entradas, en 2028, avisando con un mes). Solo si el equipo cierra el año con 100 activos (1+ viaje en diciembre).
 - Cualquier premio se puede ceder o vender a otra persona si el conductor así lo decide.
 """
 import time
@@ -47,8 +47,9 @@ MAYOR_VIAJES = 750
 # (viajes del equipo en el mes, premio en pesos). Premio fijo de $3,000.
 MAYOR_ESCALA = [(0, 3000)]
 MAYOR_SERVICIOS = "servicios para su auto o bonos de gasolina"
-ANUAL = {"viajes": "Viaje en avión para 2 personas en 2028, a donde quiera dentro de México",
-         "semanas": "Segundo premio final (lo anunciamos pronto)"}
+ANUAL = {"viajes": "Vuelo redondo para 2 personas en 2028, a donde quiera dentro de México (solo los vuelos)",
+         "semanas": "Pase doble a cualquier partido de la Liga MX en 2028 (solo las entradas)"}
+ANUAL_AVISO = "un mes antes nos avisa el destino y las fechas del vuelo, o el partido que quiere"
 ANUAL_META_ACTIVOS = 100  # los premios finales se entregan si el equipo cierra el año con 100 activos
 ANUAL_CONDICION = ("solo si cerramos 2027 con 100 conductores activos (con al menos 1 viaje en diciembre de 2027 "
                    "según el reporte oficial de DiDi)")

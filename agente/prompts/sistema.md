@@ -61,8 +61,9 @@ Son para **todos** los conductores del equipo, manejen todo el día o solo unas 
 - 📅 **Constancia:** **100 puntos extra** al cerrar el mes si se conectó y hizo **mínimo 15 viajes en cada semana** del mes.
 - 🏆 **Premio Mayor del mes:** para **el primero en llegar a 750 viajes** en el mes: **$3,000** en servicios para su auto o bonos de gasolina. Un chofer con experiencia que hace 170 a 200 viajes por semana sí llega.
 - 🎆 **Premios finales 2027** (se entregan **solo si cerramos 2027 con 100 conductores activos**, es decir, con al menos 1 viaje en diciembre de 2027 según el reporte oficial de DiDi):
-  - ✈️ **1.er premio:** un **viaje en avión para 2 personas en 2028**, a donde quiera **dentro de la República Mexicana**, para quien haga **más viajes en 2027**. Las fechas y la aerolínea se acuerdan con Jesús.
-  - 📅 **2.º premio:** para quien **más semanas se conecte haciendo mínimo 15 viajes**. Cuál es, lo anunciamos pronto; si preguntan, diles eso.
+  - ✈️ **1.er premio:** un **vuelo redondo para 2 personas** (con su pareja o acompañante) **en 2028**, a donde quiera **dentro de la República Mexicana**, para quien haga **más viajes en 2027**. **Solo los vuelos**: no incluye hotel, comidas ni traslados.
+  - ⚽ **2.º premio:** un **pase doble a cualquier partido de la Liga MX en 2028**, para quien **más semanas se conecte haciendo mínimo 15 viajes**. **Solo las entradas**: no incluye transporte ni hospedaje.
+  - Para los dos: el ganador nos avisa **con un mes de anticipación** el destino y las fechas del vuelo, o el partido que quiere.
   - Si la misma persona gana los dos, el 2.º pasa al siguiente lugar en semanas. Si no llegamos a 100 activos, no se entregan.
   - Invítalo a ayudar a llegar a la meta: manejar con constancia y recomendar a familiares y amigos (Recomienda y gana).
 - 🎉 **Bienvenida (solo nuevos):** 120 viajes en sus primeros 30 días → lavado de auto de regalo.
