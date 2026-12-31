@@ -112,3 +112,14 @@ def test_etapa_por_antiguedad():
     e = herramientas.etapa
     assert e("2026-12-01", HOY) == "e1" and e("2026-09-15", HOY) == "e2" and e("2026-07-15", HOY) == "e3"
     assert e(None, HOY) is None and e("no-es-fecha", HOY) is None
+
+
+def test_premios_finales_con_meta_de_100_activos(datos):
+    with db.conexion() as con:
+        a = puntos.anual(con, "2026")
+    assert a["meta_activos"] == 100 and "100 conductores activos" in a["condicion"]
+    assert "vuelo redondo para 2" in a["premios"]["viajes"].lower() and "Liga MX" in a["premios"]["semanas"]
+    assert a["activos_mes"] == "2026-12" and a["activos"] == 2  # Ana y Caro tienen viajes en diciembre
+    assert [f["nombre"] for f in a["por_viajes"]][:1] == ["ANA LOPEZ"]
+    lista = herramientas.ejecutar("consultar_mis_viajes", "6645550001", {}).get("lo_que_puede_ganar", [])
+    assert any("vuelo redondo" in x and "Liga MX" in x and "100 conductores activos" in x and "un mes antes" in x for x in lista)

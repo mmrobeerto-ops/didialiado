@@ -11,8 +11,8 @@ así que el fondo de premios es de unos $0.80 por viaje. Para que se sostenga:
 - Constancia: 100 puntos extra al cerrar el mes si hizo mínimo 15 viajes en cada semana de ese mes.
 - Premio mayor: el primero en llegar a 750 viajes en el mes gana $3,000 fijos. Mientras el fondo no alcance,
   la diferencia la ponen Jesús y el dueño.
-- Premios del año: el de más viajes en el año y el que más semanas hizo mínimo 15 viajes. Los premios se
-  definen con lo que pidan los choferes.
+- Premios finales del año: vuelo redondo para 2 al de más viajes y pase doble a un partido de la Liga MX al que
+  más semanas hizo mínimo 15 viajes (solo vuelos / solo entradas, en 2028, avisando con un mes). Solo si el equipo cierra el año con 100 activos (1+ viaje en diciembre).
 - Cualquier premio se puede ceder o vender a otra persona si el conductor así lo decide.
 """
 import time
@@ -47,8 +47,12 @@ MAYOR_VIAJES = 750
 # (viajes del equipo en el mes, premio en pesos). Premio fijo de $3,000.
 MAYOR_ESCALA = [(0, 3000)]
 MAYOR_SERVICIOS = "servicios para su auto o bonos de gasolina"
-ANUAL = {"viajes": "Premio por definir con lo que pidan los choferes",
-         "semanas": "Premio por definir con lo que pidan los choferes"}
+ANUAL = {"viajes": "Vuelo redondo para 2 personas en 2028, a donde quiera dentro de México (solo los vuelos)",
+         "semanas": "Pase doble a cualquier partido de la Liga MX en 2028 (solo las entradas)"}
+ANUAL_AVISO = "un mes antes nos avisa el destino y las fechas del vuelo, o el partido que quiere"
+ANUAL_META_ACTIVOS = 100  # los premios finales se entregan si el equipo cierra el año con 100 activos
+ANUAL_CONDICION = ("solo si cerramos 2027 con 100 conductores activos (con al menos 1 viaje en diciembre de 2027 "
+                   "según el reporte oficial de DiDi)")
 REGALO = "Lavado de auto de regalo"  # Bienvenida
 REFERIDO = "Bono de gasolina de $300"  # Recomienda y gana
 VENDER = "Los premios se pueden ceder o vender a otra persona si el conductor así lo decide."
@@ -138,15 +142,18 @@ def carrera_mayor(con, mes: str) -> dict:
 
 def anual(con, anio: str) -> dict:
     """Premios del año: más viajes y más semanas activas (empate: más viajes)."""
-    viajes, semanas = defaultdict(int), defaultdict(set)
+    viajes, semanas, por_mes = defaultdict(int), defaultdict(set), defaultdict(set)
     for f in con.execute("SELECT tel, corte, viajes FROM viajes_semana"):
         if mes_de_semana(f["corte"])[:4] == anio and (f["viajes"] or 0) > 0:
             viajes[f["tel"]] += f["viajes"]
+            por_mes[mes_de_semana(f["corte"])].add(f["tel"])
             if f["viajes"] >= CONSTANCIA_VIAJES:  # semana que cuenta: conectado y mínimo 15 viajes
                 semanas[f["tel"]].add(lunes_de(f["corte"]))
     nombres = {f["tel"]: f["nombre"] for f in con.execute("SELECT tel, nombre FROM conductores")}
     fila = lambda t: {"tel": t, "nombre": nombres.get(t, t), "viajes": viajes[t], "semanas": len(semanas[t])}
-    return {"anio": anio, "premios": ANUAL,
+    ult = max(por_mes) if por_mes else None
+    return {"anio": anio, "premios": ANUAL, "condicion": ANUAL_CONDICION, "meta_activos": ANUAL_META_ACTIVOS,
+            "activos_mes": ult, "activos": len(por_mes[ult]) if ult else 0,
             "por_viajes": [fila(t) for t in sorted(viajes, key=lambda t: -viajes[t])][:10],
             "por_semanas": [fila(t) for t in sorted(viajes, key=lambda t: (-len(semanas[t]), -viajes[t]))][:10]}
 
