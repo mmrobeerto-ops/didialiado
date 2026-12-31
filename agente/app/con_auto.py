@@ -52,7 +52,7 @@ def avisar(tel: str) -> bool:
         return True
     return whatsapp.enviar_texto(CFG.asesor_tel, "\n".join([
         "🚗 PRIORIDAD · Prospecto CON AUTO", f"Cel: {tel}", datos, "",
-        f"Llámale ya: tel:+52{tel[-10:]}", "Cuando le llames, márcalo en el panel → Resumen → Llamar primero."]))
+        f"Llámale ya: tel:+{whatsapp.a_wa(tel)}", "Cuando le llames, márcalo en el panel → Resumen → Llamar primero."]))
 
 
 @router.get("/admin/con-auto")

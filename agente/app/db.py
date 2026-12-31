@@ -18,6 +18,8 @@ CREATE TABLE IF NOT EXISTS interesados (
 CREATE TABLE IF NOT EXISTS induccion (
   id INTEGER PRIMARY KEY AUTOINCREMENT, tel TEXT, nombre TEXT, preferencia TEXT, creado REAL);
 CREATE TABLE IF NOT EXISTS pausas (tel TEXT PRIMARY KEY, hasta REAL, motivo TEXT);
+-- Número completo de WhatsApp cuando no es de México (por ejemplo, +1 de Estados Unidos)
+CREATE TABLE IF NOT EXISTS wa_numeros (tel TEXT PRIMARY KEY, wa TEXT NOT NULL);
 -- Mensajes a Jesús que Meta no entregó (por ejemplo, fuera de la ventana de 24 h sin plantilla aprobada)
 CREATE TABLE IF NOT EXISTS avisos_fallidos (id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, codigo TEXT, detalle TEXT);
 CREATE TABLE IF NOT EXISTS escalamientos (
@@ -68,6 +70,24 @@ def ya_procesado(wa_id: str) -> bool:
             return False
         except sqlite3.IntegrityError:
             return True
+
+
+# ---------- números de WhatsApp que no son de México ----------
+def guardar_wa(wa: str):
+    """Guarda el número completo (con lada de país) si no es de México, para poder contestarle."""
+    d = "".join(c for c in str(wa) if c.isdigit())
+    if len(d) > 10 and not d.startswith("52"):
+        with conexion() as con:
+            con.execute("INSERT OR REPLACE INTO wa_numeros(tel, wa) VALUES (?,?)", (d[-10:], d))
+
+
+def wa_de(tel: str) -> str | None:
+    try:
+        with conexion() as con:
+            f = con.execute("SELECT wa FROM wa_numeros WHERE tel=?", (tel[-10:],)).fetchone()
+        return f["wa"] if f else None
+    except sqlite3.Error:
+        return None
 
 
 # ---------- pausas (cuando Jesús toma la conversación) ----------

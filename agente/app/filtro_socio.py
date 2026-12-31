@@ -86,7 +86,7 @@ def _avisar(i, resp: dict) -> bool:
         return False
     datos = " · ".join(x for x in [i["nombre"] or "", i["zona"] or ""] if x)
     texto = "\n".join(["🔑 PRIORIDAD · Prospecto SIN AUTO que pasa el filtro de socios", f"Cel: {i['tel']}", datos,
-                       resumen(resp), "", f"Llámale: tel:+52{i['tel'][-10:]}",
+                       resumen(resp), "", f"Llámale: tel:+{whatsapp.a_wa(i['tel'])}",
                        "Gaxi le sigue contestando hasta que tú le escribas.",
                        "Cuando le llames, márcalo en el panel → Resumen → Llamar primero."])
     from . import plantillas
