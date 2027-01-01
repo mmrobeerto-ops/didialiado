@@ -302,6 +302,10 @@ body.out #login{background:rgba(255,255,255,.96);backdrop-filter:blur(8px);box-s
 body.out #login::before{content:"Panel de operación";display:block;font-size:22px;font-weight:700;margin-bottom:4px}
 @media(max-width:640px){.hero{padding:20px 16px 84px}.hero h1{font-size:24px}.hero+.w{margin-top:-66px}}
 
+.kpi-b{font:inherit;text-align:left;cursor:pointer;border:1px solid var(--ln);background:#fff;color:var(--ink,#101828);border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px rgba(16,24,40,.04)}.kpi-b b{color:var(--ink,#101828)}.kpi-b:hover,.kpi-b.on{border-color:var(--or);box-shadow:0 0 0 2px rgba(255,95,20,.15)}.kpi-b i{color:var(--or)!important;font-style:normal;font-weight:600}
+#embGente{margin-top:14px;border:1px solid var(--ln);border-radius:14px;padding:12px 14px;background:#fff}
+.eg-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.eg-p{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}
+.eg-p .nm{font-weight:700;background:none;border:0;padding:0;cursor:pointer;color:inherit;text-align:left}.eg-a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 </style>
 </head>
 <body class="out">
@@ -542,6 +546,7 @@ body.out #login::before{content:"Panel de operación";display:block;font-size:22
         <div id="embBar" class="emb-f"></div>
         <p class="sub" id="embFuera" style="margin-top:6px"></p>
         <div class="exe" id="embKpi"></div>
+        <div id="embGente" hidden></div>
       </div>
       <div class="box">
         <b>📣 Campañas del mes · costo por conductor</b>
@@ -1698,7 +1703,19 @@ $("pAv").onclick=async()=>{if(!confirm("Gaxi le mandará su avance a cada chofer
   const r=await fetch(API+"/admin/avances/enviar",{method:"POST",headers:H()}),d=await r.json().catch(()=>({}));
   $("pAvMsg").textContent=r.ok?(d.motivo?d.motivo:`Listo: ${d.enviados} avisos enviados.`):"No se pudo enviar.";$("pAvMsg").className="msg "+(r.ok&&!d.motivo?"ok":"err");$("pAv").disabled=false};
 // ===== Embudo, campañas y reporte para DiDi =====
-let EMB=null,EMB_MES="";
+let EMB=null,EMB_MES="",EMB_G="";
+const EMB_GN={registro:"Registros en proceso",rechazado:"Rechazados por DiDi",listo:"Listos sin primer viaje"};
+const EMB_GM={registro:n=>`Hola ${n} 👋 Soy Jesús, de DiDi Aliado Autorizado · Zona Este. Vi que tu registro en DiDi sigue en proceso. ¿Te ayudo a terminarlo? Si quieres, pásate a la oficina y lo vemos juntos.`,
+  rechazado:n=>`Hola ${n} 👋 Soy Jesús, de DiDi Aliado Autorizado · Zona Este. DiDi nos marcó un detalle en tu registro. No te preocupes, casi siempre se arregla rápido: ¿te puedo llamar o pasas a la oficina para corregirlo juntos?`,
+  listo:n=>`Hola ${n} 👋 Soy Jesús, de DiDi Aliado Autorizado · Zona Este. ¡Tu cuenta de DiDi ya está lista para manejar! 🚗 ¿Te ayudo a hacer tu primer viaje? Te explico cómo sacarle más provecho.`};
+function pintarGente(){const box=$("embGente"),L=EMB&&EMB.hoy_gente&&EMB_G?EMB.hoy_gente[EMB_G]||[]:null;
+  if(!L){box.hidden=true;return}box.hidden=false;
+  box.innerHTML=`<div class="eg-h"><b>${esc(EMB_GN[EMB_G])} (${miles(L.length)})</b><button class="l sm" data-eg="">Cerrar</button></div>`+
+    (L.map(x=>{const n=nom(x.nombre||"").split(" ")[0]||"";return `<div class="eg-p"><div><button class="nm" data-f="${esc(x.tel)}">${esc(nom(x.nombre||"Sin nombre"))}</button><br><small>${esc(x.detalle)}</small></div>
+      <div class="eg-a"><a class="tel" href="tel:+${wan(x.tel)}">📞 Llamar</a><a class="wa" target="_blank" rel="noopener" href="https://wa.me/${wan(x.tel)}?text=${encodeURIComponent(EMB_GM[EMB_G](n))}">WhatsApp</a></div></div>`}).join("")
+    ||`<p class="empty">Nadie en esta lista. Se llena con el reporte de DiDi que subes.</p>`)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-eg]");if(b&&($("embKpi").contains(b)||$("embGente").contains(b))){EMB_G=EMB_G===b.dataset.eg?"":b.dataset.eg;pintarEmb();if(EMB_G)$("embGente").scrollIntoView({behavior:"smooth",block:"nearest"});return}
+  if($("embGente").contains(e.target))abrirFicha(e)});
 function embMeses(){const r=[],d=new Date();for(let i=0;i<6;i++){const x=new Date(d.getFullYear(),d.getMonth()-i,1);r.push(x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0"))}return r}
 const embNM=m=>{const [a,b]=m.split("-");return ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][b-1]+" "+a};
 async function verEmb(mes){EMB_MES=mes||EMB_MES||embMeses()[0];
@@ -1712,8 +1729,9 @@ function pintarEmb(){const d=EMB,pc=x=>x==null?"—":Math.round(x*100)+"%";$("em
   const fu=d.fuera||{};$("embFuera").textContent=(fu.soporte||fu.del_reporte)?`No cuentan como prospectos: ${miles(fu.soporte)} conductores que ya manejaban y escribieron por soporte, y ${miles(fu.del_reporte)} registros que solo vienen del reporte de DiDi (no nos escribieron).`:"";
   $("embKpi").innerHTML=[["Altas nuevas en DiDi",miles(d.altas),`${miles(d.altas_con_viaje)} ya viajaron`],["Primeros viajes",miles(d.primeros_viajes),"en el mes"],
     ["Días del alta al primer viaje",d.dias_a_primer_viaje==null?"—":d.dias_a_primer_viaje,"promedio"],["Conductores activos",miles(d.activos),`${d.viajes_por_activo==null?"—":d.viajes_por_activo} viajes c/u`],
-    ["Registros en proceso hoy",miles(d.hoy.registro),`${miles(d.hoy.rechazado)} rechazados`],["Listos sin primer viaje",miles(d.hoy.listo),"llámalos hoy"]]
-    .map(([t,v,s])=>`<div class="kpi"><small>${t}</small><b>${v}</b><i>${s}</i></div>`).join("");
+    ["Registros en proceso hoy",miles(d.hoy.registro),"Ver quiénes son →","registro"],["Rechazados por DiDi",miles(d.hoy.rechazado),"Ver quiénes son →","rechazado"],["Listos sin primer viaje",miles(d.hoy.listo),"Llámalos hoy · ver quiénes →","listo"]]
+    .map(([t,v,s,g])=>g?`<button class="kpi kpi-b${EMB_G===g?" on":""}" data-eg="${g}"><small>${t}</small><b>${v}</b><i>${s}</i></button>`:`<div class="kpi"><small>${t}</small><b>${v}</b><i>${s}</i></div>`).join("");
+  pintarGente();
   pintarCamp(d.campanas);
   const R=d.rep;$("embRep").innerHTML=R?R.filas.map(f=>`<div><span>${esc(f.nombre)}</span><b>${esc(String(f.valor))}</b></div>`).join(""):`<p class="empty">Sin reporte.</p>`}
 function pintarCamp(c){const $m=v=>v==null?"—":"$"+miles(v);

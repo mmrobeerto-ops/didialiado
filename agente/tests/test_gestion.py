@@ -90,3 +90,15 @@ def test_agenda_de_citas():
     assert cli.post("/admin/agenda", headers=H, json={"nombre": "X", "cuando": "2026-12-24", "tipo": "otro"}).status_code == 400
     a = cli.post(f"/admin/agenda/{a['citas'][0]['id']}/hecho", headers=H).json()
     assert a["pendientes"] == 0 and a["citas"][0]["hecho"]
+
+
+def test_embudo_dice_quienes_estan_en_proceso_rechazados_y_listos():
+    preparar()
+    with db.conexion() as con:
+        con.execute("DELETE FROM dia_lista")
+        con.execute("INSERT INTO dia_lista(tel,nombre,grupo,detalle) VALUES ('6649990001','ANA RUIZ','rechazado','Documento rechazado: Licencia')")
+        con.execute("INSERT INTO dia_lista(tel,nombre,grupo,detalle) VALUES ('6649990002','LUIS PAZ','listo','Listo para conducir')")
+    e = cli.get("/admin/embudo", params={"mes": "2026-12"}, headers=H).json()
+    assert e["hoy"] == {"registro": 0, "rechazado": 1, "listo": 1}
+    assert e["hoy_gente"]["rechazado"] == [{"tel": "6649990001", "nombre": "ANA RUIZ", "detalle": "Documento rechazado: Licencia"}]
+    assert e["hoy_gente"]["listo"][0]["nombre"] == "LUIS PAZ"
