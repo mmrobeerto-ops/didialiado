@@ -116,9 +116,11 @@ def embudo(con, mes: str) -> dict:
     viajes_mes = sum(m.get(mes, 0) for m in por_mes.values())
 
     hoy = {g: 0 for g in ("registro", "rechazado", "listo")}
-    for f in con.execute("SELECT grupo, COUNT(*) AS n FROM dia_lista GROUP BY grupo"):
+    gente = {g: [] for g in hoy}  # quiénes son, para verlos desde el panel
+    for f in con.execute("SELECT tel, nombre, grupo, detalle, ultimo_viaje FROM dia_lista ORDER BY nombre"):
         if f["grupo"] in hoy:
-            hoy[f["grupo"]] = f["n"]
+            hoy[f["grupo"]] += 1
+            gente[f["grupo"]].append({"tel": f["tel"], "nombre": f["nombre"] or "", "detalle": f["detalle"] or ""})
     etapas = [
         {"clave": "prospectos", "nombre": "Prospectos por WhatsApp", "n": len(pros)},
         {"clave": "cuenta", "nombre": "Ya tienen cuenta en DiDi", "n": len(con_cuenta)},
@@ -127,7 +129,7 @@ def embudo(con, mes: str) -> dict:
     ]
     for i, e in enumerate(etapas):
         e["pasa"] = _pct(e["n"], etapas[i - 1]["n"]) if i else None
-    return {"mes": mes, "nombre_mes": nombre_mes(mes), "etapas": etapas, "hoy": hoy,
+    return {"mes": mes, "nombre_mes": nombre_mes(mes), "etapas": etapas, "hoy": hoy, "hoy_gente": gente,
             "fuera": {"del_reporte": del_reporte, "soporte": soporte},
             "altas": len(altas), "altas_con_viaje": len(altas_viaje),
             "primeros_viajes": len(dias),
